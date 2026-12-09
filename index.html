@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meli Szegedi, projects</title>
+<meta name="description" content="Projects by Melinda (Meli) Szegedi: analysis software for hydrogels and microscopy, organ-on-chip flow models, and websites for labs, startups and parties.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%231c0a26'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ff3fa4' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%235b6bff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bagel+Fat+One&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bench:#fff2f7;      /* the pink bench the slides lie on */
+  --frost:#efe6ff;      /* frosted slide label */
+  --plum:#2b1038;       /* ink */
+  --plum-soft:#5d4468;
+  --magenta:#e0218a;    /* phalloidin */
+  --indigo:#4636e8;     /* Hoechst */
+  --mint:#14a37c;       /* calcein */
+  --dark:#1c0a26;       /* eyepiece darkfield */
+  --r-slide:6px;
+  --display:"Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, sans-serif;
+  --pixel:"Silkscreen", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bench);color:var(--plum);font:400 1.0625rem/1.6 var(--body);
+  background-image:radial-gradient(circle at 1px 1px, rgba(224,33,138,.14) 1px, transparent 0);
+  background-size:22px 22px}
+a{color:var(--magenta);text-underline-offset:3px}
+a:hover{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.mark{font:400 1.25rem/1 var(--display);color:var(--plum);text-decoration:none;display:flex;align-items:center;gap:10px}
+.mark svg{width:28px;height:28px}
+.top nav{display:flex;gap:22px;font-weight:700}
+.top nav a{color:var(--plum);text-decoration:none}
+.top nav a:hover{color:var(--magenta)}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:36px 0 72px}
+.hero h1{font:400 clamp(3.4rem,8vw,6.4rem)/.92 var(--display);margin:0 0 26px;letter-spacing:-.01em;
+  color:var(--plum);text-shadow:4px 4px 0 #ffb8dc}
+.hero .lede{font-size:1.3rem;line-height:1.5;max-width:31ch;margin:0 0 18px}
+.hero .where{color:var(--plum-soft);max-width:44ch;margin:0 0 30px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:700;text-decoration:none;
+  border:2px solid var(--plum);color:var(--plum);background:#fff}
+.btn.primary{background:var(--magenta);border-color:var(--magenta);color:#fff;box-shadow:3px 3px 0 var(--plum)}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn.primary:hover{color:#fff;box-shadow:4px 4px 0 var(--plum)}
+
+.scope{position:relative;justify-self:center;width:min(460px,88vw)}
+.eyepiece{position:relative;aspect-ratio:1;border-radius:50%;background:var(--dark);
+  box-shadow:0 0 0 14px #fff, 0 0 0 16px #f2c6dc, 0 0 0 30px #fde3ef, 10px 14px 0 30px rgba(43,16,56,.12)}
+.eyepiece canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;cursor:crosshair}
+.reticle{position:absolute;inset:0;pointer-events:none;border-radius:50%}
+.scope figcaption{margin-top:44px;text-align:center;font-size:.95rem;color:var(--plum-soft)}
+.scope figcaption b{color:var(--plum)}
+.scope figcaption button{font:inherit;color:var(--magenta);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---------- sections ---------- */
+section{padding:64px 0}
+h2{font:400 clamp(2.2rem,4.5vw,3.2rem)/1 var(--display);margin:0 0 10px}
+.intro{max-width:60ch;margin:0 0 40px;color:var(--plum-soft)}
+h3.group{font:700 1.3rem/1.3 var(--body);margin:44px 0 18px;display:flex;align-items:center;gap:12px}
+h3.group::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--magenta) 0 8px,transparent 8px 14px);opacity:.5}
+
+/* ---------- microscope slides ---------- */
+.slides{display:grid;gap:26px}
+.slide{position:relative;display:grid;grid-template-columns:36% 1fr;min-height:330px;border-radius:var(--r-slide);
+  background:linear-gradient(115deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+  border:1.5px solid rgba(43,16,56,.18);box-shadow:5px 6px 0 rgba(43,16,56,.10);overflow:hidden}
+.label{position:relative;padding:26px 26px 22px;display:flex;flex-direction:column;
+  background:var(--frost);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 2px,transparent 2px 6px);
+  border-right:1.5px solid rgba(43,16,56,.14)}
+.label .where{font-size:.85rem;color:var(--plum-soft);margin:0 0 8px}
+.label h4{font:400 1.75rem/1.05 var(--display);margin:0 0 12px;color:var(--plum)}
+.label p{margin:0 0 14px;font-size:.98rem;line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.tags li{font:400 .7rem/1 var(--pixel);padding:6px 8px 5px;border-radius:4px;background:#fff;border:1.5px solid var(--plum);color:var(--plum)}
+.tags li:nth-child(3n+1){box-shadow:2px 2px 0 var(--magenta)}
+.tags li:nth-child(3n+2){box-shadow:2px 2px 0 var(--indigo)}
+.tags li:nth-child(3n){box-shadow:2px 2px 0 var(--mint)}
+.links{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:700}
+.links a{display:inline-flex;align-items:center;gap:6px}
+.links svg{width:16px;height:16px;flex:none}
+
+.specimen{position:relative;padding:22px;display:flex;align-items:center;justify-content:center}
+.specimen .cover{position:relative;width:100%;border-radius:3px;overflow:hidden;
+  box-shadow:0 0 0 1.5px rgba(43,16,56,.25), 0 0 0 8px rgba(255,255,255,.7), 0 0 0 9.5px rgba(43,16,56,.12)}
+.specimen img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.specimen .cover::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.14) 0 14%,transparent 14% 62%,rgba(255,255,255,.08) 62% 65%,transparent 65%)}
+.slide .stain{position:absolute;right:14px;top:10px;width:14px;height:14px;border-radius:50%}
+
+/* ---------- about ---------- */
+.about{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}
+.about p{max-width:60ch}
+.card{background:#fff;border:1.5px solid rgba(43,16,56,.18);border-radius:14px;padding:24px 26px;box-shadow:5px 6px 0 rgba(43,16,56,.10)}
+.card + .card{margin-top:22px}
+.card h3{font:400 1.45rem/1.1 var(--display);margin:0 0 14px}
+.card ul{margin:0;padding:0;list-style:none}
+.card li{padding:10px 0;border-top:1.5px dashed rgba(43,16,56,.16)}
+.card li:first-child{border-top:0;padding-top:0}
+.card li b{display:block}
+.card li span{color:var(--plum-soft);font-size:.95rem}
+.path{margin:26px 0 0;padding:0;list-style:none;position:relative}
+.path li{position:relative;padding:0 0 16px 26px}
+.path li::before{content:"";position:absolute;left:4px;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--magenta);box-shadow:0 0 0 3px #ffd1e8}
+.earlier{margin-top:28px;color:var(--plum-soft);font-size:.95rem}
+
+footer{padding:48px 0 60px;text-align:center;color:var(--plum-soft);font-size:.95rem}
+footer .heart{font:400 1rem var(--pixel);color:var(--magenta)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:56px;padding-bottom:40px}
+  .about{grid-template-columns:1fr}
+  .slide{grid-template-columns:1fr}
+  .label{border-right:0;border-bottom:1.5px solid rgba(43,16,56,.14)}
+  .specimen{order:-1;padding:18px}
+  .top nav{gap:14px;font-size:.95rem}
+}
+@media (max-width:520px){ .top nav a.hide-s{display:none} .wrap{padding:0 18px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#top" aria-label="Meli Szegedi, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#1c0a26"/><circle cx="16" cy="16" r="8" fill="none" stroke="#ff3fa4" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#5b6bff"/></svg>
+      meli.szegedi
+    </a>
+    <nav aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a class="hide-s" href="https://github.com/melindaszegedi">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hello">
+      <div>
+        <h1 id="hello">Meli Szegedi</h1>
+        <p class="lede">I build the tools my experiments need, from hydrogel and microscopy analysis apps to organ-on-chip flow models and websites.</p>
+        <p class="where">MSc Biomedical Sciences at the University of Amsterdam, with research at ETH Zürich, TU Delft and the University of Oxford. Founder of e-Fásli and Hydrobot, co-founder of Poiesy.</p>
+        <div class="btns">
+          <a class="btn primary" href="#projects">See my projects</a>
+          <a class="btn" href="https://github.com/melindaszegedi">GitHub profile</a>
+        </div>
+      </div>
+      <figure class="scope" style="margin:0">
+        <div class="eyepiece">
+          <canvas id="field" tabindex="0" role="img" aria-label="Animated confocal field of view with fluorescent cells. Press Enter to segment the next cell."></canvas>
+          <svg class="reticle" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="49.3" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".4"/>
+            <line x1="50" y1="6" x2="50" y2="14" stroke="rgba(255,255,255,.35)" stroke-width=".4"/>
+            <line x1="50" y1="86" x2="50" y2="94" stroke="rgba(255,255,255,.35)" stroke-width=".4"/>
+            <line x1="6" y1="50" x2="14" y2="50" stroke="rgba(255,255,255,.35)" stroke-width=".4"/>
+            <line x1="86" y1="50" x2="94" y2="50" stroke="rgba(255,255,255,.35)" stroke-width=".4"/>
+            <line x1="55" y1="86" x2="80" y2="86" stroke="#fff" stroke-width=".8"/>
+            <text x="67.5" y="83.5" fill="#fff" font-size="3" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif">20 µm</text>
+          </svg>
+        </div>
+        <figcaption><span id="count">Click a cell to segment it</span>, or <button type="button" id="auto">segment them all</button>.</figcaption>
+      </figure>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-h">
+      <h2 id="projects-h">Projects</h2>
+      <p class="intro">Each slide is one repository. Most of them started as a problem in the lab: a rheometer export nobody could plot, a chip whose flow nobody had measured, a lab that needed to keep up with the literature.</p>
+
+      <h3 class="group">Lab software</h3>
+      <div class="slides">
+
+        <article class="slide">
+          <div class="label">
+            <p class="where">TU Delft, Koenderink lab</p>
+            <h4>RheoView</h4>
+            <p>A desktop app that reads Anton Paar RHEOPLUS exports and turns hydrogel measurements into publication figures: G′ and G″ curves, stress ramps, differential modulus, gelation onset and mesh size.</p>
+            <ul class="tags"><li>Python</li><li>Tkinter</li><li>Matplotlib</li></ul>
+            <div class="links"><a href="https://github.com/melindaszegedi/rheology-analysis-gui"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></svg>Code</a></div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/rheology.jpg" alt="RheoView window with a dark sidebar for importing files, grouping replicates and labelling figures, next to an empty polymerisation plot" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--magenta)" aria-hidden="true"></span>
+        </article>
+
+        <article class="slide">
+          <div class="label">
+            <p class="where">TU Delft, Koenderink lab</p>
+            <h4>Nuclear segmentation</h4>
+            <p>Segments nuclei in 3D confocal stacks, then lets you review every nucleus slice by slice with the A, R and X keys. It still runs when SciPy and scikit-image refuse to install.</p>
+            <ul class="tags"><li>Python</li><li>NumPy</li><li>Image analysis</li></ul>
+            <div class="links"><a href="https://github.com/melindaszegedi/confocal-nucleus-segmentation"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a></div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/segmentation.jpg" alt="Nuclear segmentation app with channel, threshold and size settings and accept, reject and remove buttons for manual review" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--indigo)" aria-hidden="true"></span>
+        </article>
+
+        <article class="slide">
+          <div class="label">
+            <p class="where">University of Oxford, Salman lab</p>
+            <h4>Organ-on-chip CFD</h4>
+            <p>Flow and dextran transport through a 3-lane OrganoPlate chip, checked against exact duct theory and a 3D OpenFOAM model. The live demo solves the tracer field in your browser.</p>
+            <ul class="tags"><li>Python</li><li>OpenFOAM</li><li>Finite volumes</li></ul>
+            <div class="links">
+              <a href="https://github.com/melindaszegedi/organoplate-chip-cfd"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a>
+              <a href="demos/dextran/"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#play"/></svg>Live demo</a>
+            </div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/chip-cfd.jpg" alt="Interactive dextran model: sliders for tracer, monolayer permeability and gel flow beside a colour map of dextran concentration across the chip" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--mint)" aria-hidden="true"></span>
+        </article>
+
+        <article class="slide">
+          <div class="label">
+            <p class="where">University of Oxford, Salman lab</p>
+            <h4>Active pressure lid</h4>
+            <p>A parametric generator for a lid that controls pressure in every chip of an OrganoPlate. One Python file of dimensions produces AutoCAD drawings, STEP models and laser-cut parts.</p>
+            <ul class="tags"><li>Python</li><li>CadQuery</li><li>ezdxf</li></ul>
+            <div class="links"><a href="https://github.com/melindaszegedi/organoplate-pressure-lid"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a></div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/pressure-lid.jpg" alt="3D render of the assembled pressure lid sitting on a well plate" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--magenta)" aria-hidden="true"></span>
+        </article>
+
+        <article class="slide">
+          <div class="label">
+            <p class="where">University of Oxford, Salman lab</p>
+            <h4>Paper Radar</h4>
+            <p>Every morning it collects new papers, preprints and trial news on small vessel disease, the blood-brain barrier and Alzheimer's drugs, ranks them for the lab and publishes the list.</p>
+            <ul class="tags"><li>Python</li><li>GitHub Actions</li><li>Supabase</li></ul>
+            <div class="links">
+              <a href="https://github.com/melindaszegedi/Salman-lab-paper-radar"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a>
+              <a href="https://melindaszegedi.github.io/Salman-lab-paper-radar/"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#play"/></svg>Live site</a>
+            </div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/paper-radar.jpg" alt="Paper Radar showing the week's top papers with topic filters and a calendar strip of papers per day" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--indigo)" aria-hidden="true"></span>
+        </article>
+      </div>
+
+      <h3 class="group">Websites</h3>
+      <div class="slides">
+        <article class="slide">
+          <div class="label">
+            <p class="where">University of Oxford, Salman lab</p>
+            <h4>Salman Lab website</h4>
+            <p>Three design directions for a blood-brain-barrier lab, with member sign-in, a blog, a citation copier and an interactive diagram of the neurovascular unit.</p>
+            <ul class="tags"><li>HTML</li><li>CSS</li><li>Canvas</li></ul>
+            <div class="links">
+              <a href="https://github.com/melindaszegedi/salman-lab-website"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a>
+              <a href="demos/salman-lab/clean/">Clean</a>
+              <a href="demos/salman-lab/modern/">Modern</a>
+              <a href="demos/salman-lab/tech/">Tech</a>
+            </div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/salman-lab.jpg" alt="Clean version of the lab site: a large serif headline beside a cross-section diagram of a brain capillary with labelled cell types" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--mint)" aria-hidden="true"></span>
+        </article>
+
+        <article class="slide">
+          <div class="label">
+            <p class="where">Startup idea, with Tekla Monszpart</p>
+            <h4>Gradient Neuro</h4>
+            <p>The landing page for my organ-on-chip startup idea, with an interactive chip that shows how deep a drug travels into brain tissue after crossing the barrier.</p>
+            <ul class="tags"><li>HTML</li><li>Canvas</li><li>Cloudflare</li></ul>
+            <div class="links">
+              <a href="https://github.com/melindaszegedi/gradient-neuro-site"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a>
+              <a href="demos/gradient-neuro/"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#play"/></svg>Live demo</a>
+            </div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/gradient-neuro.jpg" alt="Gradient Neuro hero: the headline 'See how far a brain drug really goes' beside bars fading from lime to violet with depth" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--magenta)" aria-hidden="true"></span>
+        </article>
+
+        <article class="slide">
+          <div class="label">
+            <p class="where">My 25th birthday at Lake Balaton</p>
+            <h4>Meli 25</h4>
+            <p>A walkable 3D invitation with mini-games and an RSVP, followed by a page-flip photobook where guests comment, stick emoji on photos and swap contacts.</p>
+            <ul class="tags"><li>three.js</li><li>Node</li><li>Supabase</li></ul>
+            <div class="links">
+              <a href="https://github.com/melindaszegedi/meli25-party-sites"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a>
+              <a href="demos/photobook/"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#play"/></svg>Photobook demo</a>
+            </div>
+          </div>
+          <div class="specimen"><div class="cover"><img src="assets/photobook.jpg" alt="Photobook cover in hot pink with stickers of a sailboat, a smiling sun, a balloon and a wine glass around the title Meli 25" loading="lazy"></div></div>
+          <span class="stain" style="background:var(--indigo)" aria-hidden="true"></span>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" aria-labelledby="about-h">
+      <div class="about">
+        <div>
+          <h2 id="about-h">About</h2>
+          <p>I'm Melinda, Meli for short. I'm from Hungary and have lived in the Netherlands since 2021. I want to work where medicine, research and building companies meet, and most of my projects come from that: a question at the bench, then the software or hardware needed to answer it.</p>
+          <p>In the lab I work on hydrogels that mimic the matrix around cartilage cells, on blood-brain-barrier models, and on organ-on-chip flow. Outside it I start things.</p>
+          <ul class="path" aria-label="Where I have studied and done research">
+            <li><b>Semmelweis University</b>, hemato-oncology research with patient samples and qPCR</li>
+            <li><b>Maastricht University</b>, BSc, with a bachelor thesis at <b>ETH Zürich</b> measuring single-cell detachment forces with FluidFM</li>
+            <li><b>University of Amsterdam</b>, MSc Biomedical Sciences, Cell Biology and Advanced Microscopy</li>
+            <li><b>TU Delft</b>, Koenderink lab: tunable HA hydrogels as models of the chondrocyte pericellular matrix</li>
+            <li><b>University of Oxford</b>, Salman lab: blood-brain-barrier models and organ-on-chip flow</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Ventures</h3>
+            <ul>
+              <li><b>e-Fásli</b><span>Founder. A smart thermobandage that went through clinical trials, with two patents and €1.5M raised.</span></li>
+              <li><b>Hydrobot</b><span>Founder. An autonomous underwater inspection robot.</span></li>
+              <li><b>Poiesy</b><span>Co-founder. Machine learning for predicting bone marrow transplantation outcomes.</span></li>
+              <li><b>Gradient Neuro</b><span>Co-founder. Organ-on-chip testing of how far brain drugs reach into tissue.</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Recognition</h3>
+            <ul>
+              <li><b>Forbes 30 Under 30</b><span>Hungary</span></li>
+              <li><b>Intel ISEF</b><span>Finalist</span></li>
+            </ul>
+          </div>
+          <p class="earlier">Earlier on GitHub: <a href="https://github.com/melindaszegedi/BBS2061">BBS2061</a>, ODE models of combined anti-VEGF and chemotherapy on breast tumour growth.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span class="heart" aria-hidden="true">&lt;3</span> Built with Python, pipettes and help from Claude. Every project's code is on <a href="https://github.com/melindaszegedi">GitHub</a>.</p>
+  </footer>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></symbol>
+  <symbol id="play" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M6.3 5v6l5-3z"/></symbol>
+</svg>
+
+<script>
+/* Confocal field of view: blue nuclei (Hoechst), magenta cortical actin (phalloidin),
+   faint green cytoplasm (calcein). Click or press Enter to segment a cell. */
+(function(){
+  const cv = document.getElementById('field');
+  const ctx = cv.getContext('2d');
+  const countEl = document.getElementById('count');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, dpr, t = 0;
+
+  // seeded random so the field looks the same on every visit
+  let s = 25; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const cells = [];
+  for (let tries = 0; cells.length < 15 && tries < 400; tries++) {
+    const r = 0.075 + rnd() * 0.04, a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * 0.40;
+    const x = 0.5 + Math.cos(a) * d, y = 0.5 + Math.sin(a) * d;
+    if (cells.every(c => Math.hypot(c.x - x, c.y - y) > (c.r + r) * 0.95)) {
+      const k = []; for (let i = 0; i < 5; i++) k.push([rnd() * 0.09, rnd() * 6.28, 2 + Math.floor(rnd() * 4)]);
+      cells.push({x, y, r, k, nr: 0.38 + rnd() * 0.1, nx: (rnd() - .5) * .25, ny: (rnd() - .5) * .25,
+                  ph: rnd() * 6.28, seg: 0, live: rnd() > .25});
+    }
+  }
+  let done = 0;
+
+  function size(){
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const b = cv.getBoundingClientRect(); W = b.width; H = b.height;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function rad(c, th){ // wobbly cell outline
+    let v = 1; for (const [amp, p, f] of c.k) v += amp * Math.sin(f * th + p + Math.sin(t * .6 + c.ph) * .25);
+    return c.r * v;
+  }
+  function path(c, scale){
+    const S = Math.min(W, H); ctx.beginPath();
+    for (let i = 0; i <= 64; i++){
+      const th = i / 64 * Math.PI * 2, rr = rad(c, th) * scale * S;
+      const px = c.x * W + Math.cos(th) * rr, py = c.y * H + Math.sin(th) * rr;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+  function draw(){
+    const S = Math.min(W, H);
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const c of cells){
+      const cx = c.x * W, cy = c.y * H;
+      if (c.live){ path(c, .97); ctx.fillStyle = 'rgba(40,200,140,.10)'; ctx.fill(); }
+      ctx.shadowBlur = 14; ctx.shadowColor = '#ff3fa4';
+      path(c, 1); ctx.lineWidth = Math.max(2.2, S * .009); ctx.strokeStyle = 'rgba(255,63,164,.85)'; ctx.stroke();
+      ctx.shadowBlur = 0;
+      const nr = c.r * c.nr * S, nx = cx + c.nx * c.r * S, ny = cy + c.ny * c.r * S;
+      const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr * 1.25);
+      g.addColorStop(0, 'rgba(120,140,255,.95)'); g.addColorStop(.7, 'rgba(70,80,240,.75)'); g.addColorStop(1, 'rgba(60,60,230,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(nx, ny, nr * 1.25, nr * 1.1, c.ph, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (const c of cells){
+      if (!c.seg) continue;
+      const p = Math.min(1, c.seg);
+      ctx.save(); path(c, 1.12);
+      ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t * 10;
+      ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(255,255,255,${.9 * p})`; ctx.stroke(); ctx.restore();
+      if (p > .5){
+        ctx.font = `700 ${Math.max(10, S * .028)}px "Atkinson Hyperlegible", sans-serif`;
+        ctx.fillStyle = `rgba(255,255,255,${(p - .5) * 2})`; ctx.textAlign = 'center';
+        ctx.fillText(c.label, c.x * W, c.y * H - c.r * S * 1.28);
+      }
+    }
+  }
+  function frame(){
+    t += 1 / 60;
+    for (const c of cells) if (c.seg && c.seg < 1) c.seg += .06;
+    draw(); if (!reduce) requestAnimationFrame(frame);
+  }
+  function segment(c){
+    if (c.seg) return;
+    done++;
+    const um = 0.5 * 80;                      // ~80 µm across the field
+    const vol = Math.round(4 / 3 * Math.PI * Math.pow(c.r * 2 * um, 3) / 10) * 10;
+    c.label = `cell ${done}: ${vol.toLocaleString('en')} µm³`;
+    c.seg = reduce ? 1 : .01;
+    countEl.textContent = done === cells.length ? `All ${cells.length} cells segmented` : `${done} of ${cells.length} cells segmented`;
+    if (reduce) draw();
+  }
+  cv.addEventListener('click', e => {
+    const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+    let best = null, bd = 1e9;
+    for (const c of cells){ const d = Math.hypot(c.x - x, c.y - y); if (d < c.r * 1.15 && d < bd){ bd = d; best = c; } }
+    if (best) segment(best);
+  });
+  cv.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); const c = cells.find(c => !c.seg); if (c) segment(c); }
+  });
+  document.getElementById('auto').addEventListener('click', () => {
+    const todo = cells.filter(c => !c.seg);
+    todo.forEach((c, i) => setTimeout(() => segment(c), reduce ? 0 : i * 120));
+  });
+  addEventListener('resize', () => { size(); draw(); });
+  size(); draw(); if (!reduce) requestAnimationFrame(frame);
+  document.fonts && document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
