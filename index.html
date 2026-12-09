@@ -75,19 +75,16 @@ h2{font-size:26px;font-weight:700;margin:0 0 6px}
 h3.group{font-size:13px;font-weight:700;color:var(--muted);margin:30px 0 10px}
 .list{display:grid;gap:10px}
 
-.proj{border:1px solid var(--border);border-radius:10px;background:var(--raised);outline:none;
-  transition:border-color .2s, box-shadow .2s}
-.proj .head{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:default}
+.proj{border:1px solid var(--border);border-radius:10px;background:var(--raised);
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+.proj .body{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;padding:22px 24px;align-items:center}
+.proj .text{display:flex;flex-direction:column}
+.proj .head{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .proj .repo-icon{width:18px;height:18px;color:var(--muted);flex:none}
-.proj h4{margin:0;font-size:18px;font-weight:700;flex:1}
+.proj h4{margin:0;font-size:20px;font-weight:700;flex:1}
 .proj .lang{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .proj .dot{width:10px;height:10px;border-radius:50%}
-.proj .chev{width:16px;height:16px;color:var(--muted);transition:transform .25s}
-
-.proj .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
-.proj .more > div{overflow:hidden}
-.proj .body{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;padding:4px 20px 20px}
-.proj .body p{margin:0 0 14px;color:var(--text);font-size:15px}
+.proj .text p{margin:0 0 14px;color:var(--text);font-size:15px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none}
 .tags li{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent)}
 .links{display:flex;flex-wrap:wrap;gap:8px}
@@ -97,16 +94,9 @@ h3.group{font-size:13px;font-weight:700;color:var(--muted);margin:30px 0 10px}
 .links svg{width:14px;height:14px}
 .shot{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
 .shot img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
-
-.proj:hover, .proj:focus-within, .proj.open{border-color:var(--accent);box-shadow:var(--shadow)}
-.proj:hover .more, .proj:focus-within .more, .proj.open .more{grid-template-rows:1fr}
-.proj:hover .chev, .proj:focus-within .chev, .proj.open .chev{transform:rotate(180deg)}
-@media (hover:none){
-  .proj .head{cursor:pointer}
-  .proj:not(.open):focus-within .more{grid-template-rows:0fr}
-  .proj:not(.open):focus-within .chev{transform:none}
-  .proj:not(.open):focus-within{border-color:var(--border);box-shadow:none}
-}
+.list{gap:18px}
+.proj:hover, .proj:focus-within{transform:scale(1.02);border-color:var(--accent);box-shadow:var(--shadow);position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){ .proj:hover, .proj:focus-within{transform:none} }
 
 /* ---------- about ---------- */
 .about{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:start}
@@ -128,7 +118,7 @@ footer{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted)
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 @media (max-width:820px){
-  .proj .body{grid-template-columns:1fr}
+  .proj .body{grid-template-columns:1fr;gap:18px;padding:18px}
   .proj .shot{order:-1}
   .about{grid-template-columns:1fr}
   .intro h1{font-size:34px}
@@ -172,39 +162,39 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
   <section id="projects" aria-labelledby="projects-h">
     <h2 id="projects-h">Projects</h2>
-    <p class="section-note">Hover over or tap a project to see what it does.</p>
+    <p class="section-note">Code, live demos and screenshots for each project.</p>
 
     <h3 class="group">Lab software</h3>
     <div class="list">
 
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>RheoView</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>RheoView</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span></div>
             <p>A desktop app that reads Anton Paar RHEOPLUS exports and turns hydrogel measurements into publication figures: G′ and G″ curves, stress ramps, differential modulus, gelation onset and mesh size.</p>
             <ul class="tags"><li>Python</li><li>Tkinter</li><li>Matplotlib</li></ul>
             <div class="links"><a href="https://github.com/melindaszegedi/rheology-analysis-gui"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a></div>
           </div>
           <div class="shot"><img src="assets/rheology.jpg" alt="RheoView window with a sidebar for importing files, grouping replicates and labelling figures, next to an empty polymerisation plot" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
 
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Nuclear segmentation</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Nuclear segmentation</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span></div>
             <p>Segments nuclei in 3D confocal stacks, then lets you review every nucleus slice by slice with the A, R and X keys. It still runs when SciPy and scikit-image refuse to install.</p>
             <ul class="tags"><li>Python</li><li>NumPy</li><li>Image analysis</li></ul>
             <div class="links"><a href="https://github.com/melindaszegedi/confocal-nucleus-segmentation"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a></div>
           </div>
           <div class="shot"><img src="assets/segmentation.jpg" alt="Nuclear segmentation app with channel, threshold and size settings and accept, reject and remove buttons for manual review" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
 
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>CFD simulation of an organ-on-chip</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>CFD simulation of an organ-on-chip</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span></div>
             <p>A 3D computational fluid dynamics study of one OrganoPlate 3-lane chip under an active pressure lid, solved in OpenFOAM on meshes of up to 390,000 cells and checked for grid convergence. You can rotate the chip, follow streamlines through the channels and gel, and watch the liquid columns during a pressure pulse.</p>
             <ul class="tags"><li>OpenFOAM</li><li>Python</li><li>three.js</li></ul>
             <div class="links">
@@ -214,12 +204,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
             </div>
           </div>
           <div class="shot"><img src="assets/cfd-3d.jpg" alt="3D view of the chip: streamlines running through two perfusion channels and the gel lane where they meet" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Dextran transport demo</h4><span class="lang"><span class="dot" style="background:var(--js)"></span>JavaScript</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Dextran transport demo</h4><span class="lang"><span class="dot" style="background:var(--js)"></span>JavaScript</span></div>
             <p>An interactive model of 3 kDa and 10 kDa dextran crossing an endothelial monolayer into the collagen gel of the chip. A small finite-volume solver runs in your browser, with sliders for tracer size, monolayer permeability, pressure head and gel permeability.</p>
             <ul class="tags"><li>JavaScript</li><li>Finite volumes</li><li>Python model</li></ul>
             <div class="links">
@@ -228,25 +218,25 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
             </div>
           </div>
           <div class="shot"><img src="assets/chip-cfd.jpg" alt="Interactive dextran model: sliders for tracer, monolayer permeability and gel flow beside a colour map of dextran concentration across the chip" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
 
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Active pressure lid</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Active pressure lid</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span></div>
             <p>A parametric generator for a lid that controls pressure in every chip of an OrganoPlate. One Python file of dimensions produces AutoCAD drawings, STEP models and laser-cut parts.</p>
             <ul class="tags"><li>Python</li><li>CadQuery</li><li>ezdxf</li></ul>
             <div class="links"><a href="https://github.com/melindaszegedi/organoplate-pressure-lid"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>Code</a></div>
           </div>
           <div class="shot"><img src="assets/pressure-lid.jpg" alt="3D render of the assembled pressure lid sitting on a well plate" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
 
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Paper Radar</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Paper Radar</h4><span class="lang"><span class="dot" style="background:var(--py)"></span>Python</span></div>
             <p>Every morning it collects new papers, preprints and trial news on small vessel disease, the blood-brain barrier and Alzheimer's drugs, ranks them for the lab and publishes the list.</p>
             <ul class="tags"><li>Python</li><li>GitHub Actions</li><li>Supabase</li></ul>
             <div class="links">
@@ -255,16 +245,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
             </div>
           </div>
           <div class="shot"><img src="assets/paper-radar.jpg" alt="Paper Radar showing the week's top papers with topic filters and a calendar strip of papers per day" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
     </div>
 
     <h3 class="group">Websites</h3>
     <div class="list">
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Salman Lab website</h4><span class="lang"><span class="dot" style="background:var(--html)"></span>HTML</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Salman Lab website</h4><span class="lang"><span class="dot" style="background:var(--html)"></span>HTML</span></div>
             <p>Three design directions for a blood-brain-barrier lab at Oxford, with member sign-in, a blog, a citation copier and an interactive diagram of the neurovascular unit.</p>
             <ul class="tags"><li>HTML</li><li>CSS</li><li>Canvas</li></ul>
             <div class="links">
@@ -275,13 +265,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
             </div>
           </div>
           <div class="shot"><img src="assets/salman-lab.jpg" alt="Clean version of the lab site: a large serif headline beside a cross-section diagram of a brain capillary with labelled cell types" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
 
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Gradient Neuro</h4><span class="lang"><span class="dot" style="background:var(--html)"></span>HTML</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Gradient Neuro</h4><span class="lang"><span class="dot" style="background:var(--html)"></span>HTML</span></div>
             <p>The landing page for an organ-on-chip startup idea, with an interactive chip that shows how deep a drug travels into brain tissue after crossing the barrier.</p>
             <ul class="tags"><li>HTML</li><li>Canvas</li><li>Cloudflare Pages</li></ul>
             <div class="links">
@@ -290,13 +280,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
             </div>
           </div>
           <div class="shot"><img src="assets/gradient-neuro.jpg" alt="Gradient Neuro hero: the headline 'See how far a brain drug really goes' beside bars fading from lime to violet with depth" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
 
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Birthday invitation</h4><span class="lang"><span class="dot" style="background:var(--js)"></span>JavaScript</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Birthday invitation</h4><span class="lang"><span class="dot" style="background:var(--js)"></span>JavaScript</span></div>
             <p>An interactive 3D invitation for my 25th birthday. Guests pick one of four chibi versions of me, walk around her world, play mini-games and then RSVP, with answers collected in a Google Sheet.</p>
             <ul class="tags"><li>three.js</li><li>JavaScript</li><li>Google Apps Script</li></ul>
             <div class="links">
@@ -305,12 +295,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
             </div>
           </div>
           <div class="shot"><img src="assets/invite.jpg" alt="3D invitation scene: four chibi characters labelled Lab Girly, Party Girl, Cozy Girl and Social standing on a green meadow" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
-      <article class="proj" tabindex="0">
-        <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Birthday photobook</h4><span class="lang"><span class="dot" style="background:var(--js)"></span>JavaScript</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><use href="#chev"/></svg></div>
-        <div class="more"><div><div class="body">
-          <div>
+      <article class="proj">
+        <div class="body">
+          <div class="text">
+            <div class="head"><svg class="repo-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#repo"/></svg><h4>Birthday photobook</h4><span class="lang"><span class="dot" style="background:var(--js)"></span>JavaScript</span></div>
             <p>A page-flip photobook for the photos and videos from the party. Guests can comment, drag emoji reactions onto photos and swap contacts, with Supabase storing everything.</p>
             <ul class="tags"><li>JavaScript</li><li>StPageFlip</li><li>Supabase</li></ul>
             <div class="links">
@@ -319,7 +309,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
             </div>
           </div>
           <div class="shot"><img src="assets/photobook.jpg" alt="Photobook cover in pink with stickers of a sailboat, a smiling sun, a balloon and a wine glass around the title Meli 25" loading="lazy"></div>
-        </div></div></div>
+        </div>
       </article>
     </div>
   </section>
@@ -371,7 +361,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></symbol>
   <symbol id="repo" viewBox="0 0 16 16"><path fill="currentColor" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.5 2.5 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.09a.25.25 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></symbol>
-  <symbol id="chev" viewBox="0 0 16 16"><path fill="currentColor" d="M12.78 5.22a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L3.22 6.28a.75.75 0 0 1 1.06-1.06L8 8.94l3.72-3.72a.75.75 0 0 1 1.06 0Z"/></symbol>
   <symbol id="ext" viewBox="0 0 16 16"><path fill="currentColor" d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .14.11.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.78 2.78 2 3.75 2Zm6.85-.75a.75.75 0 0 1 .75-.75h3.9a.75.75 0 0 1 .75.75v3.9a.75.75 0 0 1-1.5 0V3.06L9.53 8.03a.75.75 0 1 1-1.06-1.06L13.44 2h-2.09a.75.75 0 0 1-.75-.75Z"/></symbol>
 </svg>
 
@@ -387,12 +376,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     try { localStorage.setItem('theme', next); } catch (e) {}
     label();
   });
-  // on touch screens there is no hover, so a tap opens and closes a project
-  if (matchMedia('(hover: none)').matches) {
-    document.querySelectorAll('.proj .head').forEach(function(h){
-      h.addEventListener('click', function(){ h.parentElement.classList.toggle('open'); });
-    });
-  }
 })();
 </script>
 </body>
