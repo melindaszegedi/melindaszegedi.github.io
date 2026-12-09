@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient Neuro — see how far a brain drug really goes</title>
+<meta name="description" content="Gradient Neuro grows human brain tissue inside a gel with controlled gradients, on a chip, to measure how deep a drug for Alzheimer's or another neurodegenerative disease travels once it has crossed the blood-brain barrier.">
+<link rel="canonical" href="https://YOURDOMAIN/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gradient Neuro">
+<meta property="og:description" content="Human brain tissue in a gradient gel, on a chip. Built for Alzheimer's and other neurodegenerative diseases.">
+<meta property="og:url" content="https://YOURDOMAIN/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23060606'/%3E%3Crect x='6' y='5' width='4' height='22' rx='2' fill='%23C8F53C'/%3E%3Crect x='12' y='10' width='4' height='17' rx='2' fill='%23FFB23E'/%3E%3Crect x='18' y='15' width='4' height='12' rx='2' fill='%23FF5A5F'/%3E%3Crect x='24' y='20' width='3' height='7' rx='1.5' fill='%238E6BFF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{
+  --black:#060606; --panel:#111111; --line:#2C2C2C;
+  --paper:#F1F1EE; --paper-line:#CFCFCA; --ink:#0A0A0A; --ink-soft:#3D3D3A;
+  --white:#F5F5F1; --grey:#B9B9B4; --grey-dim:#8E8E89;
+  --lime:#C8F53C; --amber:#FFB23E; --coral:#FF5A5F; --violet:#8E6BFF;
+  --spectrum:linear-gradient(90deg,#C8F53C 0%,#FFB23E 34%,#FF5A5F 66%,#8E6BFF 100%);
+  --wrap:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:var(--white);font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.gn{background:var(--black);color:var(--white);font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.5}
+.gn h1,.gn h2,.gn h3,.gn .sans{font-family:'Outfit',Arial,sans-serif;font-weight:400;letter-spacing:-0.01em}
+.gn h1{font-size:84px;line-height:1;margin:0 0 28px}
+.gn h2{font-size:52px;line-height:1.08;margin:0 0 24px;max-width:860px}
+.gn h3{font-size:26px;line-height:1.2;margin:0 0 12px}
+.gn p{margin:0 0 16px}
+.gn p:last-child{margin-bottom:0}
+.gn a{color:var(--lime)}
+.gn .wrap{max-width:var(--wrap);margin:0 auto;padding:112px 32px}
+.gn .eyebrow{font-family:'Outfit',Arial,sans-serif;font-size:15px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin:0 0 20px}
+.gn .lede{font-size:22px;line-height:1.45;color:var(--grey);max-width:720px;margin:0 0 56px}
+.gn .muted{color:var(--grey)}
+
+/* light sections */
+.gn .paper{background:var(--paper);color:var(--ink)}
+.gn .paper .eyebrow{color:var(--ink)}
+.gn .paper .lede,.gn .paper .muted{color:var(--ink-soft)}
+.gn .paper a{color:var(--ink)}
+
+/* buttons: outlined pills */
+.gn .btn{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 28px;border-radius:999px;border:1.5px solid var(--lime);background:transparent;color:var(--white);font-family:'Outfit',Arial,sans-serif;font-size:18px;font-weight:400;text-decoration:none;cursor:pointer}
+.gn .btn:hover{background:var(--lime);color:var(--ink)}
+.gn .btn .arr{font-size:20px;line-height:1}
+.gn .btn-solid{background:var(--lime);color:var(--ink)}
+.gn .btn-solid:hover{background:var(--white);border-color:var(--white)}
+.gn .btn-quiet{border-color:var(--grey-dim)}
+
+/* header */
+.gn .site-head .bar{max-width:var(--wrap);margin:0 auto;padding:22px 32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.gn .brand{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--white);text-decoration:none;font-family:'Outfit',Arial,sans-serif;font-size:17px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;line-height:1.1}
+.gn .mark{display:flex;align-items:flex-end;gap:3px;height:26px}
+.gn .mark i{display:block;width:5px;border-radius:3px}
+.gn .site-head nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 30px}
+.gn .site-head nav a{font-family:'Outfit',Arial,sans-serif;font-size:17px;color:var(--grey);text-decoration:none;display:flex;align-items:center;min-height:44px}
+.gn .site-head nav a:hover{color:var(--white)}
+.gn .site-head nav a.btn{color:var(--white);min-height:44px;padding:0 22px}
+.gn .site-head nav a.btn:hover{color:var(--ink)}
+
+/* hero */
+.gn .hero .wrap{padding-top:72px;padding-bottom:96px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.gn .hero .sub{font-size:22px;line-height:1.45;color:var(--grey);max-width:560px;margin:0 0 40px}
+.gn .cta-row{display:flex;flex-wrap:wrap;gap:16px}
+.gn .profile{display:flex;align-items:flex-end;gap:14px;height:460px}
+.gn .profile i{flex:1;min-width:0;display:block;border-radius:999px;background-image:var(--spectrum);background-size:900% 100%}
+.gn .profile-key{display:flex;justify-content:space-between;gap:16px;margin-top:18px;font-family:'Outfit',Arial,sans-serif;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-dim)}
+.gn .spectrum-rule{height:3px;background:var(--spectrum)}
+
+/* interactive chip */
+.gn .sim{background:var(--panel);border-radius:24px;padding:32px;margin:0 0 28px}
+.gn .sim canvas{display:block;width:100%;aspect-ratio:1000/420}
+.gn .sim-key{display:flex;gap:1%;margin:10px 0 0;font-family:'Outfit',Arial,sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey)}
+.gn .sim-key span{min-width:0}
+.gn .sim-key .k-a{flex:13}.gn .sim-key .k-b{flex:9}.gn .sim-key .k-c{flex:62}.gn .sim-key .k-d{flex:13}
+.gn .sim-read{font-family:'Outfit',Arial,sans-serif;font-size:20px;color:var(--white);margin:24px 0 0;min-height:30px}
+.gn .sim-note{color:var(--grey);font-size:18px;margin:8px 0 0;min-height:27px}
+.gn .sim-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px 36px;margin:28px 0 0;padding:28px 0 0;border-top:1px solid var(--line);align-items:end}
+.gn .sim-presets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.gn .sim-presets .lab{font-family:'Outfit',Arial,sans-serif;font-size:16px;color:var(--grey);margin-right:6px}
+.gn .chip-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid #6E6E69;background:transparent;color:var(--white);font-family:'Outfit',Arial,sans-serif;font-size:16px;cursor:pointer}
+.gn .chip-btn:hover{border-color:var(--lime)}
+.gn .chip-btn[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.gn .chip-btn:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.gn .sim-controls label{margin:0}
+.gn input[type=range]{width:100%;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;accent-color:#C8F53C}
+.gn .step li .chip-btn{margin-top:22px}
+@media (max-width:760px){
+  .gn .sim{padding:20px 16px}
+  .gn .sim-key{flex-wrap:wrap;gap:6px 16px;font-size:12px;letter-spacing:.04em}
+  .gn .sim-key .k-a,.gn .sim-key .k-b,.gn .sim-key .k-c,.gn .sim-key .k-d{flex:none;white-space:nowrap}
+  .gn .sim-key .long{display:none}
+  .gn .sim-key > span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#6E6E69}
+  .gn .sim-key .k-b::before{background:#C8F53C}
+  .gn .sim-key .k-c::before{background:#FF625D}
+  .gn .sim-read{font-size:17px}
+}
+
+/* numbers */
+.gn .figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:40px 32px;border-top:1px solid var(--line);padding-top:48px}
+.gn .figures .n{font-family:'Outfit',Arial,sans-serif;font-size:68px;line-height:1;font-weight:300;margin:0 0 12px;color:var(--white)}
+.gn .figures p{color:var(--grey);font-size:17px}
+
+/* grids */
+.gn .grid{display:grid;gap:28px}
+.gn .g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.gn .g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.gn .g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.gn .col{border-top:1px solid var(--paper-line);padding-top:24px}
+.gn .col p{color:var(--ink-soft)}
+.gn .dark-col{border-top:1px solid var(--line);padding-top:24px}
+.gn .dark-col p{color:var(--grey)}
+.gn .step{list-style:none;margin:0;padding:0}
+.gn .step li{background:var(--panel);border-radius:20px;padding:30px 28px 34px;overflow:hidden}
+.gn .step li p{color:var(--grey);font-size:18px}
+.gn .step .num{font-family:'Outfit',Arial,sans-serif;font-size:64px;line-height:1;font-weight:300;margin:0 0 28px}
+.gn .n1{color:var(--lime)} .gn .n2{color:var(--amber)} .gn .n3{color:var(--coral)} .gn .n4{color:var(--violet)}
+.gn .panel{border:1px solid var(--line);border-radius:24px;padding:44px 40px}
+.gn .panel p{color:var(--grey)}
+.gn .panel h3{font-size:34px;line-height:1.12;margin-bottom:18px}
+.gn .tag{font-family:'Outfit',Arial,sans-serif;font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 18px}
+.gn .src{font-family:'Outfit',Arial,sans-serif;font-size:14px;color:var(--grey-dim);margin:14px 0 0}
+
+/* founders */
+.gn .founders{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:56px}
+.gn .person{border-top:1px solid var(--ink);padding-top:24px}
+.gn .person .tag{color:var(--ink-soft)}
+.gn .bio{margin:0;padding:0;list-style:none}
+.gn .bio li{border-bottom:1px solid var(--paper-line);padding:14px 0;color:var(--ink-soft)}
+.gn .bio li:last-child{border-bottom:0}
+.gn .bio b{font-family:'Outfit',Arial,sans-serif;font-weight:500;color:var(--ink)}
+
+/* contact */
+.gn .contact h2{font-size:60px;max-width:940px}
+.gn form{margin:8px 0 0;max-width:640px}
+.gn .field{margin:0 0 22px}
+.gn label{display:block;font-family:'Outfit',Arial,sans-serif;font-size:16px;color:var(--grey);margin:0 0 8px}
+.gn input,.gn textarea{width:100%;font-family:'Source Serif 4',Georgia,serif;font-size:19px;color:var(--white);background:transparent;border:1.5px solid #6E6E69;border-radius:14px;padding:13px 18px;min-height:54px}
+.gn textarea{min-height:150px;resize:vertical}
+.gn input:focus,.gn textarea:focus{outline:2px solid var(--lime);outline-offset:2px;border-color:var(--lime)}
+.gn .mail{font-family:'Outfit',Arial,sans-serif;font-size:22px;margin:36px 0 0;color:var(--grey)}
+
+/* footer */
+.gn .site-foot .bar{max-width:var(--wrap);margin:0 auto;padding:34px 32px 44px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-family:'Outfit',Arial,sans-serif;font-size:14px;color:var(--grey-dim)}
+
+@media (max-width:860px){
+  .gn .hero .wrap{grid-template-columns:minmax(0,1fr);gap:48px;padding-top:40px}
+  .gn .profile{height:260px;gap:9px}
+}
+@media (max-width:760px){
+  .gn .wrap{padding:64px 20px}
+  .gn h1{font-size:50px}
+  .gn h2{font-size:34px}
+  .gn .contact h2{font-size:36px}
+  .gn .hero .sub,.gn .lede{font-size:19px}
+  .gn .figures .n{font-size:52px}
+  .gn .panel{padding:32px 26px}
+  .gn .site-head .bar{padding:16px 20px}
+  .gn .site-foot .bar{padding:28px 20px 36px}
+}
+</style>
+</head>
+<body>
+<div class="gn">
+
+<header class="site-head">
+  <div class="bar">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i style="height:26px;background:#C8F53C"></i><i style="height:20px;background:#FFB23E"></i><i style="height:14px;background:#FF5A5F"></i><i style="height:8px;background:#8E6BFF"></i></span><span>Gradient<br>Neuro</span></a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#products">Products</a>
+      <a href="#founders">Founders</a>
+      <a class="btn" href="#contact">Talk to us <span class="arr" aria-hidden="true">&rarr;</span></a>
+    </nav>
+  </div>
+</header>
+
+<section id="top" class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Brain-drug testing on human tissue</p>
+      <h1>See how far a brain drug really goes</h1>
+      <p class="sub">Gradient Neuro grows human brain tissue inside a gel with controlled gradients, on a chip. It shows how deep a drug for Alzheimer&rsquo;s or another neurodegenerative disease travels once it has crossed the blood-brain barrier.</p>
+      <div class="cta-row">
+        <a class="btn btn-solid" href="#contact">Start a pilot conversation <span class="arr" aria-hidden="true">&rarr;</span></a>
+        <a class="btn btn-quiet" href="#how">See how the chip works</a>
+      </div>
+    </div>
+    <div>
+      <div class="profile" role="img" aria-label="A depth profile: nine lanes whose height falls from left to right, coloured from lime through amber and coral to violet, showing how a drug's concentration drops with distance from the barrier">
+        <i style="height:100%;background-position:0% 0"></i><i style="height:92%;background-position:12.5% 0"></i><i style="height:80%;background-position:25% 0"></i><i style="height:66%;background-position:37.5% 0"></i><i style="height:52%;background-position:50% 0"></i><i style="height:40%;background-position:62.5% 0"></i><i style="height:30%;background-position:75% 0"></i><i style="height:22%;background-position:87.5% 0"></i><i style="height:16%;background-position:100% 0"></i>
+      </div>
+      <div class="profile-key" aria-hidden="true"><span>At the barrier</span><span>Deeper into tissue</span></div>
+    </div>
+  </div>
+  <div class="spectrum-rule" aria-hidden="true"></div>
+</section>
+
+<section id="problem" class="paper">
+  <div class="wrap">
+    <p class="eyebrow">The gap</p>
+    <h2>Crossing the barrier is only half the journey</h2>
+    <p class="lede">A drug that crosses the blood-brain barrier and then stalls at the vessel wall does nothing for tissue a millimetre away. Barrier models report whether a molecule gets through. They stop there.</p>
+    <div class="grid g3">
+      <div class="col">
+        <h3>Measured today</h3>
+        <p>Whether a molecule crosses: permeability and electrical resistance, reported as one number.</p>
+      </div>
+      <div class="col">
+        <h3>Not measured</h3>
+        <p>How far the drug travels into 3D human tissue, how fast, and which cells it reaches.</p>
+      </div>
+      <div class="col">
+        <h3>What that costs</h3>
+        <p>Teams learn about penetration depth in patients, the most expensive place to find out.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>Four parts, one removable cassette</h2>
+    <p class="lede" style="margin-bottom:40px">Try it: change how a drug behaves and watch the depth profile under the gel respond.</p>
+    <div class="sim">
+      <canvas id="chip-sim" width="1000" height="420" role="img" aria-label="Animated cross-section of the chip. Molecules leave the source channel on the left, some cross the lime barrier lane, travel into the coloured gel holding brain tissue, and a bar chart under the gel shows how many reach each depth. The sink channel is on the right."></canvas>
+      <div class="sim-key" aria-hidden="true"><span class="k-a">Source</span><span class="k-b">Barrier</span><span class="k-c">Gel with brain tissue<span class="long"> &middot; depth profile below</span></span><span class="k-d">Sink</span></div>
+      <p class="sim-read" id="sim-readout" aria-live="polite"></p>
+      <p class="sim-note" id="step-note" aria-live="polite">Pick a part below to find it on the chip.</p>
+      <div class="sim-controls">
+        <div class="sim-presets">
+          <span class="lab">Try a drug that</span>
+          <button type="button" class="chip-btn" data-preset="6,20" aria-pressed="false">stalls at the barrier</button>
+          <button type="button" class="chip-btn" data-preset="60,8" aria-pressed="false">crosses, then stays near the vessel</button>
+          <button type="button" class="chip-btn" data-preset="60,60" aria-pressed="true">reaches deep tissue</button>
+        </div>
+        <div><label for="s-cross">Barrier crossing</label><input id="s-cross" type="range" min="0" max="100" value="60"></div>
+        <div><label for="s-depth">Reach in tissue</label><input id="s-depth" type="range" min="0" max="100" value="60"></div>
+        <div><button type="button" class="chip-btn" id="sim-toggle">Pause</button></div>
+      </div>
+      <p class="src">An illustration of the readout, not experimental data.</p>
+    </div>
+    <ol class="grid g4 step">
+      <li>
+        <p class="num n1">1</p>
+        <h3>Gradient gel</h3>
+        <p>A hyaluronic-acid gel whose stiffness is tuned across its width. Drugs and signals diffuse through it.</p>
+        <button type="button" class="chip-btn" data-step="1" aria-pressed="false">Show on the chip</button>
+      </li>
+      <li>
+        <p class="num n2">2</p>
+        <h3>Source and sink</h3>
+        <p>Channels on both sides, under fine pressure control, hold the gradient stable for days.</p>
+        <button type="button" class="chip-btn" data-step="2" aria-pressed="false">Show on the chip</button>
+      </li>
+      <li>
+        <p class="num n3">3</p>
+        <h3>Vascular lane</h3>
+        <p>Human endothelial cells along one side act as the barrier a drug has to cross first.</p>
+        <button type="button" class="chip-btn" data-step="3" aria-pressed="false">Show on the chip</button>
+      </li>
+      <li>
+        <p class="num n4">4</p>
+        <h3>Release</h3>
+        <p>The cassette lifts out. Tissue leaves inside its gel, for analysis or as a graft.</p>
+        <button type="button" class="chip-btn" data-step="4" aria-pressed="false">Show on the chip</button>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="proof">
+  <div class="wrap" style="padding-top:0">
+    <p class="eyebrow">What the first 12 months must prove</p>
+    <div class="figures">
+      <div><p class="n">7 days</p><p>A gradient that holds in a gel containing living cells. Our six-month gate.</p></div>
+      <div><p class="n">8&ndash;10</p><p>Compounds with known human outcomes in a blinded ranking test against barrier-only models.</p></div>
+      <div><p class="n">2</p><p>Products from one platform: drug testing first, tissue grafts later.</p></div>
+      <div><p class="n">12 months</p><p>To reach a patent filing and the first pilot letters of intent.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="products">
+  <div class="wrap" style="padding-top:0">
+    <p class="eyebrow">Products</p>
+    <h2 style="margin-bottom:56px">One platform, two products</h2>
+    <div class="grid g2">
+      <div class="panel">
+        <p class="tag" style="color:#C8F53C">Test mode &middot; first product</p>
+        <h3>A depth profile for every candidate</h3>
+        <p>Send a compound in across the barrier and read how far it travels in human brain tissue, how fast, and what it reaches.</p>
+        <p>For pharma, biotech and contract research teams developing drugs for the central nervous system.</p>
+      </div>
+      <div class="panel">
+        <p class="tag" style="color:#A98FFF">Graft mode &middot; in development</p>
+        <h3>Tissue that leaves the chip in its gel</h3>
+        <p>Patterned tissue lifts out inside the gel it grew in, as a graft candidate for cell therapy in Parkinson&rsquo;s disease.</p>
+        <p>For cell-therapy companies, through licensing. They keep the cells and run the trials.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why-now">
+  <div class="wrap" style="padding-top:0">
+    <p class="eyebrow">Why now</p>
+    <h2 style="margin-bottom:56px">Three shifts point the same way</h2>
+    <div class="grid g3">
+      <div class="dark-col">
+        <h3>Regulators want human models</h3>
+        <p>In April 2025 the FDA set out a plan to phase out animal testing requirements for antibodies and other drugs, with organ-on-chip systems among the named alternatives.</p>
+        <p class="src">Source: FDA news release, 10 April 2025</p>
+      </div>
+      <div class="dark-col">
+        <h3>Drugs are designed for delivery</h3>
+        <p>Roche&rsquo;s trontinemab, an Alzheimer&rsquo;s antibody engineered to cross the barrier, is in Phase 3 trials.</p>
+        <p class="src">Source: Roche media release, 10 November 2026</p>
+      </div>
+      <div class="dark-col">
+        <h3>Cell therapy is near the clinic</h3>
+        <p>Bemdaneprocel, a stem-cell-derived therapy for Parkinson&rsquo;s, is in a Phase 3 trial of about 102 adults.</p>
+        <p class="src">Source: exPDite-2 trial listing, NCT06944522</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="founders" class="paper">
+  <div class="wrap">
+    <p class="eyebrow">Founders</p>
+    <h2 style="margin-bottom:56px">Two co-founders, science and business</h2>
+    <div class="founders">
+      <div class="person">
+        <h3>Tekla Monszpart</h3>
+        <p class="tag">Co-founder, finance and business</p>
+        <p class="muted">Leads finance, fundraising and the business side. [TEKLA&rsquo;S BACKGROUND, 2 TO 3 LINES]</p>
+      </div>
+      <div class="person">
+        <h3>Melinda Szegedi</h3>
+        <p class="tag">Co-founder, science and technology</p>
+        <ul class="bio">
+          <li><b>Tunable gels.</b> Hyaluronic-acid hydrogels with stiffness and viscosity controlled separately, MSc thesis at TU Delft.</li>
+          <li><b>Barrier models.</b> Human blood-brain barrier models on microfluidic chips, with TEER read-out, at the University of Oxford.</li>
+          <li><b>Cell mechanics.</b> Single-cell force measurements at ETH Z&uuml;rich.</li>
+          <li><b>Flow control.</b> Flow simulation and pressure-control design for microfluidic plates.</li>
+          <li><b>Recognition.</b> Forbes 30 Under 30 Hungary; Intel ISEF finalist.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="spectrum-rule" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2>Working on a brain drug? Let&rsquo;s talk before the chip is finished.</h2>
+    <p class="lede">We are looking for pilot partners in pharma, biotech and contract research, and for investors backing the first 12 months of proof.</p>
+    <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="org">Organisation</label><input id="org" name="organisation" type="text" autocomplete="organization"></div>
+      <div class="field"><label for="message">What are you working on?</label><textarea id="message" name="message" required></textarea></div>
+      <button class="btn btn-solid" type="submit">Send <span class="arr" aria-hidden="true">&rarr;</span></button>
+    </form>
+    <p class="mail">Or email us: <a href="mailto:YOU@YOURDOMAIN">YOU@YOURDOMAIN</a></p>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="bar">
+    <span>Gradient Neuro &middot; concept stage, not yet a commercial product</span>
+    <span>[COMPANY DETAILS] &middot; [CITY, COUNTRY]</span>
+  </div>
+</footer>
+
+</div>
+<script>
+(function(){
+  var c=document.getElementById('chip-sim'); if(!c||!c.getContext) return;
+  var ctx=c.getContext('2d'), W=1000, H=420;
+  var SRC={x:0,w:130}, BAR={x:140,w:90}, GEL={x:240,w:620}, SNK={x:870,w:130};
+  var TOP=30, HT=220, BASE=404, BARMAX=112, NB=8;
+  var BAND=['#FFB23E','#FF9A49','#FF7E54','#FF625D','#E45F85','#C763AF','#AA67D8','#8E6BFF'];
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cross=0.6, depth=0.6, step=0, lift=0, running=!reduce, frame=0;
+  var parts=[], bins=[0,0,0,0,0,0,0,0], tried=0, crossed=0;
+  var seed=7; function srand(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  var cells=[]; for(var i=0;i<46;i++){ cells.push({x:GEL.x+18+srand()*(GEL.w-36), y:TOP+18+srand()*(HT-36), r:7+srand()*9}); }
+  var readout=document.getElementById('sim-readout');
+
+  function fit(){
+    var r=Math.min(window.devicePixelRatio||1,2), w=c.clientWidth||600;
+    c.width=Math.round(w*r); c.height=Math.round(w*H/W*r);
+    ctx.setTransform(c.width/W,0,0,c.height/H,0,0);
+  }
+  function rr(x,y,w,h,r){
+    ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  }
+  function spawn(){
+    parts.push({x:8+Math.random()*60, y:TOP+12+Math.random()*(HT-24), s:'src', a:1, v:0.9+Math.random()*0.7, t:0, life:0});
+  }
+  function tick(){
+    var n=0, i, p;
+    for(i=0;i<parts.length;i++){ if(parts[i].s==='src') n++; }
+    if(n<20 && Math.random()<0.4) spawn();
+    for(i=parts.length-1;i>=0;i--){
+      p=parts[i];
+      if(p.s!=='bound'){ p.y+=(Math.random()-0.5)*1.6; if(p.y<TOP+8)p.y=TOP+8; if(p.y>TOP+HT-8)p.y=TOP+HT-8; }
+      if(p.s==='src'){
+        p.x+=p.v;
+        if(p.x>=BAR.x-5){ tried++; if(Math.random()<cross){ p.s='bar'; crossed++; } else { p.s='back'; p.v=-(0.5+Math.random()*0.8); } }
+      } else if(p.s==='back'){
+        p.x+=p.v; p.a-=0.014; if(p.a<=0||p.x<6){ parts.splice(i,1); }
+      } else if(p.s==='bar'){
+        p.x+=0.4;
+        if(p.x>=GEL.x){ p.s='gel'; var L=(0.04+depth*0.72)*GEL.w; p.t=GEL.x+6-Math.log(1-Math.random()*0.999)*L; }
+      } else if(p.s==='gel'){
+        p.x+=0.45+Math.random()*0.5;
+        if(p.x>=GEL.x+GEL.w){ p.s='sink'; }
+        else if(p.x>=p.t){ p.s='bound'; p.life=150+Math.random()*170; }
+      } else if(p.s==='bound'){
+        p.life--; if(p.life<60) p.a=Math.max(0,p.life/60); if(p.life<=0){ parts.splice(i,1); }
+      } else if(p.s==='sink'){
+        p.x+=1; p.a-=0.012; if(p.a<=0||p.x>SNK.x+SNK.w-8){ parts.splice(i,1); }
+      }
+    }
+    tried*=0.998; crossed*=0.998;
+    var cnt=[0,0,0,0,0,0,0,0];
+    for(i=0;i<parts.length;i++){ p=parts[i]; if(p.s==='gel'||p.s==='bound'){ var b=Math.floor((p.x-GEL.x)/GEL.w*NB); if(b>=0&&b<NB) cnt[b]++; } }
+    for(i=0;i<NB;i++){ bins[i]+=(cnt[i]-bins[i])*0.08; }
+    lift+=((step===4?-22:0)-lift)*0.12;
+    frame++;
+  }
+  function on(part){ return step===0 || (step===1&&part==='gel') || (step===2&&part==='chan') || (step===3&&part==='bar') || (step===4&&part==='gel'); }
+  function draw(){
+    var i, p, x;
+    ctx.clearRect(0,0,W,H);
+    // channels
+    ctx.globalAlpha=on('chan')?1:0.3; ctx.fillStyle='#2C2C2C';
+    rr(SRC.x,TOP,SRC.w,HT,22); ctx.fill(); rr(SNK.x,TOP,SNK.w,HT,22); ctx.fill();
+    if(step===2){ ctx.strokeStyle='#F5F5F1'; ctx.lineWidth=2.5; rr(SRC.x+1.5,TOP+1.5,SRC.w-3,HT-3,21); ctx.stroke(); rr(SNK.x+1.5,TOP+1.5,SNK.w-3,HT-3,21); ctx.stroke(); }
+    // barrier lane
+    ctx.globalAlpha=on('bar')?1:0.3; ctx.fillStyle='#C8F53C'; rr(BAR.x,TOP,BAR.w,HT,22); ctx.fill();
+    ctx.strokeStyle='rgba(6,6,6,0.45)'; ctx.lineWidth=2;
+    for(i=1;i<5;i++){ ctx.beginPath(); ctx.moveTo(BAR.x+8,TOP+i*HT/5); ctx.lineTo(BAR.x+BAR.w-8,TOP+i*HT/5); ctx.stroke(); }
+    if(step===3){ ctx.strokeStyle='#F5F5F1'; ctx.lineWidth=2.5; rr(BAR.x+1.5,TOP+1.5,BAR.w-3,HT-3,21); ctx.stroke(); }
+    // empty slot when the cassette is lifted
+    if(lift<-1){ ctx.globalAlpha=1; ctx.setLineDash([8,8]); ctx.strokeStyle='#6E6E69'; ctx.lineWidth=2; rr(GEL.x+1,TOP+1,GEL.w-2,HT-2,22); ctx.stroke(); ctx.setLineDash([]); }
+    // gel cassette
+    ctx.globalAlpha=on('gel')?1:0.3;
+    ctx.save(); rr(GEL.x,TOP+lift,GEL.w,HT,22); ctx.clip();
+    for(i=0;i<NB;i++){ ctx.fillStyle=BAND[i]; ctx.fillRect(GEL.x+i*GEL.w/NB-0.5,TOP+lift,GEL.w/NB+1,HT); }
+    ctx.fillStyle='rgba(6,6,6,0.26)';
+    for(i=0;i<cells.length;i++){ ctx.beginPath(); ctx.arc(cells[i].x,cells[i].y+lift,cells[i].r,0,6.2832); ctx.fill(); }
+    ctx.restore();
+    if(step===1||step===4){ ctx.strokeStyle='#F5F5F1'; ctx.lineWidth=2.5; rr(GEL.x+1.5,TOP+lift+1.5,GEL.w-3,HT-3,21); ctx.stroke(); }
+    // molecules
+    for(i=0;i<parts.length;i++){
+      p=parts[i]; var inGel=(p.s==='gel'||p.s==='bound');
+      var part=inGel?'gel':(p.s==='bar'?'bar':'chan');
+      ctx.globalAlpha=p.a*(on(part)?1:0.3);
+      ctx.beginPath(); ctx.arc(p.x,p.y+(inGel?lift:0),4.2,0,6.2832);
+      ctx.fillStyle='#F5F5F1'; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle='#060606'; ctx.stroke();
+    }
+    // depth profile under the gel
+    ctx.globalAlpha=on('gel')?1:0.3;
+    ctx.fillStyle='#2C2C2C'; ctx.fillRect(GEL.x,BASE,GEL.w,2);
+    var top=10; for(i=0;i<NB;i++){ if(bins[i]>top) top=bins[i]; }
+    for(i=0;i<NB;i++){
+      var h=bins[i]/top*BARMAX; if(h<3) h=3;
+      x=GEL.x+i*GEL.w/NB+5; ctx.fillStyle=BAND[i]; rr(x,BASE-h,GEL.w/NB-10,h,Math.min(8,h/2)); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  function report(){
+    if(!readout) return;
+    var d=[], i, p;
+    for(i=0;i<parts.length;i++){ p=parts[i]; if(p.s==='gel'||p.s==='bound') d.push((p.x-GEL.x)/GEL.w); }
+    d.sort(function(a,b){return a-b;});
+    var pc=tried>5?Math.round(crossed/tried*100):Math.round(cross*100);
+    var md=d.length?Math.round(d[Math.floor(d.length/2)]*100):0;
+    readout.textContent='Crossing the barrier: '+pc+'% of molecules. Median depth reached: '+md+'% of the gel.';
+  }
+  function loop(){
+    if(running){ tick(); if(frame%45===0) report(); }
+    else { lift+=((step===4?-22:0)-lift)*0.12; }
+    draw(); window.requestAnimationFrame(loop);
+  }
+  function settle(){ parts=[]; bins=[0,0,0,0,0,0,0,0]; tried=0; crossed=0; for(var i=0;i<900;i++) tick(); lift=(step===4?-22:0); report(); draw(); }
+  function reset(){ tried=0; crossed=0; for(var q=parts.length-1;q>=0;q--){ if(parts[q].s==='gel'||parts[q].s==='bound') parts.splice(q,1); } if(reduce||!running) { var keep=running; running=true; settle(); running=keep; } }
+
+  var sc=document.getElementById('s-cross'), sd=document.getElementById('s-depth');
+  var presets=document.querySelectorAll('[data-preset]'), steps=document.querySelectorAll('[data-step]');
+  var toggle=document.getElementById('sim-toggle'), note=document.getElementById('step-note');
+  var NOTES=['','Gradient gel: the coloured cassette. Its stiffness is tuned across its width, and drugs diffuse through it.','Source and sink: the two grey channels. Fine pressure control between them keeps the gradient stable for days.','Vascular lane: the lime strip of human endothelial cells. A drug has to cross it before it reaches tissue.','Release: the cassette lifts out, and the tissue leaves inside its gel for analysis or as a graft.'];
+  function press(list,el){ for(var i=0;i<list.length;i++){ list[i].setAttribute('aria-pressed', list[i]===el?'true':'false'); } }
+  function sliders(){ cross=sc.value/100; depth=sd.value/100; reset(); }
+  if(sc&&sd){
+    sc.addEventListener('input',function(){ press(presets,null); sliders(); });
+    sd.addEventListener('input',function(){ press(presets,null); sliders(); });
+  }
+  for(var k=0;k<presets.length;k++){
+    presets[k].addEventListener('click',function(){
+      var v=this.getAttribute('data-preset').split(','); sc.value=v[0]; sd.value=v[1]; press(presets,this); sliders();
+    });
+  }
+  for(var j=0;j<steps.length;j++){
+    steps[j].addEventListener('click',function(){
+      var n=parseInt(this.getAttribute('data-step'),10);
+      if(step===n){ step=0; press(steps,null); } else { step=n; press(steps,this); }
+      if(note) note.textContent=NOTES[step]||'Pick a part below to find it on the chip.';
+      if(c.scrollIntoView) c.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+      if(reduce||!running){ lift=(step===4?-22:0); draw(); }
+    });
+  }
+  if(toggle){
+    toggle.textContent=running?'Pause':'Play';
+    toggle.addEventListener('click',function(){ running=!running; toggle.textContent=running?'Pause':'Play'; });
+  }
+  window.addEventListener('resize',function(){ fit(); draw(); });
+  fit(); settle();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
