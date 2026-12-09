@@ -1,0 +1,3402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* showcase copy: memes, music and 3D models are not included, so hide any that fail to load */document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"){t.style.visibility="hidden";}},true);</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Meli turns 25 · You're invited! 🎉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; }
+  #c { position:fixed; inset:0; display:block; touch-action:none; }
+
+  .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:10; }
+  #gate { background:linear-gradient(135deg,#ffd6e8 0%,#ffc2d4 40%,#c9b6ff 100%); }
+  .card {
+    background:#fff; border-radius:24px; padding:36px 32px; width:min(420px,90vw);
+    box-shadow:0 20px 60px rgba(180,60,120,.35); text-align:center;
+    animation:pop .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+  .card h1 { font-size:26px; color:#d63384; margin-bottom:6px; }
+  .card p.sub { color:#9a6b85; font-size:14px; margin-bottom:22px; }
+  .card input {
+    width:100%; padding:13px 16px; margin-bottom:14px; border:2px solid #ffd6e8;
+    border-radius:14px; font-size:15px; outline:none; transition:border-color .2s;
+  }
+  .card input:focus { border-color:#d63384; }
+  .btn {
+    display:inline-block; border:none; cursor:pointer; font-size:16px; font-weight:600;
+    padding:13px 30px; border-radius:999px; color:#fff;
+    background:linear-gradient(135deg,#ff6fa5,#d63384);
+    box-shadow:0 6px 18px rgba(214,51,132,.4); transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(214,51,132,.5); }
+  .btn.ghost { background:#fff; color:#d63384; border:2px solid #ffb3cf; box-shadow:none; }
+  .btn.small { font-size:14px; padding:10px 22px; }
+  #gateErr { color:#e0245e; font-size:13px; min-height:18px; margin-bottom:8px; }
+
+  #hint {
+    position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:6;
+    background:rgba(255,255,255,.9); color:#c2186f; font-weight:600; font-size:14px;
+    padding:9px 20px; border-radius:999px; box-shadow:0 6px 20px rgba(0,0,0,.15);
+    display:none; text-align:center; max-width:92vw;
+  }
+  #toast {
+    position:fixed; top:64px; left:50%; transform:translateX(-50%); z-index:6;
+    background:rgba(59,43,54,.92); color:#fff; font-size:14px; font-weight:600;
+    padding:10px 22px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.3);
+    display:none; text-align:center; max-width:92vw;
+  }
+
+  #bubbleWrap { position:fixed; left:0; right:0; bottom:24px; display:none; justify-content:center; z-index:8; pointer-events:none; }
+  #bubble {
+    pointer-events:auto; background:#fff; border-radius:22px; padding:22px 26px;
+    width:min(560px,92vw); box-shadow:0 16px 50px rgba(0,0,0,.3);
+    animation:pop .35s cubic-bezier(.2,1.4,.4,1); position:relative;
+    max-height:62vh; overflow-y:auto;
+  }
+  #bubble:before {
+    content:""; position:absolute; top:-14px; left:56px;
+    border:14px solid transparent; border-bottom-color:#fff; border-top:none;
+  }
+  #speaker { font-weight:700; color:#d63384; font-size:14px; margin-bottom:6px; letter-spacing:.5px; }
+  #bubbleText { color:#3b2b36; font-size:16px; line-height:1.55; white-space:pre-line; }
+  #bubbleBtns { margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+
+  /* interact button */
+  #interactBtn {
+    position:fixed; bottom:110px; left:50%; transform:translateX(-50%); z-index:7; display:none;
+    border:none; cursor:pointer; font-size:16px; font-weight:700; color:#fff;
+    padding:14px 28px; border-radius:999px;
+    background:linear-gradient(135deg,#7b2ff7,#d63384);
+    box-shadow:0 8px 26px rgba(123,47,247,.5);
+    animation:pulse 1.4s infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:translateX(-50%) scale(1)} 50%{transform:translateX(-50%) scale(1.06)} }
+
+  /* top corner buttons */
+  .cornerBtn {
+    position:fixed; top:16px; z-index:7; display:none;
+    background:rgba(255,255,255,.9); border:none; border-radius:999px; padding:9px 16px;
+    font-size:14px; font-weight:600; color:#c2186f; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.2);
+  }
+  #musicBtn { right:16px; }
+  #menuBtn { left:16px; }
+  #helpBtn { left:16px; }
+  #changeBtn, #byeBtn, #msgBtn {
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:7; display:none;
+    background:rgba(255,255,255,.92); border:2px solid #ffb3cf; border-radius:999px; padding:10px 22px;
+    font-size:14px; font-weight:700; color:#d63384; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.15);
+  }
+  #byeBtn { bottom:70px; }
+  #msgBtn { bottom:120px; }
+
+  /* smoothie buttons + ronaldo meme */
+  #smSipBtn, #smDropBtn {
+    position:fixed; right:16px; z-index:7; display:none;
+    background:rgba(255,255,255,.92); border:2px solid #ffb3cf; border-radius:999px; padding:10px 18px;
+    font-size:14px; font-weight:700; color:#d63384; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.15);
+  }
+  #smSipBtn  { bottom:76px; }
+  #smDropBtn { bottom:26px; }
+  #ronaldoMeme {
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:9; display:none;
+    max-width:min(70vw,420px); max-height:60vh; border-radius:16px;
+    border:4px solid #fff; box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+
+  /* joystick (touch) */
+  #joy {
+    position:fixed; left:26px; bottom:26px; width:120px; height:120px; z-index:7; display:none;
+    border-radius:50%; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.3);
+    touch-action:none; pointer-events:none; opacity:.35;
+  }
+  #knob {
+    position:absolute; left:38px; top:38px; width:44px; height:44px; border-radius:50%;
+    background:rgba(255,255,255,.75); box-shadow:0 4px 12px rgba(0,0,0,.25);
+  }
+
+  /* duck game UI */
+  #gameUI {
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%); z-index:8; display:none;
+    background:rgba(255,255,255,.94); border-radius:20px; padding:16px 20px;
+    box-shadow:0 12px 36px rgba(0,0,0,.3); width:min(360px,90vw); text-align:center;
+  }
+  #gameUI .lbl { font-size:13px; font-weight:700; color:#c2186f; margin-bottom:8px; }
+  #strengthTrack {
+    height:20px; border-radius:999px; background:#f3e0ea; overflow:hidden; margin-bottom:12px;
+    border:2px solid #ffd6e8;
+  }
+  #strengthFill {
+    height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#4caf50,#ffe32d,#ff6fa5,#ff2d2d);
+  }
+  #gameBtns { display:flex; gap:10px; justify-content:center; }
+
+  #fade { position:fixed; inset:0; background:#fff; z-index:9; opacity:0; pointer-events:none; transition:opacity .5s; }
+  #fade.on { opacity:1; pointer-events:auto; }
+
+  #endCard { display:none; background:rgba(255,214,232,.65); backdrop-filter:blur(6px); }
+  #endCard .card h1 { font-size:30px; }
+  #endTitle { white-space:pre-line; }
+  .confetti { position:absolute; width:10px; height:14px; top:-20px; animation:fall linear forwards; z-index:11; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+
+  /* microscope image viewer */
+  #microModal {
+    position:fixed; inset:0; z-index:11; display:none; flex-direction:column;
+    align-items:center; justify-content:center; gap:16px;
+    background:rgba(18,8,28,.88);
+  }
+  #microModal img {
+    max-width:min(88vw,700px); max-height:70vh; border-radius:18px;
+    border:4px solid #5b4a68; box-shadow:0 20px 60px rgba(0,0,0,.6);
+  }
+
+  /* photobooth coin puzzle */
+  #puzzleModal {
+    position:fixed; inset:0; z-index:11; display:none;
+    align-items:center; justify-content:center; background:rgba(18,8,28,.8);
+  }
+  #puzzleCard {
+    background:#fffaf2; border:4px solid #5b4a68; border-radius:26px;
+    box-shadow:0 8px 0 rgba(91,74,104,.28), 0 22px 44px rgba(91,74,104,.28);
+    padding:22px 24px; width:min(380px,88vw); text-align:center;
+  }
+  #puzzleTitle { font-weight:800; color:#c2186f; font-size:19px; margin-bottom:6px; }
+  #puzzleSub { color:#3b2b36; font-size:14px; margin-bottom:14px; line-height:1.5; }
+  #puzzleSlots { display:flex; gap:6px; justify-content:center; margin-bottom:14px; }
+  .pSlot {
+    width:34px; height:40px; border-radius:10px; border:2px dashed #d63384;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:20px; color:#d63384; background:#fff;
+  }
+  #puzzleLetters { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:16px; }
+  .pLet {
+    width:42px; height:46px; border-radius:12px; border:none; cursor:pointer;
+    font-weight:800; font-size:20px; color:#fff;
+    background:linear-gradient(135deg,#7b2ff7,#d63384);
+    box-shadow:0 4px 0 rgba(91,74,104,.35);
+  }
+  .pLet:disabled { opacity:.25; }
+  #puzzleQuit {
+    background:rgba(255,255,255,.92); border:2px solid #ffb3cf; border-radius:999px;
+    padding:9px 18px; font-size:13px; font-weight:700; color:#d63384; cursor:pointer;
+  }
+  #c { transition:filter 1.4s; }
+
+  /* loading screen */
+  #loader {
+    position:fixed; inset:0; z-index:12; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:22px;
+    background:linear-gradient(135deg,#ffd6e8 0%,#ffc2d4 40%,#c9b6ff 100%);
+    transition:opacity .4s;
+  }
+  #loader .spin {
+    width:56px; height:56px; border-radius:50%;
+    border:6px solid rgba(255,255,255,.6); border-top-color:#d63384;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #loader p { color:#c2186f; font-weight:700; font-size:15px; text-align:center; max-width:80vw; line-height:1.6; }
+
+  /* meme that appears when you look at the sky */
+  #skyMeme {
+    position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+    max-width:min(70vw,420px); max-height:60vh; z-index:8; display:none;
+    border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.55);
+    animation:pop .3s cubic-bezier(.2,1.4,.4,1);
+  }
+
+  /* ============================================================
+     OOBLETS SKIN — pastel palette + chunky rounded cartoon UI
+     (overrides everything above; content & behaviour unchanged)
+     ============================================================ */
+  html,body, button, input { font-family:'Baloo 2','Segoe UI',Arial,sans-serif; }
+  #gate, #loader {
+    background:linear-gradient(140deg,#c9f0dd 0%,#ffd9e8 45%,#dccdf7 100%);
+  }
+  .card {
+    background:#fffaf2;
+    border:4px solid #5b4a68;
+    border-radius:30px;
+    box-shadow:0 8px 0 rgba(91,74,104,.28), 0 22px 44px rgba(91,74,104,.28);
+  }
+  .card h1 { color:#5b4a68; }
+  .card p.sub { color:#8a7a95; }
+  .card input {
+    border:3px solid #e5d8f0; border-radius:18px; color:#5b4a68; background:#fff;
+  }
+  .card input:focus { border-color:#b78fe0; }
+  #gateErr { color:#e0567e; }
+  .btn {
+    background:linear-gradient(180deg,#ffa9c9,#ff7fae);
+    border:3px solid #5b4a68; color:#fff;
+    box-shadow:0 5px 0 #5b4a68;
+    border-radius:999px; font-weight:800; letter-spacing:.3px;
+  }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 7px 0 #5b4a68; }
+  .btn:active { transform:translateY(2px); box-shadow:0 2px 0 #5b4a68; }
+  .btn.ghost {
+    background:#fffaf2; color:#5b4a68;
+    border:3px solid #cdb9f5; box-shadow:0 4px 0 #cdb9f5;
+  }
+  #hint {
+    background:#fffaf2; color:#5b4a68;
+    border:3px solid #5b4a68; box-shadow:0 4px 0 rgba(91,74,104,.3);
+  }
+  #toast {
+    background:#5b4a68; color:#fff7fb;
+    border:3px solid #fffaf2; box-shadow:0 5px 0 rgba(91,74,104,.35);
+  }
+  #bubble {
+    background:#fffaf2; border:4px solid #5b4a68; border-radius:26px;
+    box-shadow:0 8px 0 rgba(91,74,104,.28), 0 20px 44px rgba(91,74,104,.3);
+  }
+  #bubble:before { border-bottom-color:#5b4a68; }
+  #speaker { color:#b04f96; letter-spacing:1px; }
+  #bubbleText { color:#5b4a68; }
+  #interactBtn {
+    background:linear-gradient(180deg,#9beed3,#5fc9a8);
+    color:#3c5b4f; border:3px solid #5b4a68; box-shadow:0 5px 0 #5b4a68;
+    font-weight:800;
+  }
+  .cornerBtn, #changeBtn, #byeBtn, #msgBtn {
+    background:#fffaf2; color:#5b4a68;
+    border:3px solid #5b4a68; box-shadow:0 4px 0 rgba(91,74,104,.3);
+    font-weight:800;
+  }
+  #joy { background:rgba(255,250,242,.28); border:3px solid rgba(91,74,104,.5); }
+  #knob { background:#fffaf2; border:3px solid #5b4a68; }
+  #gameUI {
+    background:#fffaf2; border:4px solid #5b4a68; border-radius:24px;
+    box-shadow:0 8px 0 rgba(91,74,104,.28);
+  }
+  #gameUI .lbl { color:#5b4a68; }
+  #strengthTrack { background:#efe4f7; border:3px solid #5b4a68; }
+  #strengthFill { background:linear-gradient(90deg,#8ee3c8,#ffe27a,#ffa9c9,#ff7fae); }
+  #skyMeme { border:4px solid #5b4a68; }
+  #endCard { background:rgba(255,214,232,.65); } /* original pink kept for the goodbye card */
+  #loader .spin { border-color:rgba(255,255,255,.8); border-top-color:#b04f96; }
+  #loader p { color:#5b4a68; }
+
+  /* ---------- phone-friendly layout ---------- */
+  @media (max-width:520px){
+    #hint  { top:58px; font-size:12.5px; padding:8px 14px; }
+    #toast { top:102px; font-size:13px; }
+    #bubble { padding:16px 16px; }
+    #bubbleText { font-size:14.5px; }
+    #bubbleBtns { justify-content:center; }
+    .btn { font-size:14px; padding:11px 22px; }
+    .btn.small { font-size:12.5px; padding:9px 16px; }
+    #interactBtn { font-size:14px; padding:12px 20px; bottom:170px; }
+    #gameUI { bottom:170px; }               /* clears the joystick */
+    .card { padding:26px 20px; }
+    .card h1 { font-size:22px; }
+    #endCard .card h1 { font-size:24px; }
+    #changeBtn, #byeBtn, #msgBtn { font-size:12.5px; padding:9px 16px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="loader">
+  <div class="spin"></div>
+  <p>Loading Meli's invitation… 🎂<br>For the best experience, tilt your phone or use your computer 🔄💻</p>
+</div>
+
+<div id="gate" class="overlay" style="display:none">
+  <div class="card">
+    <h1>💌 You've got an invitation!</h1>
+    <div id="gateStep1">
+      <p class="sub">Meli is turning 25… type your name below so I can add you to the VIP list ✨</p>
+      <input id="gName" type="text" placeholder="Your full name" autocomplete="name">
+      <input id="gEmail" type="email" placeholder="Your email" autocomplete="email">
+      <div id="gateErr"></div>
+      <button class="btn" id="gateBtn">Open my invitation ✨</button>
+    </div>
+    <div id="gateStep2" style="display:none">
+      <p class="sub">How would you like to receive the invitation?</p>
+      <button class="btn" id="modeGame">🎮 With a game</button>
+      <div style="height:12px"></div>
+      <button class="btn ghost" id="modeMsg">💌 Just show the message</button>
+    </div>
+  </div>
+</div>
+
+<div id="hint"></div>
+<div id="toast"></div>
+
+<div id="bubbleWrap">
+  <div id="bubble">
+    <div id="speaker">MELI 💛</div>
+    <div id="bubbleText"></div>
+    <div id="bubbleBtns"></div>
+  </div>
+</div>
+
+<button id="interactBtn"></button>
+<button id="musicBtn" class="cornerBtn">🔊 Music: on</button>
+<button id="menuBtn" class="cornerBtn">🏠 Menu</button>
+<button id="helpBtn" class="cornerBtn">❓ How to play</button>
+<button id="changeBtn">✏️ Change my answer</button>
+<button id="byeBtn">👋 I have to go but see you there</button>
+<button id="msgBtn">✉️ See the message</button>
+
+<div id="joy"><div id="knob"></div></div>
+
+<div id="gameUI">
+  <div class="lbl" id="gameLbl">Aim at the basket by looking around, then throw! 🦆</div>
+  <div id="strengthTrack"><div id="strengthFill"></div></div>
+  <div id="gameBtns">
+    <button class="btn small" id="throwBtn">THROW! 🦆</button>
+    <button class="btn small ghost" id="dropBtn">Put duck down</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+<img id="skyMeme" alt="">
+<button id="smSipBtn">🥤 Drink smoothie</button>
+<button id="smDropBtn">⬇️ Put smoothie down</button>
+<img id="ronaldoMeme" alt="">
+<div id="puzzleModal">
+  <div id="puzzleCard">
+    <div id="puzzleTitle">The machine ate your coin!! 😤</div>
+    <div id="puzzleSub">It'll pay you back with a prize if you spell the magic word — tap the letters in the right order:</div>
+    <div id="puzzleSlots"></div>
+    <div id="puzzleLetters"></div>
+    <button id="puzzleQuit">Walk away 😤</button>
+  </div>
+</div>
+
+<div id="microModal">
+  <img id="microImg" alt="">
+  <button class="btn small" id="microClose">Close ✖</button>
+</div>
+
+<div id="endCard" class="overlay">
+  <div class="card">
+    <h1 id="endTitle"></h1>
+    <p class="sub" id="endSub"></p>
+    <button class="btn small" id="stayBtn">🎮 Keep playing in this scene</button>
+    <button class="btn ghost small" id="againBtn">↩ Explore another Meli</button>
+  </div>
+</div>
+
+<script src="../vendor/three/three.min.js"></script>
+<script src="../vendor/three/GLTFLoader.js"></script>
+<script>
+/* ================================================================
+   Meli's 25th · interactive 3D birthday invitation · v2
+   chibi girls · walkable scenes · minigames · answer-once RSVP
+   ================================================================ */
+const guest = { name:'', email:'' };
+
+/* >>> PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES BELOW <<<
+   (see README – it looks like https://script.google.com/macros/s/…/exec)   */
+const SHEET_URL = 'PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE';
+
+function postRSVP(data){
+  const payload = JSON.stringify(Object.assign({ name:guest.name, email:guest.email }, data));
+  if (SHEET_URL.indexOf('https://') === 0){
+    fetch(SHEET_URL, { method:'POST', mode:'no-cors', body: payload }).catch(()=>{});
+  } else {
+    fetch('/api/rsvp', { method:'POST', headers:{'Content-Type':'application/json'}, body: payload }).catch(()=>{});
+  }
+}
+
+/* ---- persistent per-guest state (so answers are stored only once) ---- */
+const LS = {
+  get: k => { try { return localStorage.getItem(k); } catch(_) { return null; } },
+  set: (k,v) => { try { localStorage.setItem(k,v); } catch(_){} }
+};
+function savedAnswer(){ return LS.get('meli_answer'); }
+
+/* ---------------- texts ---------------- */
+const INVITE_TEXT =
+`I just wanted to say… I'm SO happy to invite you to my birthday party! 🎂
+
+📅 25-27 August 2026, my birthday is on the 26th!
+📍 Ábrahámhegy, Lake Balaton (that's the north side of Balaton — additional info about travel options and time will be sent later!)
+
+I'm turning 25 - the official start of my quarter-life crisis 😅 So this isn't just a party. I want to celebrate, but also look back on the years behind me… and thank you for all the support and all the little things I've received from you. That means the world to me. 💛`;
+
+const REPLIES = {
+  yes:   "YAY!! 🥳 See you there, I'm SO excited to see you!!",
+  maybe: "Oh, I really hope you can make it, it would mean a lot to me. But we'll see! 🤞💛",
+  no:    "That's okay! 💛 We'll make sure to meet up soon — I hope you'll have lots of fun during that time!"
+};
+const GREETINGS = {
+  lab:   "Oh hey!! 🥼 I finally found you! Nice pipetting technique by the way…",
+  party: "HEEEY!! 🪩 I finally found you! I saw those moves — impressive!!",
+  cozy:  "Heyy… ☕ I finally found you! Don't get up, stay comfy…",
+  joker: "LETS FUCKING GOOOOO!!! 🤪 I finally found you! That duck throw was EVERYTHING…"
+};
+const REPEAT_LINE = "Good to see you here as well hehe 💛";
+
+/* ---------------- three.js core ---------------- */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 200);
+camera.rotation.order = 'YXZ';
+function resize(){
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  if (active && active.onResize) active.onResize(); // refit field camera on rotate/resize
+}
+let active = null; // { scene, update(t,dt) }  (declared BEFORE the first resize() call)
+const clock = new THREE.Clock();
+addEventListener('resize', resize); resize();
+
+/* ---------------- helpers ---------------- */
+const M = (color, opts={}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness:.8, metalness:0 }, opts));
+function mesh(geo, mat, x=0,y=0,z=0){ const m = new THREE.Mesh(geo, mat); m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true; return m; }
+const BOX = (w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const CYL = (rt,rb,h,s=16)=>new THREE.CylinderGeometry(rt,rb,h,s);
+const SPH = (r,s=20)=>new THREE.SphereGeometry(r,s,s);
+const SKIN = 0xffd9bd, BLONDE = 0xf9d976, DARKBLONDE = 0xeec25f;
+
+function roundRectPath(g,x,y,w,h,r){
+  g.beginPath(); g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+function textSprite(text, color='#5b4a68'){
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const g = cv.getContext('2d');
+  g.font = 'bold 56px Segoe UI, Arial'; g.textAlign='center'; g.textBaseline='middle';
+  const w = Math.min(g.measureText(text).width + 60, 500);
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  roundRectPath(g,(512-w)/2,20,w,88,44); g.fill();
+  g.fillStyle = color; g.fillText(text,256,66);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(cv), transparent:true }));
+  sp.scale.set(2.4,.6,1);
+  return sp;
+}
+
+/* ================================================================
+   CHIBI GIRL BUILDER  (big head, huge eyes — toy-figure style)
+   If a Blender model exists at models/meli_<style>.glb it is used
+   automatically; otherwise the built-in primitive girl is shown.
+   ================================================================ */
+const GIRL_MODELS = {};
+if (window.THREE && THREE.GLTFLoader){
+  const gLoader = new THREE.GLTFLoader();
+  ['lab','party','cozy','joker'].forEach(k=>{
+    gLoader.load('models/meli_'+k+'.glb', g=>{ GIRL_MODELS[k]=g.scene; }, undefined, ()=>{});
+  });
+}
+function makeGirl(style){
+  if (GIRL_MODELS[style]){
+    const g = new THREE.Group();
+    const m = GIRL_MODELS[style].clone(true);
+    m.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+    g.add(m);
+    g.userData = { head:null, armL:null, armR:null, style };
+    return g;
+  }
+  const g = new THREE.Group();
+
+  // ---- little legs + shoes (refs: dark trousers / bare legs / pj pants + black sneakers) ----
+  const legMat = M(style==='lab' ? 0x4a4a4a : (style==='cozy' ? 0x707070 : SKIN));
+  const shoeCol = { lab:0x1c1c1c, party:0x1c1c1c, cozy:0x1c1c1c, joker:0xff4d6d }[style];
+  [-.10,.10].forEach(x=>{
+    g.add(mesh(CYL(.065,.07,.26), legMat, x,.21,0));
+    const shoe = mesh(BOX(.15,.09,.24), M(shoeCol,{metalness:style==='party'?.5:0,roughness:.4}), x,.05,.03);
+    g.add(shoe);
+    g.add(mesh(BOX(.15,.03,.26), M(0xfffdf5), x,.015,.03)); // sole
+  });
+
+  // ---- soft rounded body (sweater / dress) ----
+  // reference figures: lab = dark top, party = pink glitter tee + grey knit shorts, cozy = black pj tee
+  const bodyCol = { lab:0x2f2f2f, party:0xef8fb2, cozy:0x2e2e2e, joker:0xff8f1f }[style];
+  const bodyMat = M(bodyCol, { roughness:.9 }); // flat matte colors, Ooblets-style
+  const hipMat = style==='party' ? M(0x8d8d8d,{roughness:.95}) : bodyMat; // grey knit shorts
+  g.add(mesh(CYL(.20,.24,.42,20), bodyMat, 0,.55,0));
+  const belly = mesh(SPH(.24,18), hipMat, 0,.38,0); belly.scale.y=.7; g.add(belly);
+  const shoulders = mesh(SPH(.20,18), bodyMat, 0,.74,0); shoulders.scale.y=.6; g.add(shoulders);
+
+  if (style==='lab'){ // open white lab coat over the teal top
+    const coat = mesh(CYL(.235,.27,.46,20), M(0xffffff,{roughness:.95}), 0,.53,-.02);
+    coat.scale.z=.92; g.add(coat);
+    [-.1,.1].forEach(x=> g.add(mesh(BOX(.04,.04,.02), M(0xdddddd), x,.6,.23))); // buttons
+  }
+  if (style==='joker'){ // purple sash
+    const sash = mesh(BOX(.42,.09,.05), M(0x7b2ff7), 0,.58,.21); sash.rotation.z=.35; g.add(sash);
+  }
+
+  // ---- crossed-ish little arms ----
+  const armMat = style==='lab' ? M(0xffffff) : (style==='party' ? M(SKIN) : M(bodyCol)); // party: bare arms
+  const armL = mesh(CYL(.055,.06,.34,12), armMat, -.26,.58,.02);
+  const armR = mesh(CYL(.055,.06,.34,12), armMat,  .26,.58,.02);
+  armL.rotation.z = .35; armR.rotation.z = -.35;
+  g.add(armL); g.add(armR);
+  // tiny hands
+  g.add(mesh(SPH(.055,10), M(SKIN), -.32,.42,.03));
+  g.add(mesh(SPH(.055,10), M(SKIN),  .32,.42,.03));
+  if (style==='cozy'){ // little pink teddy in her hand (reference)
+    const bMat=M(0xf29aae,{roughness:.95});
+    const bear=new THREE.Group();
+    bear.add(mesh(SPH(.07,10),bMat,0,0,0));
+    bear.add(mesh(SPH(.05,10),bMat,0,.095,0));
+    [-.04,.04].forEach(bx=>bear.add(mesh(SPH(.02,6),bMat,bx,.135,0)));
+    bear.add(mesh(SPH(.012,6),M(0x5d4037),0,.095,.048));
+    bear.position.set(-.36,.30,.05); g.add(bear);
+  }
+
+  // ================= BIG HEAD =================
+  const head = new THREE.Group(); head.position.y = 1.10;
+  const skull = mesh(SPH(.36,28), M(SKIN,{roughness:.55})); skull.scale.set(1,.98,.94); head.add(skull);
+  // ears
+  [-.35,.35].forEach(x=> head.add(mesh(SPH(.07,12), M(SKIN,{roughness:.55}), x,-.02,0)));
+
+  // ---- hair (blonde), smooth cap with side part like the figure ----
+  const hairMat = M(BLONDE,{roughness:.75}); // matte painted look
+  const cap = mesh(SPH(.385,28), hairMat, 0,.045,-.045); cap.scale.set(1,.96,.98); head.add(cap);
+  const fringe = mesh(SPH(.36,20), hairMat, .08,.12,.10); fringe.scale.set(.9,.5,.75); head.add(fringe); // swoop fringe
+
+  if (style==='lab'){   // top-knot bun + gold round glasses (reference)
+    const bun = mesh(SPH(.16,16), hairMat, 0,.36,-.03); bun.scale.y=.85; head.add(bun);
+    const tie = mesh(new THREE.TorusGeometry(.10,.028,8,16), hairMat, 0,.28,-.03);
+    tie.rotation.x = Math.PI/2; head.add(tie);
+    const glMat = M(0xd4af37,{roughness:.25,metalness:.8}); // gold frames
+    [-.14,.14].forEach(x=>{ const r = mesh(new THREE.TorusGeometry(.085,.012,8,18), glMat, x,.03,.315); head.add(r); });
+    head.add(mesh(BOX(.06,.012,.012), glMat, 0,.03,.33)); // bridge
+  }
+  if (style==='party'){ // long glam hair down the back + gold clip
+    const long_ = mesh(SPH(.30,18), hairMat, 0,-.25,-.24); long_.scale.set(.95,1.25,.55); head.add(long_);
+    head.add(mesh(SPH(.06,10), M(0xffe066,{metalness:.8,roughness:.2}), .27,.20,.13));
+  }
+  if (style==='cozy'){  // long loose hair (reference)
+    const long2 = mesh(SPH(.30,18), hairMat, 0,-.25,-.24); long2.scale.set(.95,1.25,.55); head.add(long2);
+    [-.30,.30].forEach(x=>{ const side=mesh(SPH(.13,12), hairMat, x,-.18,-.02); side.scale.set(.6,1.4,.6); head.add(side); });
+  }
+  if (style==='joker'){ // high bouncy pigtails
+    [-.33,.33].forEach(x=>{
+      head.add(mesh(SPH(.13,14), hairMat, x,.12,-.06));
+      const t = mesh(CYL(.08,.025,.34,10), hairMat, x*1.15,-.10,-.06); t.rotation.z = -Math.sign(x)*.5; head.add(t);
+    });
+  }
+
+  // ---- Ooblets-style eyes: big soft blue ovals with bright highlights ----
+  [-.135,.135].forEach(x=>{
+    const eye = mesh(SPH(.075,16), M(0x3661b8,{roughness:.3}), x,.02,.30);
+    eye.scale.set(1,1.5,.55); head.add(eye);
+    head.add(mesh(SPH(.026,8), M(0xffffff,{roughness:.2}), x+.025,.07,.35));   // big highlight
+    head.add(mesh(SPH(.013,8), M(0xffffff,{roughness:.2}), x-.022,-.025,.352)); // small highlight
+  });
+  // thin friendly brows
+  [-.135,.135].forEach(x=>{
+    const b = mesh(BOX(.09,.016,.02), M(0xa8742c), x,.155,.315);
+    b.rotation.z = x<0 ? -.12 : .12; head.add(b);
+  });
+  // simple little smile, no nose (Ooblets-style)
+  const smile = mesh(new THREE.TorusGeometry(.045,.01,8,14,Math.PI), M(0xb3596e), 0,-.10,.33);
+  smile.rotation.z = Math.PI; head.add(smile);
+  [-.22,.22].forEach(x=>{ const bl = mesh(SPH(.045,10), M(0xffa8b8,{roughness:1}), x,-.09,.27); bl.scale.z=.35; head.add(bl); });
+
+  head.scale.setScalar(1.08); // extra chibi proportions
+  g.add(head);
+  g.userData = { head, armL, armR, style };
+  return g;
+}
+function animateGirl(g, t, walking){
+  const u = g.userData;
+  const speed = u.style==='joker' ? 10 : 6;
+  const talking = bubbleOpen && !walking; // fully still while a speech bubble is open
+  g.position.y = (u.baseY||0) + Math.abs(Math.sin(t*(walking?speed:2.2)))*(walking?.05:(talking?.008:.02));
+  const sw = walking ? .6 : (talking ? 0 : .1);
+  if (u.armL){ // primitive girls have animatable arms; Blender models just bob
+    u.armL.rotation.x =  Math.sin(t*speed)*sw;
+    u.armR.rotation.x = -Math.sin(t*speed)*sw;
+  }
+  if (u.head) u.head.rotation.z = talking ? 0 : Math.sin(t*1.5)*.04;
+}
+
+/* ---------------- generic props ---------------- */
+function makePerson(color, x, z, rotY=0){
+  const p = new THREE.Group();
+  // varied skin tones + hair colours
+  const skinCol=[0xffdbc0,0xf1c27d,0xd9a066,0xa9744f,0x8d5524,0x6b4226][Math.floor(Math.random()*6)];
+  const hairCol=[0x2b2018,0x4a3728,0x8a5a2b,0xd9b36a,0x141414,0x772f21][Math.floor(Math.random()*6)];
+  const skin=M(skinCol,{roughness:.7});
+  // body + simple arms
+  p.add(mesh(CYL(.14,.20,.85), M(color), 0,.62,0));
+  [-1,1].forEach(s=>{ const a=mesh(CYL(.035,.04,.48,8),M(color),s*.185,.72,0); a.rotation.z=s*-.25; p.add(a); });
+  // head with a face
+  const head=new THREE.Group(); head.position.set(0,1.22,0);
+  head.add(mesh(SPH(.14), skin));
+  const eyeM=M(0x222222,{roughness:.3});
+  [-.05,.05].forEach(ex=>head.add(mesh(SPH(.015,8), eyeM, ex,.03,.128)));
+  const mouthType=Math.floor(Math.random()*3);
+  if (mouthType===0){       // smile
+    const sm=mesh(new THREE.TorusGeometry(.03,.006,6,10,Math.PI),M(0xa14d4d),0,-.035,.126);
+    sm.rotation.z=Math.PI; head.add(sm);
+  } else if (mouthType===1){ // chatting "o"
+    const oo=mesh(SPH(.016,8),M(0x5c3333),0,-.04,.128); oo.scale.y=1.3; head.add(oo);
+  } else {                   // neutral line
+    head.add(mesh(BOX(.045,.008,.01),M(0xa14d4d),0,-.04,.13));
+  }
+  if (Math.random()<.4)      // blush on some
+    [-.085,.085].forEach(ex=>{ const bl=mesh(SPH(.018,6),M(0xe58b8b,{roughness:1}),ex,-.01,.115); bl.scale.z=.4; head.add(bl); });
+  if (Math.random()<.25){    // glasses on some
+    const gm=M(0x333333,{roughness:.3});
+    [-.05,.05].forEach(ex=>head.add(mesh(new THREE.TorusGeometry(.026,.005,6,12), gm, ex,.03,.132)));
+  }
+  // varied hairstyles
+  const hm=M(hairCol,{roughness:.85});
+  const hs=Math.floor(Math.random()*6);
+  if (hs<=3) head.add(mesh(SPH(.15), hm, 0,.05,-.02));                     // base crop
+  if (hs===1) head.add(mesh(SPH(.07), hm, 0,.17,-.04));                    // + bun
+  if (hs===2){ const po=mesh(CYL(.045,.015,.22,8), hm, 0,-.02,-.16); po.rotation.x=.4; head.add(po); } // + ponytail
+  if (hs===3){ const lg=mesh(SPH(.13,10), hm, 0,-.10,-.09); lg.scale.set(1,.9,.6); head.add(lg); }     // + long hair
+  if (hs===4) head.add(mesh(SPH(.175,12), hm, 0,.06,-.01));                // big curls
+  if (hs===5){ const cap=mesh(SPH(.145,10), hm, 0,.07,-.03); cap.scale.y=.55; head.add(cap); }         // buzz cut
+  p.add(head);
+  p.position.set(x,0,z); p.rotation.y = rotY;
+  p.userData.phase = Math.random()*Math.PI*2;
+  return p;
+}
+function makeTree(x,z,s=1){
+  const tr = new THREE.Group();
+  tr.add(mesh(CYL(.12*s,.18*s,1.4*s), M(0x9a6a45), 0,.7*s,0));
+  tr.add(mesh(SPH(.9*s,12), M(0x63c583,{roughness:1}), 0,1.9*s,0));  // pastel canopy
+  tr.add(mesh(SPH(.6*s,10), M(0x86d9a4,{roughness:1}), .5*s,1.5*s,.2*s));
+  tr.position.set(x,0,z);
+  return tr;
+}
+function ground(scene,color,size=60){
+  const gr = mesh(new THREE.PlaneGeometry(size,size), M(color,{roughness:1}));
+  gr.rotation.x = -Math.PI/2; gr.receiveShadow = true; gr.castShadow = false;
+  scene.add(gr); return gr;
+}
+function basicLights(scene, skyCol=0xffffff, intensity=.9){
+  scene.add(new THREE.AmbientLight(0xffffff,.45));
+  const sun = new THREE.DirectionalLight(skyCol,intensity);
+  sun.position.set(5,10,6); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left=-14; sun.shadow.camera.right=14;
+  sun.shadow.camera.top=14; sun.shadow.camera.bottom=-14;
+  sun.shadow.bias=-0.0004; sun.shadow.normalBias=.03;
+  scene.add(sun); return sun;
+}
+
+/* ---------------- scenery helpers ---------------- */
+function tileTexture(base, line, n=8, rep=6){
+  const cv=document.createElement('canvas'); cv.width=cv.height=256;
+  const g=cv.getContext('2d');
+  g.fillStyle=base; g.fillRect(0,0,256,256);
+  g.strokeStyle=line; g.lineWidth=5;
+  const s=256/n;
+  for(let i=0;i<=n;i++){
+    g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,256); g.stroke();
+    g.beginPath(); g.moveTo(0,i*s); g.lineTo(256,i*s); g.stroke();
+  }
+  const t=new THREE.CanvasTexture(cv);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep,rep);
+  return t;
+}
+function texturedGround(scene, tex, size=60){
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(size,size), new THREE.MeshStandardMaterial({map:tex,roughness:1}));
+  gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; scene.add(gr); return gr;
+}
+function periodicPoster(){
+  const cv=document.createElement('canvas'); cv.width=256; cv.height=160;
+  const g=cv.getContext('2d');
+  g.fillStyle='#ffffff'; g.fillRect(0,0,256,160);
+  const cols=['#e74c3c','#e67e22','#f1c40f','#2ecc71','#1abc9c','#3498db','#9b59b6','#e91e63'];
+  for(let r=0;r<7;r++) for(let c=0;c<18;c++){
+    if(r<2 && c>1 && c<12) continue;
+    g.fillStyle=cols[(r*3+c)%8]; g.fillRect(6+c*13.6,8+r*20,12,17);
+  }
+  return new THREE.CanvasTexture(cv);
+}
+function palmTree(x,z,s=1){
+  const p=new THREE.Group();
+  for(let i=0;i<4;i++) p.add(mesh(CYL(.09*s,.12*s,.5*s,8),M(0x9a6a45),i*.07*s,.25*s+i*.46*s,0));
+  const topX=.21*s, topY=2.05*s;
+  for(let i=0;i<6;i++){
+    const geo=new THREE.BoxGeometry(1.3*s,.04*s,.3*s);
+    geo.translate(.65*s,0,0);
+    const fr=new THREE.Mesh(geo,M(0x3fae5a,{roughness:1}));
+    fr.castShadow=true;
+    fr.position.set(topX,topY,0);
+    fr.rotation.y=i*(Math.PI*2/6);
+    fr.rotation.z=-.4;
+    p.add(fr);
+  }
+  p.add(mesh(SPH(.09*s,8),M(0x6d4c41),topX,topY-.06*s,0));
+  p.position.set(x,0,z); return p;
+}
+/* ---- Ooblets-style cuteness: blob critters + friendly mushrooms ---- */
+function critter(color,x,z,s=1){
+  const c=new THREE.Group();
+  const b=mesh(SPH(.22,16),M(color,{roughness:.85}),0,.24,0); b.scale.set(1,.95,.9); c.add(b);
+  [-.09,.09].forEach(dx=>c.add(mesh(SPH(.055,8),M(color,{roughness:.85}),dx,.05,.02))); // stubby feet
+  [-.07,.07].forEach(dx=>c.add(mesh(SPH(.02,6),M(0x2b2b2b),dx,.30,.19)));               // dot eyes
+  const mm=mesh(SPH(.012,6),M(0x2b2b2b),0,.23,.205); mm.scale.set(1.8,.6,.5); c.add(mm); // tiny mouth
+  c.add(mesh(CYL(.008,.008,.09,6),M(0x3fae5a),0,.48,0));                                 // sprout
+  const leaf=mesh(SPH(.035,8),M(0x5fcf7a),.02,.54,0); leaf.scale.set(1.6,.5,.8); c.add(leaf);
+  c.scale.setScalar(s);
+  c.position.set(x,0,z);
+  c.userData.ph=Math.random()*10;
+  return c;
+}
+function bigMushroom(x,z,s=1,capCol=0xff8fa5){
+  const m=new THREE.Group();
+  m.add(mesh(CYL(.22,.32,1.1,14),M(0xfff2e0,{roughness:.9}),0,.55,0));
+  const cap=mesh(SPH(.85,18),M(capCol,{roughness:.85}),0,1.2,0); cap.scale.set(1,.55,1); m.add(cap);
+  [[-.45,.15],[.1,.5],[.5,-.2]].forEach(([dx,dz])=>{
+    const dot=mesh(SPH(.09,8),M(0xfff6ea),dx,1.5,dz); dot.scale.y=.5; m.add(dot);
+  });
+  [-.08,.08].forEach(dx=>m.add(mesh(SPH(.022,6),M(0x2b2b2b),dx,.75,.31)));  // friendly face
+  const smm=mesh(SPH(.014,6),M(0x2b2b2b),0,.66,.315); smm.scale.set(1.7,.6,.5); m.add(smm);
+  m.scale.setScalar(s); m.position.set(x,0,z);
+  return m;
+}
+
+/* ---- meme textures: drawn fallbacks; real files in /memes override them ---- */
+function memeTornado(){
+  const cv=document.createElement('canvas'); cv.width=cv.height=512;
+  const g=cv.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,512);
+  bg.addColorStop(0,'#8a9a6b'); bg.addColorStop(.5,'#c2a26b'); bg.addColorStop(1,'#a3865a');
+  g.fillStyle=bg; g.fillRect(0,0,512,512);
+  // opossum-ish blob
+  g.fillStyle='#e8e2d8';
+  g.beginPath(); g.ellipse(250,300,90,55,-.2,0,7); g.fill();
+  g.beginPath(); g.ellipse(330,270,38,26,-.3,0,7); g.fill();
+  g.fillStyle='#3a3a3a'; g.beginPath(); g.arc(348,262,4,0,7); g.fill();
+  g.fillStyle='#d88'; g.beginPath(); g.arc(365,272,6,0,7); g.fill();
+  const lines=[['life is a','#e63946',44,60],['tornado','#f77f00',52,130],["and i'm the",'#4361ee',40,210],['cow spinning','#b5179e',48,390],['around for','#7209b7',44,450],['cinematic effect','#3a0ca3',40,500]];
+  g.textAlign='center';
+  lines.forEach(([txt,col,size,y])=>{
+    g.font='italic bold '+size+'px Georgia';
+    g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=6; g.strokeText(txt,256,y);
+    g.fillStyle=col; g.fillText(txt,256,y);
+  });
+  return cv;
+}
+function memePerhaps(){
+  const cv=document.createElement('canvas'); cv.width=cv.height=512;
+  const g=cv.getContext('2d');
+  g.fillStyle='#5da24c'; g.fillRect(0,0,512,300);   // grass
+  g.fillStyle='#c99a5b'; g.fillRect(0,300,512,212); // dirt
+  // cow head
+  g.fillStyle='#f5f0e8'; g.beginPath(); g.ellipse(256,280,150,130,0,0,7); g.fill();
+  g.fillStyle='#2b2b2b';
+  g.beginPath(); g.ellipse(150,200,70,60,.4,0,7); g.fill();   // patch
+  g.beginPath(); g.ellipse(370,240,60,80,-.3,0,7); g.fill();  // patch
+  // ears
+  g.fillStyle='#f5f0e8'; g.beginPath(); g.ellipse(110,190,40,22,.6,0,7); g.fill();
+  g.beginPath(); g.ellipse(400,190,40,22,-.6,0,7); g.fill();
+  g.fillStyle='#e8a0a8'; g.beginPath(); g.ellipse(112,192,22,10,.6,0,7); g.fill();
+  g.beginPath(); g.ellipse(398,192,22,10,-.6,0,7); g.fill();
+  // sleepy judging eyes
+  g.fillStyle='#fff'; g.beginPath(); g.ellipse(205,235,26,18,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(305,235,26,18,0,0,7); g.fill();
+  g.fillStyle='#2b2b2b'; g.beginPath(); g.arc(210,240,9,0,7); g.fill();
+  g.beginPath(); g.arc(300,240,9,0,7); g.fill();
+  g.fillStyle='#f5f0e8'; g.fillRect(175,215,60,14); g.fillRect(275,215,60,14); // lids
+  // pink muzzle
+  g.fillStyle='#f0b6bd'; g.beginPath(); g.ellipse(256,340,110,70,0,0,7); g.fill();
+  g.fillStyle='#a86b74'; g.beginPath(); g.ellipse(215,330,14,20,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(297,330,14,20,0,0,7); g.fill();
+  g.strokeStyle='#8a5560'; g.lineWidth=5; g.beginPath(); g.moveTo(210,385); g.quadraticCurveTo(256,395,302,385); g.stroke();
+  // caption
+  g.font='900 64px Arial'; g.textAlign='center';
+  g.lineWidth=10; g.strokeStyle='#000'; g.strokeText('PERHAPS',256,485);
+  g.fillStyle='#fff'; g.fillText('PERHAPS',256,485);
+  return cv;
+}
+function memeLookUp(){
+  const cv=document.createElement('canvas'); cv.width=cv.height=512;
+  const g=cv.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,512);
+  bg.addColorStop(0,'#16233f'); bg.addColorStop(1,'#2c4a72');
+  g.fillStyle=bg; g.fillRect(0,0,512,512);
+  // rocks
+  g.fillStyle='#22344f';
+  for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(60+i*100,60+((i%2)*40),80,26,.3,0,7); g.fill(); }
+  // face looking up
+  g.fillStyle='#7d90ad'; g.beginPath(); g.ellipse(256,330,120,145,0,0,7); g.fill();       // head tilted up
+  g.fillStyle='#5c6f8c'; g.beginPath(); g.ellipse(256,430,120,60,0,0,7); g.fill();        // beard shadow
+  g.fillStyle='#4a5c78';
+  g.beginPath(); g.ellipse(200,410,34,44,.2,0,7); g.fill();                               // beard
+  g.beginPath(); g.ellipse(312,410,34,44,-.2,0,7); g.fill();
+  g.beginPath(); g.ellipse(256,440,60,40,0,0,7); g.fill();
+  // wide eyes looking up
+  g.fillStyle='#dfe8f2'; g.beginPath(); g.ellipse(210,290,26,20,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(302,290,26,20,0,0,7); g.fill();
+  g.fillStyle='#7ec4e8'; g.beginPath(); g.arc(210,282,9,0,7); g.fill();
+  g.beginPath(); g.arc(302,282,9,0,7); g.fill();
+  g.fillStyle='#10131a'; g.beginPath(); g.arc(210,281,4,0,7); g.fill();
+  g.beginPath(); g.arc(302,281,4,0,7); g.fill();
+  // raised brows + open mouth (awe)
+  g.strokeStyle='#3d4e68'; g.lineWidth=7;
+  g.beginPath(); g.moveTo(180,255); g.quadraticCurveTo(210,240,240,255); g.stroke();
+  g.beginPath(); g.moveTo(272,255); g.quadraticCurveTo(302,240,332,255); g.stroke();
+  g.fillStyle='#2a1d24'; g.beginPath(); g.ellipse(256,395,26,20,0,0,7); g.fill();
+  return cv;
+}
+function memePatrick(){
+  const cv=document.createElement('canvas'); cv.width=512; cv.height=680;
+  const g=cv.getContext('2d');
+  // ---- top panel: scientist Patrick ----
+  g.fillStyle='#cfc7b8'; g.fillRect(0,0,512,340);           // cave
+  g.fillStyle='#3a3630'; g.fillRect(0,0,512,60);            // dark ceiling
+  g.fillStyle='#b5ac9a';
+  for(let i=0;i<4;i++){ g.beginPath(); g.ellipse(70+i*130,180,34,90,0,0,7); g.fill(); } // rock pillars
+  // lab coat body
+  g.fillStyle='#b9cfe8'; g.beginPath();
+  g.moveTo(200,340); g.lineTo(230,180); g.lineTo(330,180); g.lineTo(360,340); g.closePath(); g.fill();
+  g.fillStyle='#f0d040'; g.fillRect(262,185,40,70);         // shirt
+  g.fillStyle='#a3244a'; g.beginPath(); g.moveTo(282,185); g.lineTo(292,185); g.lineTo(290,255); g.lineTo(284,255); g.closePath(); g.fill(); // tie
+  // pointy pink head
+  g.fillStyle='#f2917e'; g.beginPath();
+  g.moveTo(230,190); g.quadraticCurveTo(270,20,300,55); g.quadraticCurveTo(340,110,330,190); g.closePath(); g.fill();
+  // squinting glasses face
+  g.strokeStyle='#5a4a44'; g.lineWidth=4;
+  g.beginPath(); g.arc(272,130,16,0,7); g.stroke();
+  g.beginPath(); g.arc(310,130,14,0,7); g.stroke();
+  g.beginPath(); g.moveTo(288,130); g.lineTo(296,130); g.stroke();
+  g.fillStyle='#5a4a44'; g.beginPath(); g.arc(272,132,4,0,7); g.fill();
+  g.strokeStyle='#8a4a3a'; g.lineWidth=3;
+  g.beginPath(); g.moveTo(288,168); g.quadraticCurveTo(300,162,312,168); g.stroke(); // frown
+  // microscope
+  g.fillStyle='#c9c2b2'; g.fillRect(140,250,80,16);
+  g.strokeStyle='#a8a091'; g.lineWidth=14;
+  g.beginPath(); g.moveTo(180,255); g.quadraticCurveTo(170,205,195,190); g.stroke();
+  g.fillStyle='#c9c2b2'; g.fillRect(185,168,22,40);
+  // note paper
+  g.fillStyle='#fff'; g.save(); g.translate(300,300); g.rotate(.15); g.fillRect(-25,-18,50,42); g.restore();
+  // ---- bottom panel: board nailed to head ----
+  g.fillStyle='#e8ddb5'; g.fillRect(0,340,512,340);          // sand
+  g.fillStyle='#3aa0c9'; g.fillRect(0,340,512,46);           // water strip
+  g.fillStyle='#f2917e';                                     // patrick
+  g.beginPath(); g.moveTo(290,660); g.quadraticCurveTo(255,470,310,450); g.quadraticCurveTo(380,430,395,530); g.quadraticCurveTo(405,620,380,660); g.closePath(); g.fill();
+  g.fillStyle='#8fc44a'; g.beginPath(); g.moveTo(300,610); g.lineTo(390,600); g.lineTo(395,660); g.lineTo(295,660); g.closePath(); g.fill(); // shorts
+  // worried eyes + mouth
+  g.fillStyle='#fff'; g.beginPath(); g.ellipse(322,495,13,16,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(352,493,13,16,0,0,7); g.fill();
+  g.fillStyle='#222'; g.beginPath(); g.arc(324,498,5,0,7); g.fill();
+  g.beginPath(); g.arc(350,496,5,0,7); g.fill();
+  g.strokeStyle='#8a4a3a'; g.lineWidth=3;
+  g.beginPath(); g.moveTo(325,530); g.quadraticCurveTo(340,524,353,530); g.stroke();
+  // wooden board nailed to forehead
+  g.fillStyle='#9a6a3f'; g.save(); g.translate(335,445); g.rotate(-.12); g.fillRect(-70,-16,140,32); g.restore();
+  g.fillStyle='#666'; g.fillRect(331,432,8,20);
+  // hammer in hand
+  g.strokeStyle='#b98a4a'; g.lineWidth=9;
+  g.beginPath(); g.moveTo(300,560); g.lineTo(270,505); g.stroke();
+  g.fillStyle='#8a8f98'; g.fillRect(250,490,42,20);
+  // little wooden bench
+  g.fillStyle='#8a6a3f'; g.fillRect(60,560,150,18);
+  g.fillStyle='#75592f'; g.fillRect(75,578,16,50); g.fillRect(180,578,16,50);
+  // saw on bench
+  g.fillStyle='#c33'; g.fillRect(95,538,34,14);
+  g.fillStyle='#9aa2ad'; g.beginPath(); g.moveTo(129,540); g.lineTo(200,548); g.lineTo(129,556); g.closePath(); g.fill();
+  return cv;
+}
+function cellsCanvas(){ // fluorescent confocal cells (fallback if memes/cells.png is missing)
+  const cv=document.createElement('canvas'); cv.width=cv.height=512;
+  const g=cv.getContext('2d');
+  g.fillStyle='#000'; g.fillRect(0,0,512,512);
+  [[380,150,4],[110,330,6],[360,380,9],[300,470,3],[430,80,3],[180,120,2]].forEach(([cx,cy,n])=>{
+    for(let i=0;i<n;i++){
+      const x=cx+(Math.random()-.5)*120, y=cy+(Math.random()-.5)*120, r=20+Math.random()*12, rot=Math.random()*3;
+      g.shadowColor='#39d353'; g.shadowBlur=10;
+      g.strokeStyle='rgba(70,220,90,.8)'; g.lineWidth=3;
+      g.beginPath(); g.ellipse(x,y,r+6,r+4,rot,0,7); g.stroke();
+      g.shadowColor='#7b5cff'; g.shadowBlur=18;
+      g.fillStyle='rgba(60,40,180,.9)';
+      g.beginPath(); g.ellipse(x,y,r,r*.85,rot,0,7); g.fill();
+      g.fillStyle='rgba(150,110,255,.7)';
+      g.beginPath(); g.ellipse(x,y,r*.6,r*.5,rot,0,7); g.fill();
+      g.shadowBlur=0;
+    }
+  });
+  return cv;
+}
+function blankMeme(){
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const g=c.getContext('2d'); g.fillStyle='#ffd6e8'; g.fillRect(0,0,64,64);
+  return c;
+}
+function chillDudeCanvas(){ // "just a chill guy" (fallback if memes/chill_dude.jpg is missing)
+  const cv=document.createElement('canvas'); cv.width=cv.height=512;
+  const g=cv.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,512);
+  bg.addColorStop(0,'#bfe3ff'); bg.addColorStop(1,'#eaf6ff');
+  g.fillStyle=bg; g.fillRect(0,0,512,512);
+  g.fillStyle='#cfeecf'; g.beginPath(); g.ellipse(256,470,300,80,0,0,7); g.fill(); // ground
+  // blue open jacket
+  g.fillStyle='#4a72c4';
+  g.beginPath(); g.moveTo(150,470); g.quadraticCurveTo(140,300,200,250); g.lineTo(312,250); g.quadraticCurveTo(372,300,362,470); g.closePath(); g.fill();
+  // tan shirt
+  g.fillStyle='#e8d7ad'; g.fillRect(214,255,84,180);
+  // relaxed head
+  g.fillStyle='#c98a5e'; g.beginPath(); g.ellipse(256,190,86,92,0,0,7); g.fill();
+  g.fillStyle='#8a5a34'; g.beginPath(); g.ellipse(256,140,90,60,0,0,7); g.fill(); // hair
+  // half-closed chill eyes
+  g.strokeStyle='#3a2a1a'; g.lineWidth=6; g.lineCap='round';
+  g.beginPath(); g.moveTo(210,185); g.lineTo(238,185); g.stroke();
+  g.beginPath(); g.moveTo(276,185); g.lineTo(304,185); g.stroke();
+  // little smug smile
+  g.beginPath(); g.moveTo(232,222); g.quadraticCurveTo(256,238,282,220); g.stroke();
+  // hands in pockets (arms tucked)
+  g.fillStyle='#4a72c4';
+  g.beginPath(); g.ellipse(180,400,26,30,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(332,400,26,30,0,0,7); g.fill();
+  // caption
+  g.font='900 46px Arial'; g.textAlign='center';
+  g.lineWidth=9; g.strokeStyle='#12324f'; g.strokeText('just a chill guy',256,500);
+  g.fillStyle='#ffffff'; g.fillText('just a chill guy',256,500);
+  return cv;
+}
+function memeBoardMaterial(src, fallbackCanvas){
+  const mat=new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(fallbackCanvas()) });
+  new THREE.TextureLoader().load(src, tx=>{ mat.map=tx; mat.needsUpdate=true; }, undefined, ()=>{});
+  return mat;
+}
+let giftOpenedOnce = false; // gift intro shows only the first time
+
+/* ================================================================
+   PLAYER CONTROLLER  (walk with WASD / joystick, look by dragging)
+   ================================================================ */
+const player = {
+  pos: new THREE.Vector3(), yaw: 0, pitch: 0,
+  canMove: false, bounds: { minX:-8, maxX:8, minZ:-8, maxZ:8 },
+  eye: 1.55
+};
+const keys = {};
+addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup',   e=>{ keys[e.key.toLowerCase()] = false; });
+
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 ||
+                 (window.matchMedia && matchMedia('(pointer:coarse)').matches);
+if (IS_TOUCH) renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // lighter rendering on phones
+const joy = { x:0, y:0, active:false, id:null, pid:null };
+const joyEl = document.getElementById('joy'), knob = document.getElementById('knob');
+
+/* invisible floating joystick (phones only):
+   touch & hold the LEFT side of the screen — a faint joystick appears under
+   your finger; drag to walk. It vanishes the moment you let go. */
+let joyWanted = false; // scenes can request joystick/key input while canMove=false (Wii tennis)
+function joyStart(t){
+  joy.active = true; joy.id = t.identifier; joy.ox = t.clientX; joy.oy = t.clientY;
+  joyEl.style.left = (t.clientX-60)+'px';
+  joyEl.style.top  = (t.clientY-60)+'px';
+  joyEl.style.bottom = 'auto';
+  joyEl.style.display = 'block';
+  knob.style.left='38px'; knob.style.top='38px';
+}
+function joyEnd(){
+  joy.active = false; joy.id = null; joy.x = joy.y = 0;
+  joyEl.style.display = 'none';
+  knob.style.left='38px'; knob.style.top='38px';
+}
+
+if (IS_TOUCH){
+  addEventListener('touchmove', e=>{
+    for (const t of e.changedTouches){
+      if (joy.active && t.identifier === joy.id){
+        let dx=(t.clientX-joy.ox)/45, dy=(t.clientY-joy.oy)/45;
+        const l=Math.hypot(dx,dy); if (l>1){ dx/=l; dy/=l; }
+        joy.x=dx; joy.y=dy;
+        knob.style.left=(38+dx*34)+'px'; knob.style.top=(38+dy*34)+'px';
+        e.preventDefault();
+      }
+      if (look.active && t.identifier === look.id){
+        player.yaw   -= (t.clientX-look.px)*.005;
+        player.pitch -= (t.clientY-look.py)*.005;
+        player.pitch = Math.max(-.9, Math.min(.9, player.pitch));
+        look.px = t.clientX; look.py = t.clientY;
+      }
+    }
+  }, {passive:false});
+  ['touchend','touchcancel'].forEach(ev=>addEventListener(ev, e=>{
+    for (const t of e.changedTouches){
+      if (t.identifier === look.id){ look.active=false; }
+      if (joy.active && t.identifier === joy.id){ joyEnd(); }
+    }
+  }));
+}
+const look = { active:false, px:0, py:0, id:null, moved:0 };
+canvas.addEventListener('mousedown', e=>{ look.active=true; look.px=e.clientX; look.py=e.clientY; look.moved=0; });
+addEventListener('mousemove', e=>{
+  if (!look.active || !player.canMove) return;
+  player.yaw   -= (e.clientX-look.px)*.004;
+  player.pitch -= (e.clientY-look.py)*.004;
+  player.pitch = Math.max(-.9, Math.min(.9, player.pitch));
+  look.moved += Math.abs(e.clientX-look.px)+Math.abs(e.clientY-look.py);
+  look.px = e.clientX; look.py = e.clientY;
+});
+addEventListener('mouseup', ()=>{ look.active=false; });
+canvas.addEventListener('touchstart', e=>{
+  for (const t of e.changedTouches){
+    // left ~45% of the screen = invisible joystick, the rest = look around
+    if ((player.canMove || joyWanted) && !joy.active && t.clientX < innerWidth*.45){
+      joyStart(t);
+    } else if (!look.active){
+      look.active=true; look.id=t.identifier; look.px=t.clientX; look.py=t.clientY;
+    }
+  }
+}, {passive:true});
+
+let dancing = 0; // >0 while dance animation runs
+function updatePlayer(dt, t){
+  if (!player.canMove) return;
+  let fw = 0, st = 0;
+  if (keys['w']||keys['arrowup'])    fw += 1;
+  if (keys['s']||keys['arrowdown'])  fw -= 1;
+  if (keys['a']||keys['arrowleft'])  st -= 1;
+  if (keys['d']||keys['arrowright']) st += 1;
+  fw += -joy.y; st += joy.x;
+  const len = Math.hypot(fw,st);
+  if (len > 1){ fw/=len; st/=len; }
+  const spd = 3.2*dt;
+  const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
+  player.pos.x += (-sy*fw + cy*st)*spd;
+  player.pos.z += (-cy*fw - sy*st)*spd;
+  const b = player.bounds;
+  player.pos.x = Math.max(b.minX, Math.min(b.maxX, player.pos.x));
+  player.pos.z = Math.max(b.minZ, Math.min(b.maxZ, player.pos.z));
+
+  let bobY = 0, roll = 0;
+  if (len > .1) bobY = Math.abs(Math.sin(t*9))*.05;         // walking bob
+  if (dancing > 0){ bobY += Math.abs(Math.sin(t*7))*.10; roll = Math.sin(t*3.5)*.07; }
+  camera.position.set(player.pos.x, player.eye + bobY, player.pos.z);
+  camera.rotation.set(player.pitch, player.yaw, roll);
+}
+
+/* look-up meme: plays the gif in EVERY scene when you stare at the sky (3s) */
+const skyMemeEl = document.getElementById('skyMeme');
+skyMemeEl.src = 'memes/lookup.gif';
+skyMemeEl.onerror = ()=>{ skyMemeEl.onerror=null; skyMemeEl.src = memeLookUp().toDataURL(); };
+let skyCd = 0;
+function checkSkyMeme(dt){
+  if (skyCd > 0) skyCd -= dt;
+  if (player.pitch > .78 && skyCd <= 0 && player.canMove){
+    skyCd = 15;
+    skyMemeEl.style.display = 'block';
+    setTimeout(()=>{ skyMemeEl.style.display = 'none'; }, 3000);
+  }
+}
+
+/* ================================================================
+   INTERACTION SYSTEM
+   ================================================================ */
+let interactables = [];   // {pos:Vector3, label, radius, fn, enabled}
+const interactBtn = document.getElementById('interactBtn');
+let currentInteract = null;
+function updateInteract(){
+  if ((!player.canMove && !joyWanted) || bubbleOpen || gameMode){ interactBtn.style.display='none'; currentInteract=null; return; }
+  let best = null, bd = 1e9;
+  for (const it of interactables){
+    if (!it.enabled) continue;
+    const d = Math.hypot(it.pos.x-player.pos.x, it.pos.z-player.pos.z);
+    if (d < it.radius && d < bd){ bd = d; best = it; }
+  }
+  if (best !== currentInteract){
+    currentInteract = best;
+    if (best){ interactBtn.textContent = best.label; interactBtn.style.display='block'; }
+    else interactBtn.style.display='none';
+  }
+}
+interactBtn.onclick = ()=>{ if (currentInteract) currentInteract.fn(); };
+
+/* ---------------- UI helpers ---------------- */
+const bubbleWrap = document.getElementById('bubbleWrap');
+const bubbleText = document.getElementById('bubbleText');
+const bubbleBtns = document.getElementById('bubbleBtns');
+const hint = document.getElementById('hint');
+const toastEl = document.getElementById('toast');
+const fade = document.getElementById('fade');
+const musicBtn = document.getElementById('musicBtn');
+const menuBtn = document.getElementById('menuBtn');
+const changeBtn = document.getElementById('changeBtn');
+const byeBtn = document.getElementById('byeBtn');
+const msgBtn = document.getElementById('msgBtn');
+const helpBtn = document.getElementById('helpBtn');
+
+/* ---------------- how-to-play instructions ---------------- */
+function showHowTo(){
+  showBubble(
+    "This is my interactive birthday invitation!! 🎂 Down there are four Melis — each one lives in her own little world. Pick whichever you like, explore her place and try things… and after your first activity I'll come find you with the invitation so you can RSVP 💌",
+    [
+      { label:'How do I play? →', fn: ()=> showBubble(
+          (IS_TOUCH
+            ? "Since you're on your phone, use the joystick to move around 🕹️ Touch and HOLD the LEFT side of the screen — the joystick appears right under your finger — and drag it to walk. Swipe the RIGHT side of the screen to look around. When you get close to something interesting, a glowing button pops up — tap it to interact!"
+            : "Move with WASD / arrow keys and drag the mouse to look around. When you get close to something interesting, a glowing button pops up — click it to interact! (On a phone you'd get a joystick instead 🕹️)")
+          + "\n\nYou can come back here anytime with 🏠 Menu to try another Meli, and re-read the invitation with ✉️ See the message. Have fun!! 💛",
+          [{ label:'Got it!! 💛', fn:()=>hideBubble() }], 'HOW TO PLAY 💡') },
+      { label:'Got it!! 💛', ghost:true, fn:()=>hideBubble() }
+    ],
+    'HOW TO PLAY 💡');
+}
+helpBtn.onclick = showHowTo;
+
+/* ---------------- scene intros (what can you do here?) ---------------- */
+const SCENE_INTROS = {
+  lab:  "Welcome to my lab!! 🥼 You can pipette samples, run a qPCR, spin the centrifuge 🌀, peek into the microscope 🔬, open the −80°C freezer 🥶 and take on the Pipetting Challenge 🏆 at the tube rack. (The memes on the wall are peer-reviewed.) Try anything and I'll come find you 💌",
+  party:"Welcome to the party!! 🪩 Ask the DJ to change the music 🎧 (the filthy bangers are elite), order a drink at the bar 🍸, strike a pose at the photobooth 📸 (careful, it eats coins 👀) and hit the dance floor as many times as you want 🕺 Do anything and I'll come find you 💌",
+  cozy: "Welcome to my cozy place 🧸 You can pet Cashew 🐕 (he might want to play fetch!), turn on the Wii and beat me at Wii Tennis 🎮🎾, light the fireplace 🔥, spin the vinyl 🎶, check my book 📖 and make coffee or matcha in the kitchen ☕ Do anything and I'll come say hi 💌",
+  joker:"Welcome to the park!! 🌇 Play the rubber duck toss 🦆 (you can win a tiramisu 🍰… and tiramisu is technically throwable 👀), say hi to the PERHAPS cow 🐄, grab an ice cream or a smoothie at the stand 🍦🥤, bother the birds and crank the radio into a park rave 📻 Do anything and I'll come find you 💌",
+};
+const sceneIntroSeen = {};
+// re-open the invitation message from the main menu — just show it, no RSVP question
+msgBtn.onclick = ()=>{
+  showBubble(INVITE_TEXT, [{ label:'Close 💛', fn:()=>hideBubble() }]);
+};
+let bubbleOpen = false;
+document.getElementById('microClose').onclick = ()=>{
+  document.getElementById('microModal').style.display='none';
+};
+byeBtn.onclick = ()=>{
+  byeBtn.style.display='none'; changeBtn.style.display='none'; msgBtn.style.display='none';
+  hideHint(); hideBubble();
+  document.getElementById('endTitle').textContent='See you soon, luv! 💖';
+  document.getElementById('endSub').textContent='25-27 August 2026 · Ábrahámhegy, Lake Balaton · Meli turns 25 🎂';
+  document.getElementById('againBtn').style.display='none';
+  document.getElementById('stayBtn').style.display='none';
+  confettiRain();
+  document.getElementById('endCard').style.display='flex';
+};
+
+function showBubble(text, buttons, speaker){
+  document.getElementById('speaker').textContent = speaker || 'MELI 💛';
+  bubbleText.textContent = text;
+  bubbleBtns.innerHTML = '';
+  buttons.forEach(b=>{
+    const el = document.createElement('button');
+    el.className = 'btn small' + (b.ghost?' ghost':'');
+    el.textContent = b.label; el.onclick = b.fn;
+    bubbleBtns.appendChild(el);
+  });
+  bubbleWrap.style.display = 'flex';
+  bubbleOpen = true;
+  interactBtn.style.display = 'none';
+}
+function hideBubble(){ bubbleWrap.style.display='none'; bubbleOpen=false; }
+function showHint(t){ hint.textContent = t; hint.style.display='block'; }
+function hideHint(){ hint.style.display='none'; }
+let toastTimer = null;
+function toast(t, ms=2600){
+  toastEl.textContent = t; toastEl.style.display='block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ toastEl.style.display='none'; }, ms);
+}
+function transition(fn){
+  fade.classList.add('on');
+  setTimeout(()=>{ fn(); setTimeout(()=>fade.classList.remove('on'),60); },520);
+}
+function flash(){ // camera flash (photobooth)
+  fade.style.transition='opacity .1s';
+  fade.classList.add('on');
+  setTimeout(()=>{ fade.classList.remove('on'); setTimeout(()=>{ fade.style.transition='opacity .5s'; },250); },120);
+}
+
+/* ---- photobooth coin puzzle: spell the magic word ---- */
+const puzzleModal=document.getElementById('puzzleModal');
+function openPuzzle(onWin, onQuit){
+  const WORD='PÁLINKA';
+  const slots=document.getElementById('puzzleSlots'), lets=document.getElementById('puzzleLetters');
+  const sub=document.getElementById('puzzleSub');
+  const SUB_TXT="It'll pay you back with a prize if you spell the magic word — tap the letters in the right order:";
+  sub.textContent=SUB_TXT;
+  slots.innerHTML=''; lets.innerHTML='';
+  let idx=0;
+  WORD.split('').forEach(()=>{ const d=document.createElement('div'); d.className='pSlot'; slots.appendChild(d); });
+  const shuffled=WORD.split('').sort(()=>Math.random()-.5);
+  if (shuffled.join('')===WORD) shuffled.reverse();   // never serve it pre-solved
+  shuffled.forEach(ch=>{
+    const b=document.createElement('button');
+    b.className='pLet'; b.textContent=ch;
+    b.onclick=()=>{
+      if (WORD[idx]===ch){
+        b.disabled=true;
+        slots.children[idx].textContent=ch;
+        idx++;
+        sub.textContent=SUB_TXT;
+        if (idx>=WORD.length){ puzzleModal.style.display='none'; onWin(); }
+      } else {
+        idx=0;
+        [...slots.children].forEach(s=>s.textContent='');
+        [...lets.children].forEach(s=>s.disabled=false);
+        sub.textContent='Beep. WRONG 🤖 the machine resets… start over!';
+      }
+    };
+    lets.appendChild(b);
+  });
+  document.getElementById('puzzleQuit').onclick=()=>{ puzzleModal.style.display='none'; onQuit && onQuit(); };
+  puzzleModal.style.display='flex';
+}
+const MOVE_HINT = IS_TOUCH ? 'Move: joystick (hold the LEFT side of the screen) · Look: swipe the right side · walk up to glowing buttons!' : 'Move: WASD / arrows · Look: drag mouse · walk up to things!';
+
+/* ---------------- disco music (generated, no files) ---------------- */
+let audioCtx=null, discoTimer=null, musicOn=true;
+function noiseBuffer(ctx){
+  const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate*.1), ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  return b;
+}
+function startDisco(){
+  stopDisco();
+  try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(_){ return; }
+  const ctx=audioCtx, nb=noiseBuffer(ctx);
+  const master=ctx.createGain(); master.gain.value=.35; master.connect(ctx.destination);
+  const bassNotes=[0,0,7,3,5,5,10,7];
+  let n=0; const half=(60/118)/2;
+  discoTimer=setInterval(()=>{
+    if(!musicOn){ n++; return; }
+    const t=ctx.currentTime+.05;
+    if(n%2===0){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(45,t+.12);
+      g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.001,t+.15);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+.16);
+    } else {
+      const s=ctx.createBufferSource(); s.buffer=nb;
+      const f=ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value=7000;
+      const g=ctx.createGain(); g.gain.setValueAtTime(.25,t); g.gain.exponentialRampToValueAtTime(.001,t+.05);
+      s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+.06);
+    }
+    {
+      const o=ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.value=55*Math.pow(2,bassNotes[n%8]/12);
+      const f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=500;
+      const g=ctx.createGain(); g.gain.setValueAtTime(.22,t); g.gain.exponentialRampToValueAtTime(.001,t+half*.9);
+      o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t+half);
+    }
+    n++;
+  }, half*1000);
+  musicBtn.style.display='block';
+  musicBtn.textContent = musicOn?'🔊 Music: on':'🔇 Music: off';
+}
+function stopDisco(){ if(discoTimer){clearInterval(discoTimer);discoTimer=null;} musicBtn.style.display='none'; }
+
+/* ---- mp3 playback (DJ mixes etc.) ---- */
+const bgAudio = new Audio(); bgAudio.loop = true;
+let bgActive = false;
+function playMp3(src){
+  stopDisco();
+  bgAudio.src = src; bgActive = true;
+  if (musicOn) bgAudio.play().catch(()=>{});
+  musicBtn.style.display='block';
+  musicBtn.textContent = musicOn?'🔊 Music: on':'🔇 Music: off';
+}
+
+/* ---- generated jazzy lofi (cozy vinyl) ---- */
+let lofiTimer=null, lofiMaster=null, lofiCrackle=null;
+function startLofi(){
+  stopDisco();
+  if (bgActive){ bgAudio.pause(); bgActive=false; }
+  stopLofi();
+  try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(_){ return; }
+  const ctx = audioCtx;
+  lofiMaster = ctx.createGain(); lofiMaster.gain.value = musicOn ? .22 : 0;
+  lofiMaster.connect(ctx.destination);
+  // vinyl crackle
+  const nb = noiseBuffer(ctx);
+  lofiCrackle = ctx.createBufferSource(); lofiCrackle.buffer = nb; lofiCrackle.loop = true;
+  const cf = ctx.createBiquadFilter(); cf.type='bandpass'; cf.frequency.value=6500;
+  const cg = ctx.createGain(); cg.gain.value=.06;
+  lofiCrackle.connect(cf); cf.connect(cg); cg.connect(lofiMaster);
+  lofiCrackle.start();
+  // jazzy chord loop: Cmaj7 → Am7 → Dm7 → G7
+  const chords = [[0,4,7,11],[-3,0,4,7],[2,5,9,12],[-5,-1,2,5]];
+  let bar = 0;
+  lofiTimer = setInterval(()=>{
+    const t = ctx.currentTime + .05;
+    const ch = chords[bar % 4];
+    ch.forEach((semi,i)=>{
+      const o = ctx.createOscillator(); o.type='triangle';
+      o.frequency.value = 220*Math.pow(2, semi/12);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(.11, t+.08+i*.05); // lazy roll-in
+      g.gain.exponentialRampToValueAtTime(.001, t+1.9);
+      o.connect(g); g.connect(lofiMaster); o.start(t); o.stop(t+2);
+    });
+    const b = ctx.createOscillator(); b.type='sine';
+    b.frequency.value = 55*Math.pow(2,(ch[0]+12)/12);
+    const bg2 = ctx.createGain();
+    bg2.gain.setValueAtTime(.16,t);
+    bg2.gain.exponentialRampToValueAtTime(.001,t+1.8);
+    b.connect(bg2); bg2.connect(lofiMaster); b.start(t); b.stop(t+1.9);
+    bar++;
+  }, 2000);
+  musicBtn.style.display='block';
+  musicBtn.textContent = musicOn?'🔊 Music: on':'🔇 Music: off';
+}
+function stopLofi(){
+  if (lofiTimer){ clearInterval(lofiTimer); lofiTimer=null; }
+  if (lofiCrackle){ try{ lofiCrackle.stop(); }catch(_){} lofiCrackle=null; }
+  if (lofiMaster){ try{ lofiMaster.disconnect(); }catch(_){} lofiMaster=null; }
+}
+function stopAllMusic(){
+  stopDisco(); stopLofi();
+  bgAudio.pause(); bgActive=false;
+}
+// "chill dude" music: play the real track if present, else a mellow generated fallback
+function startChillTune(){
+  bgAudio.onerror=()=>{ bgAudio.onerror=null; startLofi(); };
+  playMp3('music/chill_dude.mp3');
+}
+musicBtn.onclick=()=>{
+  musicOn=!musicOn;
+  musicBtn.textContent=musicOn?'🔊 Music: on':'🔇 Music: off';
+  if (bgActive){ musicOn ? bgAudio.play().catch(()=>{}) : bgAudio.pause(); }
+};
+
+/* ================================================================
+   FIELD — character select
+   ================================================================ */
+const PERSONALITIES = [
+  { key:'lab',   label:'🥼 Lab Girly' },
+  { key:'party', label:'🪩 Party Girl' },
+  { key:'cozy',  label:'🧸 Cozy Girl' },
+  { key:'joker', label:'🌴 Social' },
+];
+
+function buildField(){
+  // make sure the 3D canvas is back (message mode hides it behind a flat backdrop)
+  canvas.style.display='';
+  document.body.style.background='';
+  cleanupScene();
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xaee6f5); // Ooblets pastel sky
+  scene.fog = new THREE.Fog(0xaee6f5,22,55);
+  basicLights(scene,0xfff2d0,1.1);
+  ground(scene,0x8fd97a); // minty Ooblets grass
+
+  for (let i=0;i<70;i++){
+    const a=Math.random()*Math.PI*2, r=4+Math.random()*22;
+    const f=new THREE.Group();
+    f.add(mesh(CYL(.015,.015,.25,6),M(0x3e8e41),0,.12,0));
+    f.add(mesh(SPH(.07,8),M([0xff6fa5,0xffe066,0xffffff,0xb388ff][i%4]),0,.28,0));
+    f.position.set(Math.cos(a)*r,0,Math.sin(a)*r-2);
+    scene.add(f);
+  }
+  [[-14,-18,4],[15,-20,5],[0,-26,7]].forEach(([x,z,s])=>{
+    const h=mesh(SPH(s,16),M(0x69b545,{roughness:1}),x,-s*.55,z);
+    h.castShadow=false; scene.add(h);
+  });
+  for (let i=0;i<6;i++) scene.add(makeTree(-16+i*6.5,-12-Math.random()*4,.9+Math.random()*.5));
+  for (let i=0;i<5;i++){
+    const cl=new THREE.Group();
+    for (let j=0;j<3;j++) cl.add(mesh(SPH(1+Math.random(),10),M(0xffffff,{roughness:1}),j*1.4,Math.random()*.4,0));
+    cl.position.set(-15+i*8,8+Math.random()*3,-20);
+    cl.traverse(o=>o.castShadow=false);
+    scene.add(cl);
+  }
+  const girls=[];
+  PERSONALITIES.forEach((p,i)=>{
+    const g=makeGirl(p.key);
+    g.position.set((i-1.5)*1.9,0,0);
+    g.userData.baseY=0; g.userData.personality=p.key;
+    const label=textSprite(p.label);
+    label.position.set(0,1.95,0);
+    g.add(label);
+    scene.add(g); girls.push(g);
+  });
+
+  player.canMove=false;
+  // fit all four girls into view on any screen (portrait phones need more distance)
+  function fitCamera(){
+    const d = Math.max(7, 3.7/(Math.tan(camera.fov*Math.PI/360)*camera.aspect));
+    camera.position.set(0, 1.9+(d-7)*.06, d);
+    camera.rotation.set(0,0,0);
+    camera.lookAt(0,.95,0);
+  }
+  fitCamera();
+
+  const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+  function pick(e){
+    const x=(e.touches?e.touches[0].clientX:e.clientX);
+    const y=(e.touches?e.touches[0].clientY:e.clientY);
+    ptr.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);
+    ray.setFromCamera(ptr,camera);
+    const hits=ray.intersectObjects(girls,true);
+    if(!hits.length) return null;
+    let o=hits[0].object;
+    while(o && !o.userData.personality) o=o.parent;
+    return o;
+  }
+  function onClick(e){
+    const g=pick(e);
+    if(!g) return;
+    canvas.removeEventListener('click',onClick);
+    canvas.removeEventListener('mousemove',onMove);
+    document.body.style.cursor='default';
+    hideHint(); changeBtn.style.display='none'; byeBtn.style.display='none'; msgBtn.style.display='none'; helpBtn.style.display='none';
+    if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
+    transition(()=>startStory(g.userData.personality));
+  }
+  function onMove(e){ document.body.style.cursor = pick(e)?'pointer':'default'; }
+  canvas.addEventListener('click',onClick);
+  canvas.addEventListener('mousemove',onMove);
+
+  showHint('Pick a Meli to open your invitation 💌');
+  menuBtn.style.display='none';
+  joyEl.style.display='none';
+  msgBtn.style.display='block';   // re-open the invitation message from the main menu
+  if (savedAnswer()){ changeBtn.style.display='block'; byeBtn.style.display='block'; }
+
+  helpBtn.style.display='block';
+
+  // welcome message on the very first visit
+  if (!giftOpenedOnce){
+    giftOpenedOnce=true;
+    setTimeout(()=>{
+      showBubble("Everyone knows a different side of me so I couldn't decide and let you interact with whichever you like lol", [
+        { label:'How does this work? →', fn:()=>showHowTo() }
+      ]);
+    }, 600);
+  }
+
+  active = { scene, onResize:fitCamera, update(t){ girls.forEach((g,i)=>animateGirl(g,t+i*1.3,false)); } };
+}
+
+/* change-answer flow (from main menu) */
+changeBtn.onclick = ()=>{
+  const prev = savedAnswer();
+  showBubble("You want to change your answer? Okay okay — will you be able to come to the party? 🥺", [
+    { label:"🎉 YES, I'm coming!", fn:()=>changeAnswer('yes',prev) },
+    { label:'🤔 Not sure yet', ghost:true, fn:()=>changeAnswer('maybe',prev) },
+    { label:"😢 Sorry, I can't", ghost:true, fn:()=>changeAnswer('no',prev) },
+  ]);
+};
+function changeAnswer(ans, prev){
+  hideBubble();
+  if (ans === prev){ toast("Hehe, that's what you already said 😊"); return; }
+  LS.set('meli_answer', ans);
+  postRSVP({ personality:'(answer change)', answer:'changed-to-'+ans });
+  toast('Updated! I noted that you changed your mind 💛');
+}
+
+/* ================================================================
+   GIRL SUMMON + DIALOGUE
+   ================================================================ */
+let storyCtx = null; // { key, girl, girlSpawn, summoned, walk:{...} }
+function summonGirl(){
+  if (!storyCtx || storyCtx.summoned) return;
+  storyCtx.summoned = true;
+  const { girl } = storyCtx;
+  girl.visible = true;
+  // walk to a spot ~1.4m in front of the player
+  const dx = player.pos.x - girl.position.x, dz = player.pos.z - girl.position.z;
+  const len = Math.hypot(dx,dz) || 1;
+  const target = new THREE.Vector3(player.pos.x - dx/len*1.4, 0, player.pos.z - dz/len*1.4);
+  storyCtx.walk = { start: girl.position.clone(), target, t:0, dur: Math.max(1.6, len*.45) };
+}
+function walkAwayGirl(){
+  if (!storyCtx || !storyCtx.girl.visible || storyCtx.walk) return;
+  const { girl, spawn } = storyCtx;
+  const len = Math.hypot(spawn.x-girl.position.x, spawn.z-girl.position.z) || 1;
+  storyCtx.walk = {
+    start: girl.position.clone(),
+    target: new THREE.Vector3(spawn.x, 0, spawn.z),
+    t:0, dur: Math.max(1.6, len*.45), away:true
+  };
+}
+function girlUpdate(t, dt){
+  if (!storyCtx) return;
+  // smoothly turn the player's view toward Meli when she starts talking
+  if (storyCtx.faceTurn){
+    const f=storyCtx.faceTurn; f.t+=dt;
+    const k=Math.min(f.t/.6,1), e=k*k*(3-2*k);
+    player.yaw = f.from+(f.to-f.from)*e;
+    player.pitch = f.fromP*(1-e);
+    camera.position.set(player.pos.x, player.eye, player.pos.z);
+    camera.rotation.set(player.pitch, player.yaw, 0);
+    if (k>=1) storyCtx.faceTurn=null;
+  }
+  const { girl, catchIt } = storyCtx;
+  if (catchIt){
+    catchIt.enabled = !!(girl.visible && storyCtx.walk && storyCtx.walk.away);
+    if (catchIt.enabled) catchIt.pos.set(girl.position.x, 0, girl.position.z);
+  }
+  if (!girl.visible) return;
+  if (storyCtx.walk){
+    const w = storyCtx.walk;
+    w.t += dt;
+    const k = Math.min(w.t/w.dur, 1), e = k*k*(3-2*k);
+    girl.position.lerpVectors(w.start, w.target, e);
+    const dir = new THREE.Vector3().subVectors(w.target, w.start);
+    girl.rotation.y = Math.atan2(dir.x, dir.z);
+    animateGirl(girl, t, k<1);
+    if (k>=1){
+      const wasAway = w.away;
+      storyCtx.walk = null;
+      if (wasAway){
+        girl.visible = false; // she's gone until next visit
+      } else {
+        girl.rotation.y = Math.atan2(player.pos.x-girl.position.x, player.pos.z-girl.position.z);
+        beginDialogue(storyCtx.key);
+      }
+    }
+  } else {
+    // keep facing the player
+    girl.rotation.y = Math.atan2(player.pos.x-girl.position.x, player.pos.z-girl.position.z);
+    animateGirl(girl, t, false);
+  }
+}
+function beginDialogue(key){
+  player.canMove = false;
+  // turn the view so you're automatically looking at Meli
+  if (storyCtx && storyCtx.girl){
+    const g=storyCtx.girl;
+    const dx=g.position.x-player.pos.x, dz=g.position.z-player.pos.z;
+    let ty=Math.atan2(-dx,-dz);
+    while (ty-player.yaw> Math.PI) ty-=2*Math.PI;
+    while (ty-player.yaw<-Math.PI) ty+=2*Math.PI;
+    storyCtx.faceTurn={ from:player.yaw, to:ty, fromP:player.pitch, t:0 };
+  }
+  if (savedAnswer()){
+    // already answered → just a friendly hello, no question
+    showBubble(GREETINGS[key], [
+      { label:'Continue →', fn: ()=> showBubble(REPEAT_LINE, [
+        { label:'Hehe hi!! 💛', fn: ()=>{ hideBubble(); player.canMove = true; walkAwayGirl(); toast('Keep exploring, or 🏠 Menu to switch scenes!'); } }
+      ]) }
+    ]);
+  } else {
+    showBubble(GREETINGS[key], [{ label:'Continue →', fn: ()=> showInvite(key) }]);
+  }
+}
+function showInvite(key){
+  showBubble(INVITE_TEXT, [{ label:'Continue →', fn: ()=> showChoices(key) }]);
+}
+function showChoices(key){
+  showBubble("Will you be able to come to the party?", [
+    { label:"🎉 YES, I'm coming!", fn:()=>answer(key,'yes') },
+    { label:'🤔 Not sure yet', ghost:true, fn:()=>answer(key,'maybe') },
+    { label:"😢 Sorry, I can't", ghost:true, fn:()=>answer(key,'no') },
+  ]);
+}
+function answer(key, ans){
+  LS.set('meli_answer', ans);
+  postRSVP({ personality:key, answer:ans });
+  const buttons = (ans==='no')
+    ? [{ label:'Close 💛', fn:()=>finish(ans, key) }]
+    : [{ label:'Continue →', fn:()=>finish(ans, key) }];
+  showBubble(REPLIES[ans], buttons);
+}
+function finish(ans, key){
+  hideBubble(); stopAllMusic();
+  walkAwayGirl();
+  const again=document.getElementById('againBtn');
+  const end=document.getElementById('endCard');
+  const title=document.getElementById('endTitle');
+  const sub=document.getElementById('endSub');
+  if(ans==='no'){
+    title.textContent='See you later!';
+    sub.textContent='';
+  } else {
+    title.textContent="See you soon!\nI can't wait to see you! 💖";
+    sub.textContent='25-27 August 2026 · Ábrahámhegy, Lake Balaton · Meli turns 25 🎂';
+    confettiRain();
+  }
+  const stay=document.getElementById('stayBtn');
+  // "Just show the message" mode: no world to explore, so just say bye
+  if(key==='(message)'){
+    stay.style.display='none';
+    again.textContent='Bye!';
+    again.onclick=()=>{
+      document.getElementById('endCard').style.display='none';
+      window.close();                 // close the tab if the browser allows it
+      // fallback for tabs the browser won't let a script close
+      setTimeout(()=>{ document.body.innerHTML=''; document.body.style.background='linear-gradient(140deg,#c9f0dd 0%,#ffd9e8 45%,#dccdf7 100%)'; }, 150);
+    };
+  } else {
+    stay.style.display='inline-block';
+    stay.onclick=()=>{ end.style.display='none'; player.canMove=true; toast('Keep exploring! 🏠 Menu whenever you want to switch 💛'); };
+    again.textContent='↩ Explore another Meli';
+    again.onclick=()=>{ document.getElementById('endCard').style.display='none'; stopAllMusic(); transition(buildField); };
+  }
+  again.style.display='inline-block';
+  end.style.display='flex';
+}
+function confettiRain(){
+  const colors=['#ff2d78','#2de2ff','#ffe32d','#7b2ff7','#4caf50'];
+  for(let i=0;i<80;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2.5+Math.random()*3)+'s';
+    c.style.animationDelay=(Math.random()*1.5)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),7000);
+  }
+}
+document.getElementById('againBtn').onclick=()=>{
+  document.getElementById('endCard').style.display='none';
+  stopAllMusic();
+  transition(buildField);
+};
+menuBtn.onclick=()=>{
+  hideBubble(); stopAllMusic(); endGameUI();
+  transition(buildField);
+};
+
+function cleanupScene(){
+  joyWanted = false; joyEnd();
+  // remove anything parented to the camera (held duck / mug)
+  for (let i=camera.children.length-1;i>=0;i--) camera.remove(camera.children[i]);
+  interactables = []; currentInteract = null;
+  interactBtn.style.display='none';
+  dancing = 0; gameMode = null;
+  storyCtx = null;
+  document.getElementById('gameUI').style.display='none';
+  document.getElementById('skyMeme').style.display='none';
+  document.getElementById('microModal').style.display='none';
+  document.getElementById('smSipBtn').style.display='none';
+  document.getElementById('smDropBtn').style.display='none';
+  document.getElementById('ronaldoMeme').style.display='none';
+  document.getElementById('puzzleModal').style.display='none';
+  canvas.style.filter='';
+}
+
+/* ================================================================
+   STORY SCENES
+   ================================================================ */
+function startStory(key){
+  cleanupScene(); hideBubble();
+  const build = { lab:labScene, party:partyScene, cozy:cozyScene, joker:parkScene }[key];
+  const s = build();
+  s.scene.add(camera);              // so held items render
+  const girl = makeGirl(key==='joker'?'joker':key);
+  girl.position.copy(s.girlSpawn);
+  girl.visible = false;
+  s.scene.add(girl);
+  storyCtx = { key, girl, summoned:false, walk:null, spawn:s.girlSpawn.clone() };
+  // you can catch her while she's walking away
+  const catchIt = {
+    pos:new THREE.Vector3(1e9,0,1e9), radius:1.6, enabled:false,
+    label:'🫳 Catch Meli',
+    fn(){
+      if (!storyCtx || !storyCtx.walk) return;
+      storyCtx.walk = null; // caught mid-escape!
+      storyCtx.girl.rotation.y = Math.atan2(player.pos.x-storyCtx.girl.position.x, player.pos.z-storyCtx.girl.position.z);
+      player.canMove = false;
+      showBubble('please no tickle rip 😭', [
+        { label:'hehe sorry, go on 💛', fn(){ hideBubble(); player.canMove = true; walkAwayGirl(); } }
+      ]);
+    }
+  };
+  interactables.push(catchIt);
+  storyCtx.catchIt = catchIt;
+
+  player.pos.copy(s.playerStart);
+  player.yaw = s.playerYaw || 0; player.pitch = 0;
+  player.bounds = s.bounds;
+  player.canMove = true;
+
+  menuBtn.style.display='block';
+  // (phones: the invisible joystick appears wherever you touch the left side)
+  showHint(s.hint + '  ·  ' + MOVE_HINT);
+
+  // scene intro: explain what you can do here (once per scene per visit)
+  if (SCENE_INTROS[key] && !sceneIntroSeen[key]){
+    sceneIntroSeen[key] = true;
+    player.canMove = false;
+    showBubble(SCENE_INTROS[key], [
+      { label:"Let's go!! 💛", fn:()=>{ hideBubble(); player.canMove = true; } }
+    ], 'WHAT CAN I DO HERE? 💡');
+  }
+
+  active = {
+    scene: s.scene,
+    update(t,dt){
+      s.update && s.update(t,dt);
+      girlUpdate(t,dt);
+      updatePlayer(dt,t);
+      updateInteract();
+      checkSkyMeme(dt);
+    }
+  };
+}
+
+/* ---------------- LAB ---------------- */
+function labScene(){
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xf2ead9); // warm pastel
+  basicLights(scene,0xfff2dd,.85);
+  const pl=new THREE.PointLight(0xffffff,.5,20); pl.position.set(0,4,3); scene.add(pl);
+  texturedGround(scene, tileTexture('#e0996b','#c9825a',8,10), 40); // soft pastel tiles
+
+  const wall=mesh(BOX(20,7,.3),M(0xfdf4e8),0,3.5,-8); wall.castShadow=false; scene.add(wall);
+  const wallL=mesh(BOX(.3,7,18),M(0xfdf4e8),-9,3.5,0); wallL.castShadow=false; scene.add(wallL);
+  const wallR=mesh(BOX(.3,7,18),M(0xfdf4e8),9,3.5,0); wallR.castShadow=false; scene.add(wallR);
+  // colourful periodic table poster
+  const poster=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2), new THREE.MeshBasicMaterial({map:periodicPoster()}));
+  poster.position.set(-2,3.6,-7.83); scene.add(poster);
+  // Patrick meme poster (scientist vs. board-to-head)
+  const patrick=new THREE.Mesh(new THREE.PlaneGeometry(2,2.65), memeBoardMaterial('memes/patrick.jpg', memePatrick));
+  patrick.position.set(2.4,3.4,-7.83); scene.add(patrick);
+  // "life is a tornado" poster (moved from the park)
+  const tornadoP=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9), memeBoardMaterial('memes/tornado.jpg', memeTornado));
+  tornadoP.position.set(5.2,3.5,-7.83); scene.add(tornadoP);
+  // black ventilation duct along the ceiling
+  const duct=mesh(CYL(.35,.35,17,12),M(0x37474f,{roughness:.6}),0,6.3,-6.8);
+  duct.rotation.z=Math.PI/2; duct.castShadow=false; scene.add(duct);
+  const ductEnd=mesh(CYL(.35,.5,1,12),M(0x263238),8,5.8,-6.8);
+  ductEnd.rotation.z=.9; ductEnd.castShadow=false; scene.add(ductEnd);
+  // blue lab stools along the bench
+  [[-3.2,-.8],[-1.6,-.6],[.2,-.8],[2,-.9]].forEach(([x,z])=>{
+    const st=new THREE.Group();
+    st.add(mesh(CYL(.25,.28,.05,10),M(0x333333),0,.03,0));
+    st.add(mesh(CYL(.03,.03,.55,8),M(0x555555),0,.32,0));
+    st.add(mesh(CYL(.22,.22,.08,14),M(0x7fb7e8,{roughness:.4}),0,.62,0)); // pastel blue stools
+    st.position.set(x,0,z); scene.add(st);
+  });
+  // Erlenmeyer flasks with coloured liquids
+  [[-2.9,0x7cd67c],[-2.3,0xf5e04b],[.9,0x8ecbff]].forEach(([fx,fc])=>{
+    const fl=new THREE.Group();
+    fl.add(mesh(CYL(.10,.15,.12,10),M(fc,{roughness:.15,transparent:true,opacity:.9}),0,.07,0));
+    fl.add(mesh(CYL(.03,.16,.3,10),M(0xffffff,{transparent:true,opacity:.3,roughness:.1}),0,.16,0));
+    fl.add(mesh(CYL(.035,.035,.1,8),M(0xffffff,{transparent:true,opacity:.35,roughness:.1}),0,.34,0));
+    fl.position.set(fx,1.08,-2+.25); scene.add(fl);
+  });
+  for(let s=0;s<2;s++){
+    scene.add(mesh(BOX(8,.12,.8),M(0xb0bec5),-4,3+s*1.2,-7.5));
+    for(let i=0;i<6;i++)
+      scene.add(mesh(CYL(.09,.09,.35,10),M([0xffb3c1,0x80deea,0xfff59d,0xa5d6a7][Math.floor(Math.random()*4)],{roughness:.2}),-7+i*1.2,3.3+s*1.2,-7.5));
+  }
+
+  // qPCR machine
+  const machine=new THREE.Group();
+  machine.add(mesh(BOX(1.6,1.8,1),M(0xeceff1),0,.9,0));
+  // live qPCR display: countdown + amplification curves reaching plateau
+  const qcv=document.createElement('canvas'); qcv.width=256; qcv.height=112;
+  const qg=qcv.getContext('2d');
+  const qtex=new THREE.CanvasTexture(qcv);
+  function drawQPCR(p){
+    qg.fillStyle='#0d1418'; qg.fillRect(0,0,256,112);
+    qg.strokeStyle='#2e4750'; qg.lineWidth=1;
+    qg.strokeRect(10,10,160,92);
+    for(let i=1;i<4;i++){ qg.beginPath(); qg.moveTo(10,10+i*23); qg.lineTo(170,10+i*23); qg.stroke(); }
+    ['#4dd0e1','#81c784','#ffd54f','#f48fb1'].forEach((c,ci)=>{
+      qg.strokeStyle=c; qg.lineWidth=2; qg.beginPath();
+      const x0=.30+ci*.12;
+      for(let px=0;px<=160*p;px++){
+        const x=px/160;
+        const y=1/(1+Math.exp(-14*(x-x0)));   // sigmoid → plateau
+        const cx2=10+px, cy=100-y*84;
+        if(px===0) qg.moveTo(cx2,cy); else qg.lineTo(cx2,cy);
+      }
+      qg.stroke();
+    });
+    qg.fillStyle='#9be7ff'; qg.font='bold 15px monospace'; qg.textAlign='left';
+    if (p<=0){
+      qg.fillText('qPCR',182,40);
+      qg.fillStyle='#5f7a85'; qg.font='12px monospace'; qg.fillText('READY',182,62);
+    } else {
+      const rem=Math.max(0,Math.ceil(40*(1-p)));
+      qg.fillText('qPCR',182,28);
+      qg.fillStyle = rem>0 ? '#ffd54f' : '#81c784';
+      qg.font='bold 14px monospace';
+      qg.fillText(rem>0 ? rem+' min' : 'DONE', 182,54);
+      qg.fillText(rem>0 ? 'left' : '✓', 182,72);
+    }
+    qtex.needsUpdate=true;
+  }
+  drawQPCR(0);
+  const screen=new THREE.Mesh(BOX(1.2,.5,.05), new THREE.MeshBasicMaterial({map:qtex}));
+  screen.position.set(0,1.3,.51);
+  machine.add(screen);
+  const blinks=[];
+  for(let i=0;i<3;i++){
+    const b=mesh(SPH(.05,8),M(0x00e676,{emissive:0x00e676,emissiveIntensity:1}),-.4+i*.4,.6,.51);
+    machine.add(b); blinks.push(b);
+  }
+  const qLbl = textSprite('qPCR 🧬'); qLbl.position.set(0,2.3,0); machine.add(qLbl);
+  machine.position.set(5.5,0,-5); machine.rotation.y=-.5; scene.add(machine);
+  // ---- −80°C freezer with an openable door + a plate of Eppendorf tubes inside ----
+  const freezer=new THREE.Group();
+  freezer.add(mesh(BOX(1.3,2.4,1.0),M(0xcfd8dc,{roughness:.35}),0,1.2,0));       // body
+  const fzDoor=new THREE.Group();
+  fzDoor.add(mesh(BOX(1.25,1.15,.1),M(0xeceff1,{roughness:.3}),.625,0,0));        // panel (left edge = hinge)
+  fzDoor.add(mesh(BOX(.09,.42,.1),M(0x546e7a),1.14,0,.06));                       // handle
+  fzDoor.add(mesh(BOX(.5,.32,.02),M(0xb3e5fc,{emissive:0x4fc3f7,emissiveIntensity:.35}),.5,.36,.06)); // frosty sticker
+  fzDoor.position.set(-.625,1.75,.5);                                             // hinge at front-left edge
+  freezer.add(fzDoor);
+  const fzLbl=textSprite('🧊 −80°C'); fzLbl.position.set(0,2.75,0); freezer.add(fzLbl);
+  freezer.position.set(-6.6,0,-5); scene.add(freezer);
+  // plate of little Eppendorf tubes (hidden until the freezer is opened)
+  const eppPlate=new THREE.Group();
+  eppPlate.add(mesh(BOX(.5,.05,.34),M(0x2196f3,{roughness:.3})));                 // rack
+  for(let r=0;r<3;r++) for(let c=0;c<5;c++)
+    eppPlate.add(mesh(CYL(.022,.013,.09,6),M([0xff8a80,0x80d8ff,0xccff90,0xffd180,0xf48fb1][c],{roughness:.2}),-.2+c*.1,.06,-.1+r*.1));
+  eppPlate.position.set(-6.6,1.55,-4.55); eppPlate.visible=false; scene.add(eppPlate);
+  let freezerOpen=false, hasPlate=false, fzOpenAmt=0, fzGoal=0;
+
+  // central lab bench with pipetting station
+  const bench=new THREE.Group();
+  bench.add(mesh(BOX(4.6,.15,1.5),M(0x455a64,{roughness:.4}),0,1.0,0));
+  bench.add(mesh(BOX(4.4,1,1.3),M(0xeceff1),0,.5,0));
+  bench.add(mesh(CYL(.22,.22,.05,24),M(0xfff9e0,{roughness:.2,transparent:true,opacity:.9}),-.9,1.12,.2)); // petri
+  bench.add(mesh(CYL(.18,.18,.02,20),M(0xffe0b2),-.9,1.14,.2));
+  bench.add(mesh(BOX(.7,.1,.3),M(0x64b5f6),.35,1.12,.25)); // epp rack
+  for(let i=0;i<4;i++)
+    bench.add(mesh(CYL(.035,.02,.16,8),M([0xff8a80,0x80d8ff,0xccff90,0xffd180][i],{roughness:.2}),.11+i*.16,1.22,.25));
+  const ipad=mesh(BOX(.5,.7,.03),M(0x111111,{roughness:.2}),1.6,1.4,.1);
+  ipad.rotation.x=-.35;
+  ipad.add(mesh(BOX(.44,.62,.005),M(0x9be7ff,{emissive:0x59c9f0,emissiveIntensity:.7}),0,0,.02));
+  bench.add(ipad);
+  // pipette (animates when you pipette)
+  const pipette=new THREE.Group();
+  pipette.add(mesh(CYL(.03,.03,.3,10),M(0x2196f3,{roughness:.3}),0,.15,0));
+  pipette.add(mesh(CYL(.012,.005,.15,8),M(0xffffff,{transparent:true,opacity:.85}),0,-.07,0));
+  pipette.add(mesh(BOX(.06,.06,.04),M(0x1565c0),0,.32,0));
+  pipette.position.set(.35,1.5,.25);
+  bench.add(pipette);
+  bench.position.set(-1,0,-2);
+  scene.add(bench);
+
+  let pipetTimer=-1;
+  interactables.push({
+    pos:new THREE.Vector3(-1,0,-.7), radius:1.8, enabled:true,
+    label:'🧪 Start pipetting',
+    fn(){
+      this.enabled=false; pipetTimer=0;
+      toast('Pipetting… 4 × 10 µl, steady hands! 🧪');
+      setTimeout(summonGirl, 2600);
+    }
+  });
+  let qpcrRunning=false, qpcrT=0;
+  interactables.push({
+    pos:new THREE.Vector3(5,0,-4), radius:2.2, enabled:true,
+    label:'🧬 Start a qPCR run',
+    fn(){
+      this.enabled=false; qpcrRunning=true; qpcrT=0;
+      toast('qPCR running - 40 min left… perfect timing for a chat 😏');
+      setTimeout(summonGirl, 2200);
+    }
+  });
+
+  // ---- extra lab toys ----
+  const side1=new THREE.Group();
+  side1.add(mesh(BOX(1.2,.9,.8),M(0xeceff1),0,.45,0));
+  const centri=new THREE.Group();
+  centri.add(mesh(CYL(.3,.34,.25,16),M(0xcfd8dc,{roughness:.3}),0,.13,0));
+  const rotor=mesh(CYL(.22,.22,.06,16),M(0x546e7a),0,.28,0);
+  centri.add(rotor);
+  centri.position.set(0,.9,0); side1.add(centri);
+  side1.position.set(3,0,-.5); scene.add(side1);
+  let spinV=0;
+  interactables.push({
+    pos:new THREE.Vector3(3,0,.2), radius:1.6, enabled:true,
+    label:'🌀 Spin the centrifuge',
+    fn(){ spinV=40; toast('13,000 rpm!! Hold onto your Eppendorfs 🌀'); }
+  });
+  const scopeT=new THREE.Group();
+  scopeT.add(mesh(BOX(1,.9,.7),M(0xeceff1),0,.45,0));
+  scopeT.add(mesh(BOX(.4,.06,.3),M(0x455a64),0,.94,0));
+  const scArm=mesh(CYL(.05,.05,.5,8),M(0x37474f),0,1.15,-.05); scArm.rotation.x=.35; scopeT.add(scArm);
+  const scEye=mesh(CYL(.05,.07,.28,8),M(0x37474f),0,1.35,.10); scEye.rotation.x=.5; scopeT.add(scEye);
+  scopeT.position.set(-5.5,0,.5); scene.add(scopeT);
+  const scopeIt={
+    pos:new THREE.Vector3(-5.5,0,1.2), radius:1.6, enabled:true,
+    label:'🔬 Peek into the microscope',
+    fn(){
+      const im=document.getElementById('microImg');
+      if (hasPlate){
+        // slide the Eppendorf plate under the scope → the chill dude 😎
+        im.onerror=()=>{ im.onerror=null; im.src=chillDudeCanvas().toDataURL(); };
+        im.src='memes/chill_dude.jpg'; im.dataset.init='1';
+        document.getElementById('microModal').style.display='flex';
+        startChillTune();
+        toast('wait… these aren\'t cells 😎 it\'s the chill dude. just vibes.', 3800);
+      } else {
+        if (!im.dataset.init){
+          im.dataset.init='1';
+          im.src='memes/cells.png';
+          im.onerror=()=>{ im.onerror=null; im.src=cellsCanvas().toDataURL(); };
+        }
+        document.getElementById('microModal').style.display='flex';
+        toast('the cells look STUNNING today 🔬✨');
+      }
+    }
+  };
+  interactables.push(scopeIt);
+  interactables.push({
+    pos:new THREE.Vector3(-6.6,0,-3.9), radius:1.9, enabled:true,
+    label:'🧊 Open the −80°C freezer',
+    fn(){
+      if (!freezerOpen){
+        freezerOpen=true; fzGoal=1;
+        if (!hasPlate) eppPlate.visible=true;
+        this.label = hasPlate ? '🧊 Close the freezer door' : '🧫 Take out the Eppendorf plate';
+        toast(hasPlate ? 'BRRR 🥶 −80°C again…' : 'BRRR 🥶 −80°C… frost everywhere. There\'s a plate of tiny Eppendorf tubes inside!', 3200);
+      } else if (!hasPlate){
+        hasPlate=true; eppPlate.visible=false;
+        scopeIt.label='🔬 Slide the plate under the microscope';
+        this.label='🧊 Close the freezer door';
+        toast('Got the plate of Eppendorf tubes 🧫 now… pop it under the microscope 🔬');
+      } else {
+        freezerOpen=false; fzGoal=0; eppPlate.visible=false;
+        this.label='🧊 Open the −80°C freezer';
+        toast('Freezer closed 🧊 keeping it frosty');
+      }
+      currentInteract=null;                     // refresh the button label
+    }
+  });
+
+  // ---- 🏆 PIPETTING CHALLENGE minigame ----
+  // Stop the rising liquid exactly at the pink line. 4 tubes, faster each time.
+  const chal=new THREE.Group();
+  chal.add(mesh(BOX(1.4,.9,.7),M(0xeceff1),0,.45,0));            // little table
+  chal.add(mesh(BOX(1.1,.06,.4),M(0x90a4ae),0,.93,0));           // tube rack
+  const cLiquids=[];
+  for(let i=0;i<4;i++){
+    const tx=-.45+i*.3;
+    chal.add(mesh(CYL(.06,.06,.5,10),M(0xffffff,{transparent:true,opacity:.28,roughness:.1}),tx,1.22,0)); // glass
+    const liq=mesh(CYL(.05,.05,.5,10),M(0x66d9c8,{roughness:.2}),tx,.98,0);
+    liq.scale.y=.02; chal.add(liq); cLiquids.push(liq);
+    chal.add(mesh(BOX(.15,.012,.13),M(0xd63384),tx,1.32,0));     // pink target line (70%)
+  }
+  chal.position.set(1.6,0,1.4); scene.add(chal);
+  const TARGET=.7, TOL=.09;
+  function setLiq(i,v,hex){
+    const l=cLiquids[i];
+    const vv=Math.max(.02,v);
+    l.scale.y=vv;
+    l.position.y=.97+.25*vv;
+    if (hex!==undefined) l.material.color.setHex(hex);
+  }
+  cLiquids.forEach((_,i)=>setLiq(i,.02));
+  let pipStr=0, pipDir=1, pipTube=0;
+  interactables.push({
+    pos:new THREE.Vector3(1.6,0,2.2), radius:1.8, enabled:true,
+    label:'🏆 Pipetting Challenge',
+    fn(){
+      gameMode='pipet'; pipTube=0; pipStr=0; pipDir=1;
+      cLiquids.forEach((_,i)=>setLiq(i,.02,0x66d9c8));
+      gameLbl.textContent='Stop the fill EXACTLY at the pink line! Tube 1/4 🧪';
+      document.getElementById('throwBtn').textContent='STOP! 🧪';
+      document.getElementById('dropBtn').textContent='Walk away';
+      gameUI.style.display='block';
+      interactBtn.style.display='none';
+    }
+  });
+  document.getElementById('throwBtn').onclick=()=>{
+    if (gameMode!=='pipet') return;
+    const v=pipStr/100;
+    if (Math.abs(v-TARGET)<=TOL){
+      setLiq(pipTube,TARGET,0x7ae582);       // perfect: mint green
+      pipTube++;
+      if (pipTube>=4){
+        endGameUI();
+        confettiRain();
+        toast('🏆 STEADY HANDS CERTIFIED!! Redeem one lab-grade espresso martini at the party ☕🍸', 4500);
+        setTimeout(summonGirl, 2200);
+      } else {
+        gameLbl.textContent='Perfect!! Tube '+(pipTube+1)+'/4 🧪 (it gets faster…)';
+        pipStr=0; pipDir=1;
+      }
+    } else {
+      setLiq(pipTube,v,0xff6b81);            // miss: red flash
+      toast(v>TARGET ? 'Overfilled!! 😱 try that tube again' : 'Not enough!! 😤 pipette like you mean it');
+      setTimeout(()=>setLiq(pipTube,.02,0x66d9c8), 700);
+      pipStr=0; pipDir=1;
+    }
+  };
+  document.getElementById('dropBtn').onclick=()=>{
+    if (gameMode!=='pipet') return;
+    endGameUI();
+    cLiquids.forEach((_,i)=>setLiq(i,.02,0x66d9c8));
+  };
+
+  return {
+    scene,
+    playerStart:new THREE.Vector3(0,0,3), playerYaw:0,
+    bounds:{minX:-8,maxX:8,minZ:-7,maxZ:7.5},
+    girlSpawn:new THREE.Vector3(-7,0,-6),
+    hint:'You\'re in the lab 🥼 Find something to do…',
+    update(t,dt){
+      blinks.forEach((b,i)=> b.material.emissiveIntensity = qpcrRunning ? (Math.sin(t*12+i*2)>0?1:.1) : (Math.sin(t*3+i*2)>0?1:.1));
+      if (pipetTimer>=0){
+        pipetTimer+=dt;
+        const k=pipetTimer*4;
+        pipette.position.y = 1.5 - Math.max(0,Math.sin(k))*.25;
+        if (pipetTimer>2.4){ pipetTimer=-1; pipette.position.y=1.5; }
+      }
+      if (spinV>0){ rotor.rotation.y+=spinV*dt; spinV*=Math.pow(.45,dt); if(spinV<.5)spinV=0; }
+      if (fzOpenAmt!==fzGoal){                 // swing the freezer door toward open (1) or closed (0)
+        const d=Math.sign(fzGoal-fzOpenAmt);
+        fzOpenAmt+=d*dt*2.2;
+        if ((d>0&&fzOpenAmt>=fzGoal)||(d<0&&fzOpenAmt<=fzGoal)) fzOpenAmt=fzGoal;
+        fzDoor.rotation.y=-fzOpenAmt*2.1;
+      }
+      if (qpcrRunning && qpcrT<10.4){ qpcrT+=dt; drawQPCR(Math.min(qpcrT/10,1)); }
+      if (gameMode==='pipet'){
+        pipStr+=pipDir*dt*(85+pipTube*45);   // faster every tube
+        if(pipStr>=100){pipStr=100;pipDir=-1;}
+        if(pipStr<=0){pipStr=0;pipDir=1;}
+        strengthFill.style.width=pipStr+'%';
+        if (pipTube<4) setLiq(pipTube,(pipStr/100)*.98); // live liquid preview
+      }
+    }
+  };
+}
+
+/* ---------------- PARTY ---------------- */
+let gameMode = null; // shared flag (also blocks interact button)
+function partyScene(){
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x231238); // softer plum club
+  scene.fog=new THREE.Fog(0x231238,14,32);
+  scene.add(new THREE.AmbientLight(0x9a66c4,.55));
+
+  const tiles=[];
+  for(let x=0;x<8;x++) for(let z=0;z<8;z++){
+    const tl=mesh(BOX(1.45,.08,1.45),M(0x222222,{emissive:0xff00aa,emissiveIntensity:.3,roughness:.3}),(x-3.5)*1.5,-.04,(z-3.5)*1.5-2);
+    tl.receiveShadow=true; scene.add(tl); tiles.push(tl);
+  }
+  // deep purple club glow + mirrored ceiling panels (like the reference)
+  const purple=new THREE.PointLight(0x9b30ff,1.2,30); purple.position.set(0,5,0); scene.add(purple);
+  const panels=[];
+  for(let i=0;i<10;i++){
+    const pan=mesh(BOX(.6,.06,.6),M(0x220a33,{emissive:0xff44dd,emissiveIntensity:1}),-4.4+(i%5)*2.2,6.4,(i<5?-4.5:.5));
+    pan.castShadow=false; scene.add(pan); panels.push(pan);
+  }
+  // speaker stacks
+  [-5.2,5.2].forEach(x=>{
+    const sp=new THREE.Group();
+    sp.add(mesh(BOX(1,1.2,.9),M(0x181818),0,.6,0));
+    sp.add(mesh(BOX(.9,1,.8),M(0x101010),0,1.7,0));
+    [.5,1.6].forEach(y=>{ const c=mesh(CYL(.28,.28,.04,14),M(0x2f2f2f),0,y,.44); c.rotation.x=Math.PI/2; sp.add(c); });
+    sp.position.set(x,0,-6.2); scene.add(sp);
+  });
+  const ball=mesh(SPH(.7,24),M(0xdddddd,{metalness:1,roughness:.15}),0,4.4,-2);
+  scene.add(ball);
+  scene.add(mesh(CYL(.02,.02,1),M(0x888888),0,5.2,-2));
+  const lights=[0xff2d78,0x2de2ff,0xffe32d].map((c,i)=>{
+    const L=new THREE.PointLight(c,1.6,18);
+    L.position.set(Math.cos(i*2.1)*4,3,Math.sin(i*2.1)*4-2);
+    scene.add(L); return L;
+  });
+  const spot=new THREE.SpotLight(0xffffff,.8,25,.6,.5);
+  spot.position.set(0,7,2); spot.target.position.set(0,0,-2);
+  scene.add(spot); scene.add(spot.target);
+
+  // bar along the +z side
+  const bar=new THREE.Group();
+  bar.add(mesh(BOX(6,.12,.9),M(0x3e2723,{roughness:.3}),0,1.05,0));
+  bar.add(mesh(BOX(5.9,1,.75),M(0x4e342e),0,.5,0));
+  for(let i=0;i<7;i++)
+    bar.add(mesh(CYL(.08,.1,.5,8),M([0x66bb6a,0xffb300,0x29b6f6,0xef5350][i%4],{roughness:.2}),-2.4+i*.8,1.42,-.2));
+  bar.position.set(0,0,5.2); scene.add(bar);
+  // bartender
+  const tender=makePerson(0x222222,0,6.2,Math.PI); scene.add(tender);
+  const barLbl = textSprite('🍹 Bar'); barLbl.position.set(0,2.4,0); bar.add(barLbl);
+
+  const people=[];
+  // party guests you can walk up to and 💬 Talk with
+  const GUEST_LINES=[
+    { who:'PIERRE-LOUIS 🦄',  say:"I have a fintech SaaS startup idea, the next unicorn in Europe" },
+    { who:'JOHN 💸',          say:"Yooo I have this concept level startup but I will raise 2 million USD you gonna see" },
+    { who:'KEVIN 🌍',         say:"I am a uni dropout and I working on to reverse climate change" },
+    { who:'JEFF 💼',          say:"My name is Jeff, I am just an IT guy ... oh this watch? I got it as a gift from the other Jeff you know as a present for my project in optimizing sortation centers hehe...enjoy your time" },
+    { who:'IOSIF 🛋️',         say:"Bro do you know anyone in Palo Alto? My net worth is 2,5 mil USD but I couldn't find a flat so I'm just couch-surfing at my dude's place for almost a year now." },
+    { who:'MAX 🧃',           say:"No dude, I  don't have a fake ID! Okay... don't tell anyone but the Jeff dude let me in here, I'm 16 but I have been helping him with decentralized models for federated, learning. Can you help me buy a cocktail please?" },
+    { who:'NALA 💅',          say:"Hi, have you seen my friend Samantha somewhere? I think she was smoking outside. You know, I am the only women founder in this networking party right now, I got used to it but there are some weird people here, like the fintech SaaS guy, he wanted to buy me a drink but his card declined...anyways, see you around!" },
+  ];
+  [[-3,-3.5,.6],[3.2,-4,-.5],[-1.5,-5.5,.2],[2,-2.5,2.5],[4.8,-1,-1.2],[-4.6,-1.5,1],[1,-6.5,0]].forEach(([x,z,r],i)=>{
+    const p=makePerson([0x7b2ff7,0x2196f3,0xe91e63,0x009688,0xff5722][Math.floor(Math.random()*5)],x,z,r);
+    scene.add(p); people.push(p);
+    const line=GUEST_LINES[i % GUEST_LINES.length];
+    interactables.push({
+      pos:new THREE.Vector3(x,0,z), radius:1.7, enabled:true,
+      label:'💬 Talk',
+      fn(){
+        showBubble(line.say, [
+          { label:'😅 Cool, bye', fn:()=>{ hideBubble(); document.getElementById('speaker').textContent='MELI 💛'; } }
+        ], line.who);
+      }
+    });
+  });
+
+  // ---- DJ booth ----
+  const dj=new THREE.Group();
+  dj.add(mesh(BOX(1.6,1.1,.8),M(0x1a0f2e),0,.55,0));
+  dj.add(mesh(BOX(1.4,.08,.6),M(0x333333),0,1.14,0));
+  [-.35,.35].forEach(x=> dj.add(mesh(CYL(.18,.18,.03,16),M(0x111111,{roughness:.3}),x,1.2,0)));
+  const djLbl=textSprite('🎧 DJ'); djLbl.position.set(0,2.2,0); dj.add(djLbl);
+  dj.position.set(-4.6,0,-6); scene.add(dj);
+  scene.add(makePerson(0x00e5ff,-4.6,-6.9,0));
+  let lightSpd=1.5, djT=0;
+  interactables.push({
+    pos:new THREE.Vector3(-4.6,0,-5.3), radius:1.9, enabled:true,
+    label:'🎧 Request a song',
+    fn(){
+      document.getElementById('speaker').textContent='DJ 🎧';
+      function done(msg){
+        hideBubble();
+        document.getElementById('speaker').textContent='MELI 💛';
+        djT=10; lightSpd=4; toast(msg);
+      }
+      showBubble('What should I play next?', [
+        { label:'🕺 Disco classics', fn:()=>{ hideBubble(); stopAllMusic(); startDisco(); djT=10; lightSpd=4; toast("DJ: 'a classic for a classy crowd' 🕺"); } },
+        { label:'💅 Filthy bangers', ghost:true, fn:()=>{
+            hideBubble();
+            playMp3('music/filthy_bangers.mp3');
+            djT=10; lightSpd=4;
+            toast('filthy bangers, made by Sarahtonin 💅🎧', 3600);
+          } },
+        { label:'🔥 Best mix of 2026', ghost:true, fn:()=>{
+            hideBubble();
+            window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1','_blank');
+            toast('never gonna give you up 🎶😏');
+          } },
+      ], 'DJ 🎧');
+    }
+  });
+  // ---- shots at the bar ----
+  interactables.push({
+    pos:new THREE.Vector3(1.8,0,4.6), radius:1.6, enabled:true,
+    label:'🥃 Take a birthday shot',
+    fn(){ dancing=Math.max(dancing,2.2); toast('WOOO okay okay 🥃🔥'); }
+  });
+  // ---- photobooth ----
+  const booth=new THREE.Group();
+  booth.add(mesh(BOX(1.6,2.4,.15),M(0xd63384),0,1.2,-.6));
+  booth.add(mesh(BOX(.15,2.4,1.2),M(0xd63384),-.75,1.2,0));
+  booth.add(mesh(BOX(.15,2.4,1.2),M(0xd63384),.75,1.2,0));
+  booth.add(mesh(BOX(1.6,.15,1.2),M(0xb02a6f),0,2.4,0));
+  const boothLbl=textSprite('📸 Photobooth'); boothLbl.position.set(0,3,0); booth.add(boothLbl);
+  booth.position.set(4.6,0,3.2); scene.add(booth);
+  let boothSolved=false;
+  interactables.push({
+    pos:new THREE.Vector3(4.4,0,2.6), radius:1.8, enabled:true,
+    label:'📸 Snap a selfie',
+    fn(){
+      if (boothSolved){ flash(); toast('CUTE!! Straight onto the party wall 📸'); return; }
+      player.canMove=false;
+      openPuzzle(
+        ()=>{ // solved → pálinka shot, blurry vision, mysterious voice
+          boothSolved=true;
+          flash();
+          canvas.style.filter='blur(8px)';
+          toast('The machine pours you a shot of PÁLINKA 🥃 …woah that\'s strong', 2600);
+          setTimeout(()=>{ canvas.style.filter=''; }, 2300);
+          setTimeout(()=>{
+            showBubble('you can claim your pálinka shot at the party hehe 🥃', [
+              { label:'😵‍💫👍', fn:()=>{ hideBubble(); player.canMove=true; } }
+            ], 'SOMEONE NEARBY 🥃');
+          }, 2800);
+        },
+        ()=>{ player.canMove=true; toast('The machine keeps your coin. Rude 😤'); }
+      );
+    }
+  });
+
+  startDisco();
+
+  // order at the bar: pick your drink, it appears in your hand
+  function giveDrink(kind){
+    const drink=new THREE.Group();
+    if (kind==='cocktail'){
+      drink.add(mesh(CYL(.09,.03,.16,12),M(0xffc7e0,{transparent:true,opacity:.8,roughness:.1}),0,0,0));
+      drink.add(mesh(SPH(.03,8),M(0xff4d6d),.04,.08,0));
+      const st=mesh(CYL(.008,.008,.2,6),M(0xff80ab),-.03,.1,0); st.rotation.z=.3; drink.add(st);
+    } else if (kind==='vodka'){
+      drink.add(mesh(CYL(.045,.04,.1,10),M(0xeef4f8,{transparent:true,opacity:.55,roughness:.05}),0,0,0));
+      drink.add(mesh(BOX(.055,.025,.055),M(0xbfeaf5,{transparent:true,opacity:.85,roughness:.1}),0,.03,0)); // ice cube
+    } else if (kind==='wine'){
+      const bowl=mesh(SPH(.06,12),M(0x7a1f3d,{transparent:true,opacity:.85,roughness:.1}),0,.07,0);
+      bowl.scale.y=.8; drink.add(bowl);
+      drink.add(mesh(CYL(.008,.008,.1,6),M(0xdddddd,{transparent:true,opacity:.7}),0,-.02,0));
+      drink.add(mesh(CYL(.035,.035,.01,10),M(0xdddddd,{transparent:true,opacity:.7}),0,-.07,0));
+    } else { // mocktail
+      drink.add(mesh(CYL(.07,.05,.14,10),M(0xffd166,{transparent:true,opacity:.85,roughness:.1}),0,0,0));
+      drink.add(mesh(SPH(.025,8),M(0xff8f1f),.05,.09,0)); // orange slice
+      drink.add(mesh(CYL(.001,.06,.03,8),M(0x7b2ff7),-.03,.13,0)); // umbrella
+      drink.add(mesh(CYL(.004,.004,.09,6),M(0x8a5a2b),-.03,.08,0));
+    }
+    drink.position.set(.32,-.28,-.7);
+    camera.add(drink);
+  }
+  const drinkNames={
+    cocktail:'One "Quarter-Life Crisis Spritz" 🍹',
+    vodka:'Ice-cold vodka, brutal 🥃',
+    wine:'A fancy glass of red 🍷',
+    mocktail:'Zero-proof, full vibes 🍸'
+  };
+  interactables.push({
+    pos:new THREE.Vector3(0,0,4.6), radius:2.0, enabled:true,
+    label:'🍹 Order a drink',
+    fn(){
+      const it=this;
+      document.getElementById('speaker').textContent='BARTENDER 🍸';
+      function pickDrink(k){
+        hideBubble();
+        document.getElementById('speaker').textContent='MELI 💛';
+        it.enabled=false;
+        giveDrink(k);
+        toast(drinkNames[k]+', on the house 🥂');
+        setTimeout(summonGirl, 2500);
+      }
+      showBubble('Heyy, what can I get you?', [
+        { label:'🍹 Cocktail', fn:()=>pickDrink('cocktail') },
+        { label:'🥃 Vodka', ghost:true, fn:()=>pickDrink('vodka') },
+        { label:'🍷 Wine', ghost:true, fn:()=>pickDrink('wine') },
+        { label:'🍸 Mocktail', ghost:true, fn:()=>pickDrink('mocktail') },
+      ], 'BARTENDER 🍸');
+    }
+  });
+  interactables.push({
+    pos:new THREE.Vector3(0,0,-2), radius:3.5, enabled:true,
+    label:'💃 Start dancing',
+    fn(){ // dance as many times as you like!
+      dancing=5;
+      toast(['YESS get it!! 🕺💃','again!! okurrr 💃🔥','the floor is YOURS 🕺✨'][Math.floor(Math.random()*3)]);
+      setTimeout(summonGirl, 4200);
+    }
+  });
+
+  return {
+    scene,
+    playerStart:new THREE.Vector3(0,0,2.5), playerYaw:Math.PI, // facing the bar
+    bounds:{minX:-5.5,maxX:5.5,minZ:-6.5,maxZ:4.4},
+    girlSpawn:new THREE.Vector3(-5,0,-5.5),
+    hint:'You\'re at the party 🪩 Grab a drink or hit the dance floor…',
+    update(t,dt){
+      if (dancing>0) dancing-=dt;
+      if (djT>0){ djT-=dt; if(djT<=0) lightSpd=1.5; }
+      ball.rotation.y+=dt*1.2;
+      lights.forEach((L,i)=>{ L.position.x=Math.cos(t*lightSpd+i*2.1)*4; L.position.z=Math.sin(t*lightSpd+i*2.1)*4-2; });
+      tiles.forEach((tl,i)=> tl.material.emissive.setHSL(((t*.4+i*.05)%1),1,.4));
+      people.forEach(p=>{ p.rotation.z=Math.sin(t*4+p.userData.phase)*.06; p.position.y=Math.abs(Math.sin(t*4+p.userData.phase))*.06; });
+    }
+  };
+}
+
+/* ---------------- COZY ---------------- */
+function cozyScene(){
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x2b1d2a);
+  scene.add(new THREE.AmbientLight(0xffd9a0,.4));
+  const lamp=new THREE.PointLight(0xffb45e,1.4,16);
+  lamp.position.set(2.6,2.2,1.5); lamp.castShadow=true; lamp.shadow.bias=-0.005; lamp.shadow.normalBias=.03; scene.add(lamp);
+  const pl2=new THREE.PointLight(0xff8f5e,.5,12); pl2.position.set(-3,1.5,-3); scene.add(pl2);
+  const kitchenLight=new THREE.PointLight(0xfff2cc,.8,10); kitchenLight.position.set(6,2.5,2); scene.add(kitchenLight);
+
+  texturedGround(scene, tileTexture('#c98f5f','#b07a4e',6,8), 30); // lighter pastel parquet
+  const wallB=mesh(BOX(20,7,.3),M(0xf6eddc),0,3.5,-6); wallB.castShadow=false; scene.add(wallB);   // cream plank walls
+  const wallL=mesh(BOX(.3,7,16),M(0xf6eddc),-8,3.5,1); wallL.castShadow=false; scene.add(wallL);
+  const wallR=mesh(BOX(.3,7,16),M(0xf6eddc),9,3.5,1); wallR.castShadow=false; scene.add(wallR);
+  // wooden ceiling beams + chandelier (cottage kitchen reference)
+  for(let i=0;i<4;i++){ const beam=mesh(BOX(16,.28,.4),M(0x9a6a45),0,4.6,-4.5+i*3); beam.castShadow=false; scene.add(beam); }
+  const chand=new THREE.Group();
+  chand.add(mesh(CYL(.02,.02,1.2,6),M(0x4e342e),0,4.1,0));
+  const chRing=mesh(new THREE.TorusGeometry(.45,.045,8,20),M(0x4e342e),0,3.5,0);
+  chRing.rotation.x=Math.PI/2; chand.add(chRing);
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2;
+    chand.add(mesh(CYL(.03,.03,.2,6),M(0xfff3e0,{emissive:0xffd27a,emissiveIntensity:.9}),Math.cos(a)*.45,3.65,Math.sin(a)*.45));
+  }
+  scene.add(chand);
+  const chLight=new THREE.PointLight(0xffd9a0,.7,12); chLight.position.set(0,3.5,0); scene.add(chLight);
+  // framed botanical prints
+  [-1.2,0,1.2].forEach(dx=>{
+    const fr=new THREE.Group();
+    fr.add(mesh(BOX(.7,.9,.05),M(0xd8c49a),0,0,0));
+    fr.add(mesh(BOX(.58,.78,.06),M(0xf6efe0),0,0,.01));
+    fr.add(mesh(SPH(.12,8),M(0x5f7a4f,{roughness:1}),0,-.05,.06));
+    fr.position.set(-5.2+dx,3.2,-5.85); scene.add(fr);
+  });
+  // framed meme pictures on the cozy walls
+  function wallMeme(src, fb, w, h, x, y, z, rotY){
+    const grp=new THREE.Group();
+    grp.add(mesh(BOX(w+.16,h+.16,.06),M(0x6b4a35,{roughness:.7})));            // wooden frame
+    const img=new THREE.Mesh(new THREE.PlaneGeometry(w,h), memeBoardMaterial(src,fb));
+    img.position.z=.035; grp.add(img);
+    grp.position.set(x,y,z); grp.rotation.y=rotY||0;
+    grp.traverse(o=>{ o.castShadow=false; o.receiveShadow=false; });
+    scene.add(grp); return grp;
+  }
+  wallMeme('memes/phineas_and_ferb.jpg', blankMeme, 1.5,1.05, 0.6, 3.55,-5.82, 0);            // back wall, centre
+  wallMeme('memes/hannahmontana.jpg',    blankMeme, 1.25,1.5, 5.4, 3.5, -5.82, 0);            // back wall, right
+  wallMeme('memes/wall-e.jpg',           blankMeme, 1.4,1.4, -7.82,3.5,  2.6, Math.PI/2);      // left wall
+  wallMeme('memes/mezgacsalad.png',      blankMeme, 1.5,1.15,8.82, 3.5,  3.2,-Math.PI/2);      // right wall
+  // dining table with pink tablecloth, tulips + chairs, on a teal rug
+  const rug2=mesh(CYL(1.9,1.9,.03,24),M(0x2e6f6c,{roughness:1}),3.4,.015,2.6);
+  rug2.receiveShadow=true; scene.add(rug2);
+  const dining=new THREE.Group();
+  dining.add(mesh(BOX(1.9,.08,1.2),M(0xf3a6c0,{roughness:.9}),0,.78,0));
+  dining.add(mesh(BOX(1.7,.72,1.0),M(0xefa0ba,{roughness:.95}),0,.4,0));
+  dining.add(mesh(CYL(.07,.1,.22,10),M(0xdfe8f2,{roughness:.2}),0,.93,0));
+  for(let i=0;i<3;i++){
+    const a=i*2.1;
+    dining.add(mesh(CYL(.008,.008,.28,6),M(0x3fae5a),Math.cos(a)*.05,1.12,Math.sin(a)*.05));
+    dining.add(mesh(SPH(.045,8),M(0xe0325f),Math.cos(a)*.07,1.28,Math.sin(a)*.07));
+  }
+  [[-1.25,Math.PI/2],[1.25,-Math.PI/2]].forEach(([cx,r])=>{
+    const ch=new THREE.Group();
+    ch.add(mesh(BOX(.45,.06,.45),M(0xf6efe0),0,.48,0));
+    [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]].forEach(([lx,lz])=>ch.add(mesh(CYL(.025,.025,.48,6),M(0xf6efe0),lx,.24,lz)));
+    ch.add(mesh(BOX(.45,.55,.05),M(0xf6efe0),0,.82,-.2));
+    ch.position.set(cx,0,0); ch.rotation.y=r; dining.add(ch);
+  });
+  dining.position.set(3.4,0,2.6); scene.add(dining);
+  const windowPane=mesh(BOX(2.2,1.8,.1),M(0x1a2340,{emissive:0x27345e,emissiveIntensity:.8}),-3,3,-5.9);
+  windowPane.castShadow=false; windowPane.receiveShadow=false;
+  scene.add(windowPane); // window
+  scene.add(mesh(BOX(2.4,.12,.15),M(0xd7ccc8),-3,2.05,-5.85));
+  const rug=mesh(CYL(2.8,2.8,.04,24),M(0xc9736b,{roughness:1}),0,.02,1);
+  rug.receiveShadow=true; scene.add(rug);
+  scene.add(mesh(CYL(.04,.06,1.8,8),M(0x5d4037),2.6,.9,1.5));
+  scene.add(mesh(CYL(.28,.4,.4,12),M(0xffe0b2,{emissive:0xffc27a,emissiveIntensity:.6}),2.6,2,1.5));
+  const shelf=new THREE.Group();
+  shelf.add(mesh(BOX(1.6,3,.4),M(0x5d4037),0,1.5,0));
+  for(let s=0;s<4;s++) for(let i=0;i<5;i++)
+    shelf.add(mesh(BOX(.16,.5,.3),M([0xc0553f,0x3f6ec0,0x3fa05a,0xc0a23f,0x7b4fc0][i],{roughness:.8}),-.6+i*.28,.6+s*.68,.05));
+  shelf.position.set(-6.5,0,-4); shelf.rotation.y=.3; scene.add(shelf);
+
+  // couch + coffee table
+  const couch=new THREE.Group();
+  couch.add(mesh(BOX(3.4,.5,1.4),M(0x9c5f63),0,.45,0));
+  couch.add(mesh(BOX(3.4,1,.4),M(0x8a5257),0,.9,-.7));
+  [-1.6,1.6].forEach(x=>couch.add(mesh(BOX(.35,.8,1.4),M(0x8a5257),x,.7,0)));
+  couch.add(mesh(BOX(.8,.5,.5),M(0xf0d8b8),-.9,.85,-.5));
+  couch.position.set(-1,0,4.2); couch.rotation.y=Math.PI; scene.add(couch); // seat + pillows face the TV
+  const table=new THREE.Group();
+  table.add(mesh(BOX(1.8,.1,.9),M(0x795548),0,.55,0));
+  [[-.8,-.35],[.8,-.35],[-.8,.35],[.8,.35]].forEach(([x,z])=>table.add(mesh(CYL(.04,.04,.55,8),M(0x5d4037),x,.27,z)));
+  // mug with changeable liquid
+  const mug=new THREE.Group();
+  mug.add(mesh(CYL(.09,.08,.16,12),M(0xef9a9a)));
+  mug.add(mesh(new THREE.TorusGeometry(.05,.015,8,12),M(0xef9a9a),.1,0,0));
+  const liquid=mesh(CYL(.075,.075,.012,12),M(0x9e9e9e),0,.06,0);
+  mug.add(liquid);
+  mug.position.set(-.4,.7,.1); table.add(mug);
+  // book
+  const book=new THREE.Group();
+  [[-.16,.06],[.16,-.06]].forEach(([x,r])=>{ const pg=mesh(BOX(.3,.02,.42),M(0xfffbe8),x,0,0); pg.rotation.z=r; book.add(pg); });
+  book.add(mesh(BOX(.62,.015,.44),M(0x3f6ec0),0,-.015,0));
+  book.position.set(.4,.63,.05); book.rotation.y=-.3; table.add(book);
+  table.position.set(-1,0,2.4); scene.add(table);
+
+  // ---- KITCHEN corner (right side) ----
+  const kitchen=new THREE.Group();
+  kitchen.add(mesh(BOX(3.4,.95,1),M(0xd7ccc8),0,.48,0));            // counter
+  kitchen.add(mesh(BOX(3.4,.08,1.1),M(0x8d6e63,{roughness:.3}),0,1,0)); // countertop
+  // coffee machine
+  const coffeeM=new THREE.Group();
+  coffeeM.add(mesh(BOX(.5,.6,.4),M(0x37474f,{roughness:.3}),0,.3,0));
+  coffeeM.add(mesh(SPH(.03,8),M(0xff1744,{emissive:0xff1744,emissiveIntensity:1}),.15,.5,.21));
+  coffeeM.add(mesh(BOX(.2,.06,.2),M(0x263238),0,.06,.15));
+  coffeeM.position.set(-1.1,1.04,0); kitchen.add(coffeeM);
+  // matcha jar + whisk
+  const matcha=new THREE.Group();
+  matcha.add(mesh(CYL(.12,.12,.24,12),M(0x66a355,{roughness:.5}),0,.12,0));
+  matcha.add(mesh(CYL(.13,.13,.04,12),M(0x3e6b31),0,.26,0));
+  matcha.position.set(.2,1.04,.1); kitchen.add(matcha);
+  // kettle
+  const kettle=new THREE.Group();
+  kettle.add(mesh(SPH(.16,14),M(0xeceff1,{metalness:.6,roughness:.3}),0,.14,0));
+  const spout=mesh(CYL(.03,.05,.12,8),M(0xeceff1,{metalness:.6,roughness:.3}),.16,.18,0);
+  spout.rotation.z=-.6; kettle.add(spout);
+  kettle.position.set(1.1,1.04,.05); kitchen.add(kettle);
+  const kLbl = textSprite('☕ Kitchen'); kLbl.position.set(0,2.2,0); kitchen.add(kLbl);
+  // sage-green cabinets + tile backsplash + cream fridge (cottage reference)
+  for(let i=0;i<3;i++) kitchen.add(mesh(BOX(1.05,.9,.5),M(0x9dbb8f,{roughness:.8}),-1.1+i*1.1,2.15,-.22));
+  kitchen.add(mesh(BOX(3.4,.9,.08),M(0xf2efe6,{roughness:.6}),0,1.5,-.45));
+  const fridge=new THREE.Group();
+  fridge.add(mesh(BOX(.9,1.9,.8),M(0xf6efdd,{roughness:.35}),0,.95,0));
+  fridge.add(mesh(BOX(.05,.5,.06),M(0xc9bfa8),.42,1.15,.4));
+  // "water?" meme stuck on the fridge like a magnet
+  const waterP=new THREE.Mesh(new THREE.PlaneGeometry(.6,.75), memeBoardMaterial('memes/water.png', blankMeme));
+  waterP.position.set(0,1.15,.42); fridge.add(waterP);
+  fridge.position.set(2.3,0,-.05); kitchen.add(fridge);
+  kitchen.position.set(6.2,0,2); kitchen.rotation.y=-Math.PI/2; scene.add(kitchen);
+  interactables.push({
+    pos:new THREE.Vector3(5.6,0,4.2), radius:1.7, enabled:true,
+    label:'💧 water?',
+    fn(){ toast('hydration station 💧 the most essential reagent in this household'); }
+  });
+
+  let firstActionDone=false;
+  function firstAction(){
+    if (!firstActionDone){ firstActionDone=true; setTimeout(summonGirl, 3500); }
+  }
+  let mugContent=null;
+  interactables.push({
+    pos:new THREE.Vector3(-.6,0,2.4), radius:1.6, enabled:true,
+    label:'📖 Pick up the book',
+    fn(){
+      toast('"A Szent Johanna Gimi - 4. rész, Barátok"… relatable 📖');
+      const w={t:0};
+      const iv=setInterval(()=>{ w.t+=.05; book.position.y=.63+Math.sin(Math.min(w.t,Math.PI))*.25; if(w.t>Math.PI){clearInterval(iv); book.position.y=.63;} },50);
+      firstAction();
+    }
+  });
+  interactables.push({
+    pos:new THREE.Vector3(5.2,0,.9), radius:1.7, enabled:true,
+    label:'☕ Brew coffee into your mug',
+    fn(){
+      liquid.material.color.setHex(0x4e342e); mugContent='coffee';
+      toast('Fresh coffee poured into your mug ☕ (it\'s on the table)');
+      firstAction();
+    }
+  });
+  interactables.push({
+    pos:new THREE.Vector3(5.2,0,2.2), radius:1.7, enabled:true,
+    label:'🍵 Whisk some matcha',
+    fn(){
+      liquid.material.color.setHex(0x7cb342); mugContent='matcha';
+      toast('Ceremonial-grade matcha, whisked to perfection 🍵');
+      firstAction();
+    }
+  });
+  interactables.push({
+    pos:new THREE.Vector3(-1.4,0,2.4), radius:1.4, enabled:true,
+    label:'🫖 Take a sip',
+    fn(){
+      if (!mugContent){ toast('The mug is empty… maybe check the kitchen? 👀'); return; }
+      toast(mugContent==='coffee' ? 'Mmm… so warm ☕😌' : 'Mmm… earthy and green 🍵😌');
+      firstAction();
+    }
+  });
+
+  // ---- extra cozy things ----
+  // Cashew, the black labrador, lying on the couch
+  const dog=new THREE.Group();
+  const dbody=mesh(SPH(.22,14),M(0x1c1c1c,{roughness:.85}));
+  dbody.scale.set(1.6,.62,.85); dog.add(dbody);
+  const dhead=new THREE.Group();
+  dhead.add(mesh(SPH(.13,12),M(0x1c1c1c,{roughness:.85})));
+  dhead.add(mesh(BOX(.11,.08,.13),M(0x262626),0,-.03,.13)); // snout
+  dhead.add(mesh(SPH(.026,6),M(0x000000),0,-.01,.20));      // nose
+  [-.05,.05].forEach(x=>dhead.add(mesh(SPH(.018,6),M(0x4a2e1a),x,.05,.115))); // brown eyes
+  [-.12,.12].forEach(x=>{ const ear=mesh(BOX(.06,.13,.03),M(0x111111),x,.02,.02); ear.rotation.z=x<0?.4:-.4; dhead.add(ear); }); // floppy ears
+  dhead.position.set(.33,.13,0); dog.add(dhead);
+  const dtail=mesh(CYL(.03,.012,.34,8),M(0x1c1c1c),-.37,.06,0);
+  dtail.rotation.z=1.1; dog.add(dtail);
+  const legs=[];
+  [[.30,-.14],[.30,.14],[-.20,-.15],[-.20,.15]].forEach(([lx,lz])=>{
+    const paw=mesh(CYL(.035,.045,.2,8),M(0x1c1c1c),lx,-.02,lz);
+    paw.rotation.z=1.2; paw.userData.baseZ=1.2;
+    dog.add(paw); legs.push(paw);
+  });
+  dog.position.set(-.35,.84,4.15); dog.rotation.y=Math.PI-.3; scene.add(dog); // lying on the cushion, facing the TV
+  // heart that pops up when you pet him
+  const hcv=document.createElement('canvas'); hcv.width=hcv.height=128;
+  const hg=hcv.getContext('2d'); hg.font='96px serif'; hg.textAlign='center'; hg.textBaseline='middle'; hg.fillText('❤️',64,72);
+  const heart=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(hcv),transparent:true}));
+  heart.scale.set(.5,.5,1); heart.position.set(-.35,1.55,4.15); heart.visible=false;
+  scene.add(heart);
+  let wagT=0;
+  interactables.push({
+    pos:new THREE.Vector3(-.35,0,3.7), radius:1.5, enabled:true,
+    label:'🐕 Pet Cashew',
+    fn(){ wagT=2.5; heart.visible=true; heart.material.opacity=1; toast("Cashew approves!! 🐕🖤 look at that tail go"); }
+  });
+
+  // ---- 🎾 PLAY FETCH WITH CASHEW ----
+  const ball=new THREE.Group();
+  ball.add(mesh(SPH(.085,14),M(0xc8e64b,{roughness:.85})));
+  const seam=mesh(new THREE.TorusGeometry(.085,.008,6,18),M(0xf4f4f4)); seam.rotation.x=Math.PI/2; ball.add(seam);
+  ball.position.set(-1.4,.085,3.0); scene.add(ball);
+  const DOG_REST={ pos:new THREE.Vector3(-.35,.84,4.15), rotY:Math.PI-.3 };
+  const DOG_FLOOR_Y=.28;
+  const couchBallSpot=new THREE.Vector3(-1.15,.9,4.15);   // where Cashew tucks the ball back on the couch
+  let fetchState='off', cancelReq=false, dogHolding=false;
+  const fx={ from:new THREE.Vector3(), to:new THREE.Vector3(), t:0, dur:.75 }; // ball flight
+  const dm={ from:new THREE.Vector3(), to:new THREE.Vector3(), t:0, dur:1 };   // dog move
+  function facingVec(){ return { x:-Math.sin(player.yaw), z:-Math.cos(player.yaw) }; }
+  function dogMoveTo(v, speed){
+    dm.from.copy(dog.position); dm.to.copy(v); dm.t=0;
+    dm.dur=Math.max(.45, dm.from.distanceTo(dm.to)/(speed||3));
+  }
+  function placeBallInMouth(){
+    const f={ x:Math.cos(dog.rotation.y), z:-Math.sin(dog.rotation.y) };
+    ball.position.set(dog.position.x+f.x*.42, dog.position.y+.12, dog.position.z+f.z*.42);
+  }
+  function throwBall(){
+    const fwd=facingVec();
+    let lx=player.pos.x+fwd.x*3.2, lz=player.pos.z+fwd.z*3.2;
+    lx=Math.max(-6.5,Math.min(7,lx)); lz=Math.max(-4.5,Math.min(5,lz));
+    fx.from.copy(ball.position); fx.to.set(lx,.085,lz); fx.t=0;
+    fetchState='flying'; dogHolding=false; wagT=Math.max(wagT,1);
+    gameLbl.textContent='Fetch!! 🐕💨';
+  }
+  function onDogArrive(){
+    if (fetchState==='toBall'){
+      dogHolding=true;
+      if (cancelReq){ fetchState='toCouch'; dogMoveTo(new THREE.Vector3(couchBallSpot.x,DOG_FLOOR_Y,couchBallSpot.z),3.2); }
+      else { const fwd=facingVec(); fetchState='toPlayer';
+        dogMoveTo(new THREE.Vector3(player.pos.x+fwd.x*.9,DOG_FLOOR_Y,player.pos.z+fwd.z*.9),3.2);
+        gameLbl.textContent='Cashew is bringing it back! 🐕🎾'; }
+    } else if (fetchState==='toPlayer'){
+      dogHolding=false; ball.position.set(dog.position.x,.085,dog.position.z);
+      fetchState='waiting'; gameLbl.textContent='Good boy!! 🎾 THROW again, or put the ball down.';
+    } else if (fetchState==='cancelToBall'){
+      dogHolding=true; fetchState='toCouch';
+      dogMoveTo(new THREE.Vector3(couchBallSpot.x,DOG_FLOOR_Y,couchBallSpot.z),3.2);
+    } else if (fetchState==='toCouch'){
+      dogHolding=false; ball.position.copy(couchBallSpot);
+      fetchState='toRest'; dogMoveTo(DOG_REST.pos.clone(),3);
+    } else if (fetchState==='toRest'){
+      dog.rotation.y=DOG_REST.rotY; fetchState='off'; cancelReq=false;
+      endGameUI(); toast('Cashew drops the ball on the couch and curls back up 🐕💤');
+    }
+  }
+  interactables.push({
+    pos:new THREE.Vector3(-1.4,0,3.0), radius:1.6, enabled:true,
+    label:'🎾 Play fetch with Cashew',
+    fn(){
+      gameMode='fetch'; fetchState='ready'; cancelReq=false; dogHolding=false;
+      const fwd=facingVec();
+      ball.position.set(player.pos.x+fwd.x*.6,.5,player.pos.z+fwd.z*.6);
+      document.getElementById('strengthTrack').style.display='none';
+      gameLbl.textContent='Look where you want to throw, then THROW! 🎾';
+      document.getElementById('throwBtn').textContent='THROW! 🎾';
+      document.getElementById('dropBtn').textContent='Put the ball down 🐾';
+      gameUI.style.display='block'; interactBtn.style.display='none';
+    }
+  });
+  document.getElementById('throwBtn').onclick=()=>{
+    if (gameMode!=='fetch') return;
+    if (fetchState==='ready' || fetchState==='waiting') throwBall();
+  };
+  document.getElementById('dropBtn').onclick=()=>{
+    if (gameMode!=='fetch') return;
+    cancelReq=true;
+    gameLbl.textContent='Okay — Cashew is putting the ball away… 🐾';
+    if (fetchState==='ready'){
+      ball.position.copy(couchBallSpot); dog.rotation.y=DOG_REST.rotY;
+      fetchState='off'; cancelReq=false; endGameUI(); toast('Maybe later then 🐕');
+    } else if (fetchState==='waiting'){
+      fetchState='cancelToBall'; dogMoveTo(new THREE.Vector3(ball.position.x,DOG_FLOOR_Y,ball.position.z),3.2);
+    } else if (fetchState==='toPlayer'){
+      fetchState='toCouch'; dogMoveTo(new THREE.Vector3(couchBallSpot.x,DOG_FLOOR_Y,couchBallSpot.z),3.2);
+    }
+    // flying / toBall: cancelReq routes Cashew to the couch after he grabs the ball
+  };
+  // TV + Nintendo Wii in front of the couch
+  const tv=new THREE.Group();
+  tv.add(mesh(BOX(1.6,.5,.45),M(0xd8c9a8),0,.25,0));                       // media stand
+  tv.add(mesh(BOX(1.7,1.0,.08),M(0x2b2b2b,{roughness:.4}),0,1.05,0));      // TV frame
+  const wiiCv=document.createElement('canvas'); wiiCv.width=256; wiiCv.height=144;
+  const wg=wiiCv.getContext('2d');
+  const wiiTex=new THREE.CanvasTexture(wiiCv);
+  function drawWii(on){
+    if(!on){ wg.fillStyle='#0a0a0a'; wg.fillRect(0,0,256,144); }
+    else{
+      wg.fillStyle='#e8eef2'; wg.fillRect(0,0,256,144);        // Wii menu
+      for(let r=0;r<3;r++) for(let c2=0;c2<4;c2++){
+        wg.fillStyle=['#9fd8f0','#ffd66b','#f2a9c4','#9fe3c0'][(r+c2)%4];
+        wg.fillRect(10+c2*62,8+r*40,52,32);
+      }
+      wg.fillStyle='#9aa4ad'; wg.fillRect(0,126,256,18);
+    }
+    wiiTex.needsUpdate=true;
+  }
+  drawWii(false);
+  const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.56,.88), new THREE.MeshBasicMaterial({map:wiiTex}));
+  tvScreen.position.set(0,1.05,.05); tv.add(tvScreen);
+  tv.add(mesh(BOX(.1,.28,.22),M(0xf2f2f2,{roughness:.35}),.62,.64,.12));   // the Wii console
+  [-.5,-.28].forEach(dx=>tv.add(mesh(BOX(.05,.03,.16),M(0xffffff,{roughness:.4}),dx,.53,.14))); // Wii remotes
+  tv.position.set(-1,0,.7); scene.add(tv);
+  let wiiOn=false, tennis=null;
+  const wiiIt={
+    pos:new THREE.Vector3(-1,0,1.5), radius:1.5, enabled:true,
+    label:'🎮 Turn on the Wii',
+    fn(){
+      wiiOn=!wiiOn;
+      if (!wiiOn) stopTennis(true);
+      drawWii(wiiOn);
+      if (wiiOn) playMp3('music/wii_menu.mp3');   // authentic Wii menu music 🎵
+      else stopAllMusic();
+      this.label = wiiOn ? '🎮 Turn off the Wii' : '🎮 Turn on the Wii';
+      tennisIt.enabled = wiiOn;
+      currentInteract=null; // refresh button label
+      toast(wiiOn ? 'Wii Sports rematch?? Pick up a remote and play 🎾' : 'Wii off. rematch postponed 😔');
+    }
+  };
+  interactables.push(wiiIt);
+
+  /* ---- Wii Tennis: actually playable, right on the TV screen ---- */
+  const tennisIt={
+    pos:new THREE.Vector3(-1,0,1.6), radius:1.6, enabled:false,
+    label:'🎾 Play Wii Tennis',
+    fn(){
+      if (tennis){ stopTennis(); return; }
+      tennis={ px:128, cx:128, bx:128, by:72, vx:55, vy:-95, ps:0, cs:0, over:0, overT:0 };
+      player.canMove=false; joyWanted=true;
+      // silence the other buttons while holding the remote
+      interactables.forEach(it=>{ if(it!==tennisIt){ it._wasEn=it.enabled; it.enabled=false; } });
+      // face the TV
+      player.yaw = Math.atan2(-(-1-player.pos.x), -(0.7-player.pos.z));
+      player.pitch = -0.18;
+      camera.position.set(player.pos.x, player.eye, player.pos.z);
+      camera.rotation.set(player.pitch, player.yaw, 0);
+      this.label='🛑 Put down the remote';
+      currentInteract=null;
+      toast(IS_TOUCH ? 'You play at the bottom! Joystick ⬅➡ moves your Mii. First to 3 wins 🎾' : 'You play at the bottom! A/D or ⬅/➡ move your Mii. First to 3 wins 🎾', 4200);
+    }
+  };
+  interactables.push(tennisIt);
+  function stopTennis(silent){
+    if (!tennis) return;
+    tennis=null; player.canMove=true; joyWanted=false;
+    interactables.forEach(it=>{ if(it._wasEn!==undefined){ it.enabled=it._wasEn; delete it._wasEn; } });
+    tennisIt.label='🎾 Play Wii Tennis';
+    currentInteract=null;
+    drawWii(wiiOn);
+    if (!silent) toast('Nice rally!! 🎾 rematch anytime');
+  }
+  function drawTennis(){
+    const T=tennis;
+    wg.fillStyle='#3f9e5f'; wg.fillRect(0,0,256,144);                  // court
+    wg.strokeStyle='rgba(255,255,255,.9)'; wg.lineWidth=2;
+    wg.strokeRect(24,10,208,124);
+    wg.beginPath(); wg.moveTo(24,72); wg.lineTo(232,72); wg.stroke();  // net
+    wg.fillStyle='#f2a9c4'; wg.fillRect(T.cx-16,14,32,5);              // Meli (top)
+    wg.fillStyle='#ffffff'; wg.fillRect(T.px-16,125,32,5);             // you (bottom)
+    wg.fillStyle='#ffe32d'; wg.beginPath(); wg.arc(T.bx,T.by,4,0,7); wg.fill();
+    wg.fillStyle='#fff'; wg.font='bold 11px sans-serif'; wg.textAlign='center';
+    wg.fillText(T.cs+'  —  '+T.ps, 128, 104);
+    wg.fillText('MELI', 44, 26); wg.fillText('YOU', 44, 120);
+    if (T.over){
+      wg.fillStyle='rgba(0,0,0,.45)'; wg.fillRect(48,48,160,44);
+      wg.fillStyle='#fff'; wg.font='bold 15px sans-serif';
+      wg.fillText(T.over>0?'YOU WIN!! 🏆':'MELI WINS 😏', 128, 74);
+    }
+    wiiTex.needsUpdate=true;
+  }
+  function tennisUpdate(dt){
+    const T=tennis; if(!T) return;
+    if (T.over){ T.overT+=dt; drawTennis(); if (T.overT>3) stopTennis(true); return; }
+    let mv=0;
+    if (keys['a']||keys['arrowleft'])  mv-=1;
+    if (keys['d']||keys['arrowright']) mv+=1;
+    mv+=joy.x;
+    T.px=Math.max(40,Math.min(216,T.px+mv*160*dt));
+    // Meli AI: chases the ball, but she's a little lazy
+    T.cx+=Math.max(-90*dt,Math.min(90*dt,(T.bx-T.cx)*4*dt));
+    T.cx=Math.max(40,Math.min(216,T.cx));
+    T.bx+=T.vx*dt; T.by+=T.vy*dt;
+    if (T.bx<28||T.bx>228){ T.vx*=-1; T.bx=Math.max(28,Math.min(228,T.bx)); }
+    if (T.vy>0 && T.by>=122 && T.by<=131 && Math.abs(T.bx-T.px)<20){   // your racket
+      T.vy=-Math.abs(T.vy)*1.06; T.vx+=(T.bx-T.px)*4;
+    }
+    if (T.vy<0 && T.by<=22 && T.by>=13 && Math.abs(T.bx-T.cx)<20){     // Meli's racket
+      T.vy=Math.abs(T.vy)*1.06; T.vx+=(T.bx-T.cx)*3;
+    }
+    T.vx=Math.max(-160,Math.min(160,T.vx));
+    T.vy=Math.max(-220,Math.min(220,T.vy));
+    const serve=dir=>{ T.bx=128; T.by=72; T.vy=95*dir; T.vx=Math.random()*110-55; };
+    if (T.by>146){ T.cs++; serve(-1); }   // Meli scores
+    if (T.by<-2){ T.ps++; serve(1); }     // you score
+    if (T.ps>=3||T.cs>=3){
+      T.over=T.ps>=3?1:-1;
+      toast(T.over>0 ? '🏆 YOU WON!! Wii Sports champion — defend the title at the party 🎾' : 'Meli takes the set 😏 rematch??', 4000);
+    }
+    drawTennis();
+  }
+
+  // phone on the coffee table: John Pork is calling 📞
+  const phone=new THREE.Group();
+  phone.add(mesh(BOX(.18,.025,.34),M(0x111111,{roughness:.3}),0,0,0));
+  const phScreen=new THREE.Mesh(new THREE.PlaneGeometry(.15,.30), memeBoardMaterial('memes/johnpork.jpg', blankMeme));
+  phScreen.rotation.x=-Math.PI/2; phScreen.rotation.z=Math.PI; phScreen.position.y=.014; phone.add(phScreen);
+  phone.position.set(.05,.62,.32); phone.rotation.y=.4; table.add(phone);
+  interactables.push({
+    pos:new THREE.Vector3(-.95,0,2.72), radius:1.3, enabled:true,
+    label:'📞 John Pork is calling…',
+    fn(){ toast('you declined. John Pork will remember that. 📞🐷'); }
+  });
+  // ratatouille meme pillow on the couch
+  const pil=mesh(BOX(.55,.55,.16),M(0xf2b5c4,{roughness:.95}),.9,.85,-.42);
+  pil.rotation.x=-.15; couch.add(pil);
+  const pilImg=new THREE.Mesh(new THREE.PlaneGeometry(.45,.5), memeBoardMaterial('memes/ratatouille.png', blankMeme));
+  pilImg.material.transparent=true;
+  pilImg.position.set(0,0,.085); pil.add(pilImg);
+  // fireplace
+  const fp=new THREE.Group();
+  fp.add(mesh(BOX(1.8,1.6,.5),M(0x7c4a3a),0,.8,0));
+  fp.add(mesh(BOX(1.1,.9,.52),M(0x241512),0,.55,.01));
+  const flames=[];
+  for(let i=0;i<3;i++){
+    const f=mesh(CYL(.001,.12,.4,8),M(0xff9800,{emissive:0xff6d00,emissiveIntensity:1}),-.25+i*.25,.5,.15);
+    f.visible=false; fp.add(f); flames.push(f);
+  }
+  const fireLight=new THREE.PointLight(0xff7a30,0,8); fireLight.position.set(0,.8,.8); fp.add(fireLight);
+  fp.position.set(2,0,-5.6); scene.add(fp);
+  let fireOn=false;
+  interactables.push({
+    pos:new THREE.Vector3(2,0,-4.7), radius:1.8, enabled:true,
+    label:'🔥 Light the fireplace',
+    fn(){ this.enabled=false; fireOn=true; flames.forEach(f=>f.visible=true); toast('Crackle crackle… instant hygge 🔥'); }
+  });
+  // plant
+  const plant=new THREE.Group();
+  plant.add(mesh(CYL(.14,.10,.2,10),M(0xb35a3c),0,.1,0));
+  plant.add(mesh(SPH(.22,10),M(0x2f9e44,{roughness:1}),0,.38,0));
+  plant.position.set(-5,0,3.8); scene.add(plant);
+  interactables.push({
+    pos:new THREE.Vector3(-5,0,3.8), radius:1.4, enabled:true,
+    label:'🪴 Water the plant',
+    fn(){ plant.scale.multiplyScalar(1.12); toast('It grew a little!! 🪴✨'); }
+  });
+  // vinyl player
+  const vinyl=new THREE.Group();
+  vinyl.add(mesh(BOX(.7,.5,.5),M(0x5d4037),0,.25,0));
+  vinyl.add(mesh(BOX(.66,.08,.46),M(0x8d6e63),0,.54,0));
+  const disc=mesh(CYL(.2,.2,.02,20),M(0x111111,{roughness:.3}),0,.60,0); vinyl.add(disc);
+  vinyl.position.set(-6.8,0,1.5); scene.add(vinyl);
+  // "Mamma Mia" record leaning against the wall next to the player
+  const mm=new THREE.Group();
+  const mmDisc=mesh(CYL(.29,.29,.02,28),M(0x111111,{roughness:.3})); mmDisc.rotation.x=Math.PI/2; mm.add(mmDisc);
+  const mmLabel=new THREE.Mesh(new THREE.CircleGeometry(.15,26), memeBoardMaterial('memes/mamma_mia.jpg', blankMeme));
+  mmLabel.position.z=.012; mm.add(mmLabel);
+  mm.add(mesh(CYL(.012,.012,.03,10),M(0x222222),0,0,.02)); // spindle hole
+  mm.position.set(-7.35,.55,2.55); mm.rotation.y=.5; mm.rotation.z=.1;
+  mm.traverse(o=>{ o.castShadow=false; o.receiveShadow=false; });
+  scene.add(mm);
+  let vinylOn=false;
+  interactables.push({
+    pos:new THREE.Vector3(-6.2,0,1.5), radius:1.5, enabled:true,
+    label:'🎶 Put on a vinyl',
+    fn(){ vinylOn=true; toast('the record spins… smooth 🎶'); }
+  });
+
+  const steam=[];
+  for(let i=0;i<3;i++){
+    const s=mesh(SPH(.03,6),M(0xffffff,{transparent:true,opacity:.4}),-1.4,0,2.5);
+    s.castShadow=false; scene.add(s); steam.push(s);
+  }
+
+  return {
+    scene,
+    playerStart:new THREE.Vector3(-1,0,3.2), playerYaw:0,
+    bounds:{minX:-7,maxX:7.5,minZ:-5,maxZ:5.5},
+    girlSpawn:new THREE.Vector3(-7,0,-4.5),
+    hint:'You\'re home, all cozy 🧸 Read, sip… check the kitchen too!',
+    update(t,dt){
+      tennisUpdate(dt);
+      lamp.intensity=1.3+Math.sin(t*8)*.06+Math.sin(t*13)*.04;
+      steam.forEach((s,i)=>{
+        const ph=(t*.5+i*.33)%1;
+        s.position.y=.78+ph*.5; s.material.opacity=(mugContent? .4 : .12)*(1-ph);
+      });
+      if (fireOn){
+        fireLight.intensity=1.1+Math.sin(t*11)*.25+Math.sin(t*7)*.15;
+        flames.forEach((f,i)=>{ f.scale.y=1+Math.sin(t*9+i*2)*.25; });
+      }
+      if (vinylOn) disc.rotation.y+=dt*2.5;
+      // ---- fetch game: ball flight + Cashew running ----
+      if (fetchState==='flying'){
+        fx.t+=dt; const k=Math.min(fx.t/fx.dur,1);
+        ball.position.lerpVectors(fx.from,fx.to,k);
+        ball.position.y += Math.sin(Math.PI*k)*1.15;   // arc
+        ball.rotation.x += dt*12;
+        if (k>=1){ ball.position.copy(fx.to); fetchState='toBall';
+          dogMoveTo(new THREE.Vector3(fx.to.x,DOG_FLOOR_Y,fx.to.z),3.4); }
+      }
+      if (dm.t<dm.dur && (fetchState==='toBall'||fetchState==='toPlayer'||fetchState==='cancelToBall'||fetchState==='toCouch'||fetchState==='toRest')){
+        dm.t+=dt; const k=Math.min(dm.t/dm.dur,1), e=k*k*(3-2*k);
+        dog.position.lerpVectors(dm.from,dm.to,e);
+        const dir={ x:dm.to.x-dm.from.x, z:dm.to.z-dm.from.z };
+        if (dir.x||dir.z) dog.rotation.y=Math.atan2(-dir.z,dir.x);
+        dog.position.y += Math.abs(Math.sin(t*13))*.03;  // trotting bob
+        if (dogHolding) placeBallInMouth();
+        if (k>=1){ dog.position.copy(dm.to); if(dogHolding) placeBallInMouth(); onDogArrive(); }
+      } else if (dogHolding && fetchState!=='off'){ placeBallInMouth(); }
+      // Cashew's running pose: nose leads the run, legs extend down and swing; tuck back when still
+      const trotting = dm.t<dm.dur && (fetchState==='toBall'||fetchState==='toPlayer'||fetchState==='cancelToBall'||fetchState==='toCouch'||fetchState==='toRest');
+      if (trotting){
+        dhead.rotation.y = Math.PI/2;                 // turn the face forward, in the direction of travel
+        legs.forEach((lg,li)=>{
+          const ph=(li===0||li===3)?0:Math.PI;        // diagonal trot pairs
+          lg.rotation.z = Math.sin(t*14 + ph)*.6;     // extended straight down, swinging fore/aft
+          lg.scale.y = 1.4;                            // legs stretch out to run
+        });
+      } else {
+        dhead.rotation.y += (0 - dhead.rotation.y)*Math.min(1,dt*10);   // look back to the side when settled
+        legs.forEach(lg=>{
+          lg.rotation.z += (lg.userData.baseZ - lg.rotation.z)*Math.min(1,dt*10);
+          lg.scale.y += (1 - lg.scale.y)*Math.min(1,dt*10);
+        });
+      }
+      dtail.rotation.x = Math.sin(t*(wagT>0?16:1.6)) * (wagT>0?.8:.12); // tail wiggle
+      if (wagT>0){
+        wagT-=dt;
+        heart.position.y = 1.45 + (2.5-wagT)*.14;
+        heart.material.opacity = Math.min(1, wagT);
+        if (wagT<=0) heart.visible=false;
+      }
+    }
+  };
+}
+
+/* ---------------- PARK + DUCK GAME (unleashed) ---------------- */
+const gameUI=document.getElementById('gameUI');
+const strengthFill=document.getElementById('strengthFill');
+const gameLbl=document.getElementById('gameLbl');
+function endGameUI(){ gameUI.style.display='none'; gameMode=null; document.getElementById('strengthTrack').style.display=''; }
+
+function parkScene(){
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xaee6f5); // bright pastel day
+  scene.fog=new THREE.Fog(0xaee6f5,20,50);
+  basicLights(scene,0xfff2d0,1.05);
+  scene.add(new THREE.HemisphereLight(0xffe0b2,0x4caf50,.4));
+  ground(scene,0x84cf70); // soft pastel green
+
+  const sunM=mesh(SPH(2.5,16),M(0xffdd88,{emissive:0xffcc55,emissiveIntensity:1}),-12,6,-30);
+  sunM.castShadow=false; scene.add(sunM);
+  for(let i=0;i<9;i++) scene.add(makeTree(-18+i*4.5+Math.random()*2,-12-Math.random()*6,.8+Math.random()*.7));
+  // Lake Balaton in the background 🌊
+  const lake=new THREE.Mesh(new THREE.CircleGeometry(9,28), new THREE.MeshStandardMaterial({color:0x3f9bd8,roughness:.25,metalness:.1}));
+  lake.rotation.x=-Math.PI/2; lake.position.set(-16,.015,-16); lake.scale.set(1.7,1,1);
+  lake.receiveShadow=true; scene.add(lake);
+  scene.add(palmTree(-9.5,-10.5,1.25));
+  const lakeLbl=textSprite('🌴 Lake Balaton');
+  lakeLbl.position.set(-9.5,3.6,-10.5); lakeLbl.scale.set(3.6,.9,1); scene.add(lakeLbl);
+  const path=mesh(new THREE.PlaneGeometry(2.6,40),M(0xd9c09a,{roughness:1}),5.5,.01,-5);
+  path.rotation.x=-Math.PI/2; path.castShadow=false; scene.add(path);
+  [[-3,-4],[3,-4]].forEach(([x,z])=>scene.add(mesh(CYL(.04,.05,2.6,8),M(0x795548),x,1.3,z)));
+  for(let i=0;i<9;i++){
+    const x=-3+i*(6/8), y=2.5-Math.sin(i/8*Math.PI)*.5;
+    scene.add(mesh(SPH(.06,8),M(0xfff3b0,{emissive:0xffe066,emissiveIntensity:.9}),x,y,-4));
+  }
+  // picnic
+  scene.add(mesh(BOX(2.6,.03,2),M(0xe3555f,{roughness:1}),0,.02,3.4));
+  [[-.7,.15],[.2,-.1],[.8,.3]].forEach(([x,z],i)=>{
+    const cup=new THREE.Group();
+    cup.add(mesh(CYL(.08,.06,.2,10),M([0xffe082,0xffc7e0,0x80d8ff][i],{roughness:.2,transparent:true,opacity:.85})));
+    const st=mesh(CYL(.01,.01,.24,6),M(0xffffff),.03,.1,0); st.rotation.z=.25; cup.add(st);
+    cup.position.set(x,.13,3.4+z); scene.add(cup);
+  });
+  const bench=new THREE.Group();
+  bench.add(mesh(BOX(2,.08,.5),M(0x8a5a2b),0,.5,0));
+  bench.add(mesh(BOX(2,.4,.08),M(0x8a5a2b),0,.85,-.25));
+  [-.85,.85].forEach(x=>bench.add(mesh(BOX(.1,.5,.4),M(0x4e342e),x,.25,0)));
+  bench.position.set(-4.5,0,.5); bench.rotation.y=.5; scene.add(bench);
+
+  const people=[];
+  [[-4.2,2,2.4],[3.5,-3,-.8],[6,.5,-2],[-2.5,-4,.5]].forEach(([x,z,r])=>{
+    const p=makePerson([0x3f6ec0,0xc0553f,0x3fa05a,0x7b4fc0][Math.floor(Math.random()*4)],x,z,r);
+    scene.add(p); people.push(p);
+  });
+  const confetti=[];
+  for(let i=0;i<40;i++){
+    const c=mesh(BOX(.06,.06,.01),M([0xff2d78,0x2de2ff,0xffe32d,0x7b2ff7][i%4],{emissive:0x222222}),(Math.random()-.5)*12,1+Math.random()*4,(Math.random()-.5)*10);
+    c.castShadow=false; c.userData.v=.3+Math.random()*.6; c.userData.ph=Math.random()*10;
+    scene.add(c); confetti.push(c);
+  }
+
+  // ---- THE DUCK ----
+  function buildDuck(){
+    const d=new THREE.Group();
+    d.add(mesh(SPH(.16,14),M(0xffe135,{roughness:.4})));
+    const hd=mesh(SPH(.10,12),M(0xffe135,{roughness:.4}),0,.14,.10); d.add(hd);
+    const beak=mesh(CYL(.001,.045,.09,8),M(0xff8f1f),0,.13,.22); beak.rotation.x=Math.PI/2; d.add(beak);
+    [-.045,.045].forEach(x=>d.add(mesh(SPH(.016,6),M(0x222222),x,.18,.17)));
+    d.add(mesh(SPH(.07,8),M(0xffd23f),0,.02,-.14)); // tail
+    return d;
+  }
+  const duck=buildDuck();
+  const duckHome=new THREE.Vector3(1.5,.18,1.5);
+  duck.position.copy(duckHome);
+  scene.add(duck);
+  // "life is a race…" board right next to the duck
+  const raceB=new THREE.Group();
+  raceB.add(mesh(CYL(.04,.05,.9,8),M(0x8a5a2b),0,.45,0));
+  const raceP=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.05), memeBoardMaterial('memes/racist.png', blankMeme));
+  raceP.position.y=1.35; raceB.add(raceP);
+  raceB.position.set(2.7,0,1.1);
+  raceB.rotation.y=Math.atan2(-2.7,3.9);
+  scene.add(raceB);
+
+  // ---- basket on a pole ----
+  const basketPos=new THREE.Vector3(6,0,-6);
+  const basket=new THREE.Group();
+  basket.add(mesh(CYL(.05,.07,1.1,10),M(0x8a5a2b),0,.55,0));
+  const rim=mesh(new THREE.TorusGeometry(.5,.04,10,24),M(0xff4d6d,{roughness:.4}),0,1.2,0);
+  rim.rotation.x=Math.PI/2; basket.add(rim);
+  const net=mesh(CYL(.5,.28,.45,14,1,true),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,side:THREE.DoubleSide,transparent:true,opacity:.7}),0,.97,0);
+  basket.add(net);
+  const board=mesh(BOX(1,.7,.05),M(0xfff3e0),0,1.6,-.55); basket.add(board);
+  const bLbl = textSprite('🎯 Duck-ball'); bLbl.position.set(0,2.3,0); basket.add(bLbl);
+  basket.position.copy(basketPos); basket.rotation.y=-.7; scene.add(basket);
+
+  // tiramisu (hidden until you win)
+  const tiramisu=new THREE.Group();
+  tiramisu.add(mesh(BOX(.3,.08,.2),M(0x6d4c41),0,.04,0));
+  tiramisu.add(mesh(BOX(.3,.06,.2),M(0xfff3e0),0,.11,0));
+  tiramisu.add(mesh(BOX(.3,.02,.2),M(0x4e342e),0,.15,0));
+  tiramisu.position.set(0,.03,3.4); tiramisu.visible=false; scene.add(tiramisu);
+
+  // ---- playground (reference photo): ring path, red star ground, swings, wooden climber, palms ----
+  const ringPath=new THREE.Mesh(new THREE.RingGeometry(7.4,8.6,40), new THREE.MeshStandardMaterial({color:0xcfc4ae,roughness:1}));
+  ringPath.rotation.x=-Math.PI/2; ringPath.position.y=.012; ringPath.receiveShadow=true; scene.add(ringPath);
+  [0,Math.PI/3,-Math.PI/3].forEach(r=>{
+    const s=mesh(BOX(6.5,.02,1.8),M(0xd8564f,{roughness:1}),-2.5,.022,-3.5);
+    s.rotation.y=r; s.castShadow=false; scene.add(s);
+  });
+  const starC=mesh(CYL(1.6,1.6,.02,20),M(0xe07a72,{roughness:1}),-2.5,.033,-3.5);
+  starC.castShadow=false; scene.add(starC);
+  // swing set (animated)
+  const swing=new THREE.Group();
+  [-1.2,1.2].forEach(x=>{
+    const legA=mesh(CYL(.05,.06,2.7,8),M(0x9aa0a6),x,1.25,-.5); legA.rotation.x=.35; swing.add(legA);
+    const legB=mesh(CYL(.05,.06,2.7,8),M(0x9aa0a6),x,1.25,.5); legB.rotation.x=-.35; swing.add(legB);
+  });
+  const topBar=mesh(CYL(.04,.04,2.4,8),M(0x9aa0a6),0,2.45,0);
+  topBar.rotation.z=Math.PI/2; swing.add(topBar);
+  const seats=[];
+  [-.6,.6].forEach(x=>{
+    const sg=new THREE.Group();
+    [-.18,.18].forEach(dx=>sg.add(mesh(CYL(.012,.012,1.5,6),M(0xcccccc),dx,-.75,0)));
+    sg.add(mesh(BOX(.45,.05,.2),M(0xd8564f),0,-1.52,0));
+    sg.position.set(x,2.45,0);
+    swing.add(sg); seats.push(sg);
+  });
+  swing.position.set(-4.5,0,-6.5); scene.add(swing);
+  // wooden shell climber
+  const shell=new THREE.Group();
+  for(let i=0;i<9;i++){
+    const a=(i/8)*Math.PI;
+    const h=.6+Math.sin(a)*1.9;
+    shell.add(mesh(BOX(.24,h,.09),M(0xb98a4a,{roughness:.9}),Math.cos(a)*1.3,h/2,Math.sin(a)*.5));
+  }
+  shell.position.set(8,0,3); shell.rotation.y=.8; scene.add(shell);
+  // palms + flower bushes + extra benches around the ring
+  [[-8.5,6.5],[8.5,-3.5],[-6.5,-8.5],[7,6.5]].forEach(([px,pz])=>scene.add(palmTree(px,pz,1+Math.random()*.3)));
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2+.4;
+    const b=new THREE.Group();
+    b.add(mesh(SPH(.4,8),M(0x2f7a3d,{roughness:1}),0,.3,0));
+    for(let j=0;j<4;j++) b.add(mesh(SPH(.05,6),M([0xff8f1f,0xff4d6d,0xffe066][j%3]),Math.cos(j*2)*.3,.5,Math.sin(j*2)*.3));
+    b.position.set(Math.cos(a)*9.3,0,Math.sin(a)*9.3); scene.add(b);
+  }
+  [[4.5,4.5,-.8],[-6.5,4.5,.7],[1,-7.8,0]].forEach(([bx,bz,br])=>{
+    const bn=new THREE.Group();
+    bn.add(mesh(BOX(1.6,.07,.45),M(0xc9a227),0,.45,0));
+    bn.add(mesh(BOX(1.6,.35,.07),M(0xc9a227),0,.75,-.2));
+    [-.7,.7].forEach(lx=>bn.add(mesh(BOX(.08,.45,.4),M(0x555555),lx,.22,0)));
+    bn.position.set(bx,0,bz); bn.rotation.y=br; scene.add(bn);
+  });
+  // ---- meme boards ----
+  [['memes/perhaps.jpg',memePerhaps,4,-3.5]].forEach(([src,fb,mx,mz])=>{
+    const grp=new THREE.Group();
+    grp.add(mesh(CYL(.05,.06,1.4,8),M(0x8a5a2b),0,.7,0));
+    const board=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.4), memeBoardMaterial(src,fb));
+    board.position.y=2.05;
+    grp.add(board);
+    grp.position.set(mx,0,mz);
+    grp.rotation.y=Math.atan2(0-mx,5-mz);
+    scene.add(grp);
+  });
+  interactables.push({
+    pos:new THREE.Vector3(4,0,-3.5), radius:1.7, enabled:true,
+    label:'🐄 Perhaps?',
+    fn(){ toast('PERHAPS. 🐄'); }
+  });
+  // ---- extra park life ----
+  // ice cream cart
+  const cart=new THREE.Group();
+  cart.add(mesh(BOX(1.4,1,.8),M(0xfff3e0),0,.75,0));
+  [-.5,.5].forEach(x=>{ const wh=mesh(CYL(.18,.18,.06,12),M(0x424242),x,.2,.45); wh.rotation.x=Math.PI/2; cart.add(wh); });
+  cart.add(mesh(CYL(.03,.03,1.6,8),M(0x8a5a2b),.5,1.8,0));
+  cart.add(mesh(CYL(.01,.9,.4,10),M(0xff6fa5),.5,2.7,0));
+  const cartLbl=textSprite('🍦🥤 Ice cream & smoothies'); cartLbl.position.set(0,3.4,0); cart.add(cartLbl);
+  cart.position.set(-7,0,-2.5); scene.add(cart);
+
+  /* ---- ice cream OR smoothie ---- */
+  const drinkBtn=document.getElementById('smSipBtn'), dropBtn=document.getElementById('smDropBtn'), ronaldo=document.getElementById('ronaldoMeme');
+  let haveIce=false, haveSmoothie=false, smoothieDown=false, smoothie=null, ronaldoT=null;
+  function smoothieUI(on){ drinkBtn.style.display=on?'block':'none'; dropBtn.style.display=on?'block':'none'; }
+  function grabIce(){
+    haveIce=true;
+    const ic=new THREE.Group();
+    ic.add(mesh(CYL(.05,.001,.16,8),M(0xd9a066),0,0,0)); // cone: point DOWN
+    ic.add(mesh(SPH(.06,10),M(0xffc7e0),0,.11,0));
+    ic.position.set(-.32,-.26,-.7); camera.add(ic);
+    toast('Strawberry, obviously 🍦💗');
+  }
+  function grabSmoothie(){
+    haveSmoothie=true;
+    smoothie=new THREE.Group();
+    smoothie.add(mesh(CYL(.055,.042,.16,10),M(0xff9ecb,{transparent:true,opacity:.92}),0,.08,0)); // pink cup
+    smoothie.add(mesh(CYL(.05,.05,.02,10),M(0xffffff),0,.175,0));                                  // lid
+    const straw=mesh(CYL(.008,.008,.15,6),M(0xff2d78),.02,.25,0); straw.rotation.z=.18; smoothie.add(straw);
+    smoothie.position.set(.32,-.26,-.7); camera.add(smoothie);
+    smoothieUI(true);
+    toast('One berry smoothie 🥤 sip responsibly (Ronaldo style)');
+  }
+  interactables.push({
+    pos:new THREE.Vector3(-6.2,0,-2.2), radius:1.8, enabled:true,
+    label:'🍦 Ice cream stand',
+    fn(){
+      const opts=[];
+      if (!haveIce) opts.push({ label:'🍦 Ice cream', fn:()=>{ hideBubble(); player.canMove=true; grabIce(); } });
+      if (!haveSmoothie && !smoothieDown) opts.push({ label:'🥤 Smoothie', fn:()=>{ hideBubble(); player.canMove=true; grabSmoothie(); } });
+      opts.push({ label:'Nothing, thanks 💛', ghost:true, fn:()=>{ hideBubble(); player.canMove=true; } });
+      player.canMove=false;
+      showBubble(opts.length>1 ? 'Heyy, what can I get you? 🍦🥤' : "You've got your hands full already 😄", opts, 'ICE CREAM STAND 🍦');
+    }
+  });
+  drinkBtn.onclick=()=>{
+    if (!haveSmoothie) return;
+    ronaldo.src='memes/ronaldo.gif?t='+Date.now();   // restart the GIF each sip
+    ronaldo.style.display='block';
+    clearTimeout(ronaldoT); ronaldoT=setTimeout(()=>{ ronaldo.style.display='none'; }, 3800);
+    toast('siuuu 🥤😌');
+  };
+  const smoothiePickIt={
+    pos:new THREE.Vector3(0,0,0), radius:1.4, enabled:false,
+    label:'🥤 Pick up the smoothie',
+    fn(){
+      this.enabled=false; smoothieDown=false; haveSmoothie=true;
+      scene.remove(smoothie);
+      smoothie.position.set(.32,-.26,-.7); smoothie.rotation.set(0,0,0);
+      camera.add(smoothie); smoothieUI(true);
+      toast('Reunited with the smoothie 🥤💛');
+    }
+  };
+  interactables.push(smoothiePickIt);
+  dropBtn.onclick=()=>{
+    if (!haveSmoothie) return;
+    haveSmoothie=false; smoothieDown=true; smoothieUI(false);
+    camera.remove(smoothie);
+    const b=player.bounds;
+    const px=Math.max(b.minX,Math.min(b.maxX, player.pos.x - Math.sin(player.yaw)*.8));
+    const pz=Math.max(b.minZ,Math.min(b.maxZ, player.pos.z - Math.cos(player.yaw)*.8));
+    smoothie.position.set(px,0,pz); smoothie.rotation.set(0,0,0);
+    scene.add(smoothie);
+    smoothiePickIt.pos.set(px,0,pz); smoothiePickIt.enabled=true;
+    toast('Smoothie parked on the grass 🥤 come back for it anytime');
+  };
+  // pigeons
+  const pigeons=[];
+  [[2,-1],[2.6,-1.4],[1.5,-1.8]].forEach(([x,z],i)=>{
+    const pg=new THREE.Group();
+    pg.add(mesh(SPH(.09,8),M(0x9e9e9e)));                          // body
+    pg.add(mesh(SPH(.055,8),M(0x757575),.09,.07,0));               // head
+    const beak=mesh(CYL(.001,.018,.05,6),M(0xff9800),.15,.06,0);   // little beak/mouth
+    beak.rotation.z=-Math.PI/2; pg.add(beak);
+    [-1,1].forEach(s=>{                                             // wings
+      const w=mesh(SPH(.055,8),M(0x8a8a8a),-.01,.02,s*.075);
+      w.scale.set(1.5,.5,.55); w.rotation.x=s*.5; pg.add(w);
+    });
+    pg.position.set(x,.09,z); pg.userData.i=i; scene.add(pg); pigeons.push(pg);
+  });
+  let scatterT=-1;
+  interactables.push({
+    pos:new THREE.Vector3(2,0,-1.4), radius:1.6, enabled:true,
+    label:'🐦 Say hi to the pigeons',
+    fn(){ this.enabled=false; scatterT=0; toast('…they left. Rude 🐦'); }
+  });
+  // boombox on the blanket
+  const bb=new THREE.Group();
+  bb.add(mesh(BOX(.5,.28,.2),M(0xff4d6d,{roughness:.4}),0,.14,0));
+  [-.15,.15].forEach(x=>{ const sp=mesh(CYL(.08,.08,.02,10),M(0x222222),x,.14,.11); sp.rotation.x=Math.PI/2; bb.add(sp); });
+  bb.position.set(.9,.03,2.6); scene.add(bb);
+  interactables.push({
+    pos:new THREE.Vector3(.9,0,2.6), radius:1.4, enabled:true,
+    label:'📻 Turn on the boombox',
+    fn(){ this.enabled=false; startDisco(); toast('Park rave: initiated 📻🔥'); }
+  });
+
+  // ---- game state ----
+  let duckState='idle';       // idle | held | flying | done
+  let flyVel=new THREE.Vector3();
+  let attempts=0, strength=0, strengthDir=1, played=false;
+  let tiraState='none', tiraVel=new THREE.Vector3(), tiraPick=null;
+
+  const pickup={
+    pos:duckHome.clone(), radius:1.7, enabled:true,
+    label:'🦆 Pick up the rubber duck',
+    fn(){
+      pickup.enabled=false;
+      duckState='held';
+      scene.remove(duck);
+      camera.add(duck);
+      duck.position.set(.35,-.3,-.8);
+      duck.rotation.set(0,Math.PI,0);
+      gameMode='duck';
+      gameLbl.textContent='Aim at the basket 🎯 by looking around, then hit THROW!';
+      document.getElementById('throwBtn').textContent='THROW! 🦆';
+      document.getElementById('dropBtn').textContent='Put duck down';
+      gameUI.style.display='block';
+      interactBtn.style.display='none';
+    }
+  };
+  interactables.push(pickup);
+
+  document.getElementById('throwBtn').onclick=()=>{
+    if (gameMode==='duck' && duckState==='held'){
+      duckState='flying';
+      gameUI.style.display='none'; gameMode=null;
+      camera.remove(duck);
+      scene.add(duck);
+      const dir=new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      dir.y += .55; dir.normalize();
+      duck.position.copy(camera.position).addScaledVector(dir,.8);
+      flyVel.copy(dir).multiplyScalar(4.5+(strength/100)*10.5);
+      attempts++;
+    } else if (gameMode==='tira' && tiraState==='held'){
+      tiraState='flying';
+      gameUI.style.display='none'; gameMode=null;
+      camera.remove(tiramisu);
+      scene.add(tiramisu);
+      const dir=new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      dir.y += .35; dir.normalize();
+      tiramisu.position.copy(camera.position).addScaledVector(dir,.8);
+      tiraVel.copy(dir).multiplyScalar(5+(strength/100)*9);
+    }
+  };
+  document.getElementById('dropBtn').onclick=()=>{
+    if (gameMode==='duck' && duckState==='held'){
+      duckState='idle';
+      camera.remove(duck); scene.add(duck);
+      duck.position.copy(duckHome); duck.rotation.set(0,0,0);
+      endGameUI();
+      pickup.enabled=true;
+    } else if (gameMode==='tira' && tiraState==='held'){
+      tiraState='idle';
+      camera.remove(tiramisu); scene.add(tiramisu);
+      tiramisu.position.set(0,.05,3.4); tiramisu.rotation.set(0,0,0);
+      endGameUI();
+      if (tiraPick) tiraPick.enabled=true;
+    }
+  };
+
+  function duckLanded(hit){
+    if (hit){
+      duckState='done'; played=true;
+      duck.position.set(basketPos.x,1.0,basketPos.z);
+      duck.rotation.set(0,0,0);
+      tiramisu.visible=true;
+      if (!tiraPick){
+        tiraPick={
+          pos:new THREE.Vector3(0,0,3.4), radius:1.7, enabled:true,
+          label:'🍰 Pick up the tiramisu',
+          fn(){
+            tiraPick.enabled=false;
+            tiraState='held';
+            scene.remove(tiramisu); camera.add(tiramisu);
+            tiramisu.position.set(.3,-.28,-.7); tiramisu.rotation.set(0,0,0);
+            gameMode='tira';
+            gameLbl.textContent='Aim at someone 👀 then throw the tiramisu!';
+            document.getElementById('throwBtn').textContent='THROW! 🍰';
+            document.getElementById('dropBtn').textContent='Put tiramisu down';
+            gameUI.style.display='block';
+            interactBtn.style.display='none';
+          }
+        };
+        interactables.push(tiraPick);
+        tiraState='idle';
+      }
+      toast('🎯 IN!! You won a FREE TIRAMISU 🍰 it\'s on the picnic blanket! (redeemable at the party)', 4200);
+      setTimeout(summonGirl, 2800);
+    } else {
+      duckState='idle';
+      duck.position.copy(duckHome); duck.rotation.set(0,0,0);
+      pickup.enabled=true;
+      if (attempts>=5 && !played){
+        played=true;
+        toast('The duck respects your dedication 🦆 …someone noticed you playing!');
+        setTimeout(summonGirl, 1800);
+      } else {
+        toast(['SO close!! Try again 🦆','Almost!! One more throw 🎯','The duck believes in you 🦆💪'][attempts%3]);
+      }
+    }
+  }
+
+  return {
+    scene,
+    playerStart:new THREE.Vector3(0,0,5), playerYaw:0,
+    bounds:{minX:-8,maxX:9,minZ:-8,maxZ:7},
+    girlSpawn:new THREE.Vector3(-8,0,-7),
+    hint:'Golden hour in the park 🌇 There\'s a rubber duck… and a basket 👀',
+    update(t,dt){
+      people.forEach(p=>{ p.rotation.z=Math.sin(t*2+p.userData.phase)*.05; });
+      confetti.forEach(c=>{
+        c.position.y-=c.userData.v*dt;
+        c.rotation.x+=dt*3; c.rotation.y+=dt*2;
+        c.position.x+=Math.sin(t*2+c.userData.ph)*dt*.3;
+        if(c.position.y<0) c.position.y=4+Math.random()*2;
+      });
+      seats.forEach((sg,i)=>{ sg.rotation.x=Math.sin(t*1.2+i*1.7)*.3; });
+      if (scatterT>=0 && scatterT<2.5){
+        scatterT+=dt;
+        pigeons.forEach(pg=>{
+          pg.position.y+=dt*(1.5+pg.userData.i*.4);
+          pg.position.x+=dt*(pg.userData.i-1)*2.5;
+          pg.position.z-=dt*3;
+          pg.rotation.z=Math.sin(t*22+pg.userData.i)*.4;
+        });
+      }
+      if (duckState==='idle'){ duck.position.y=duckHome.y+Math.sin(t*3)*.03; duck.rotation.y=Math.sin(t*1.5)*.4; }
+      if (gameMode==='duck'){
+        strength+=strengthDir*dt*110;
+        if(strength>=100){strength=100;strengthDir=-1;}
+        if(strength<=0){strength=0;strengthDir=1;}
+        strengthFill.style.width=strength+'%';
+      }
+      if (duckState==='flying'){
+        flyVel.y-=9.8*dt;
+        duck.position.addScaledVector(flyVel,dt);
+        duck.rotation.x+=dt*8;
+        const hx=duck.position.x-basketPos.x, hz=duck.position.z-basketPos.z;
+        const hDist=Math.hypot(hx,hz);
+        if (flyVel.y<0 && duck.position.y<1.35 && duck.position.y>.95 && hDist<.5){ duckLanded(true); }
+        else if (duck.position.y<=.15){ duckLanded(false); }
+        else if (Math.abs(duck.position.x)>25||Math.abs(duck.position.z)>25){ duckLanded(false); }
+      }
+      // flying tiramisu: knock someone over
+      if (tiraState==='flying'){
+        tiraVel.y-=9.8*dt;
+        tiramisu.position.addScaledVector(tiraVel,dt);
+        tiramisu.rotation.x+=dt*7;
+        // direct hit on Meli herself?!
+        const girlHit = storyCtx && storyCtx.girl.visible && !bubbleOpen &&
+          (!storyCtx.walk || storyCtx.walk.away) &&
+          tiramisu.position.y<1.6 &&
+          Math.hypot(storyCtx.girl.position.x-tiramisu.position.x, storyCtx.girl.position.z-tiramisu.position.z)<.8;
+        let victim=null;
+        people.forEach(p=>{
+          if (!victim && p.userData.fallT===undefined && tiramisu.position.y<1.6 &&
+              Math.hypot(p.position.x-tiramisu.position.x, p.position.z-tiramisu.position.z)<.8) victim=p;
+        });
+        if (girlHit){
+          storyCtx.walk=null; // she stops, turns around…
+          storyCtx.girl.rotation.y=Math.atan2(player.pos.x-storyCtx.girl.position.x, player.pos.z-storyCtx.girl.position.z);
+          tiraState='cooldown';
+          tiramisu.visible=false;
+          showBubble("In Hungarian I'd say: ANYÁD 😤 …ahahahha okay that was a good throw 😂", []);
+          setTimeout(()=>{ hideBubble(); walkAwayGirl(); }, 3400); // laughs it off, walks away anyway
+          setTimeout(()=>{
+            tiramisu.visible=true;
+            tiramisu.position.set(0,.05,3.4); tiramisu.rotation.set(0,0,0);
+            tiraState='idle';
+            if (tiraPick) tiraPick.enabled=true;
+          }, 2500);
+        } else if (victim){
+          victim.userData.fallT=0;
+          tiraState='cooldown';
+          tiramisu.visible=false;
+          toast('DIRECT HIT 🍰😭 they went DOWN (they\'ll be fine)');
+          setTimeout(()=>{
+            tiramisu.visible=true;
+            tiramisu.position.set(0,.05,3.4); tiramisu.rotation.set(0,0,0);
+            tiraState='idle';
+            if (tiraPick) tiraPick.enabled=true;
+          }, 2500);
+        } else if (tiramisu.position.y<=.08 || Math.abs(tiramisu.position.x)>25 || Math.abs(tiramisu.position.z)>25){
+          tiraState='idle';
+          tiramisu.position.set(0,.05,3.4); tiramisu.rotation.set(0,0,0);
+          if (tiraPick) tiraPick.enabled=true;
+          toast('Missed! The tiramisu survived. Somehow. 🍰');
+        }
+      }
+      // people falling over + slowly getting back up
+      people.forEach(p=>{
+        if (p.userData.fallT!==undefined){
+          p.userData.fallT+=dt;
+          const f=p.userData.fallT;
+          if (f<.45){ p.rotation.x=-(f/.45)*Math.PI/2; }
+          else if (f<5){ p.rotation.x=-Math.PI/2; }
+          else if (f<5.6){ p.rotation.x=-(1-(f-5)/.6)*Math.PI/2; }
+          else { p.rotation.x=0; delete p.userData.fallT; }
+        }
+      });
+    }
+  };
+}
+
+/* ================================================================
+   MAIN LOOP + GATE
+   ================================================================ */
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
+  if(active){ active.update && active.update(t,dt); renderer.render(active.scene,camera); }
+}
+loop();
+
+// loading screen → then straight to the welcome form
+setTimeout(()=>{
+  const loader=document.getElementById('loader');
+  loader.style.opacity='0';
+  setTimeout(()=>{ loader.style.display='none'; document.getElementById('gate').style.display='flex'; }, 420);
+}, 2600);
+
+const gName=document.getElementById('gName'), gEmail=document.getElementById('gEmail');
+if (LS.get('meli_name'))  gName.value  = LS.get('meli_name');
+if (LS.get('meli_email')) gEmail.value = LS.get('meli_email');
+
+document.getElementById('gateBtn').onclick=()=>{
+  const name=gName.value.trim(), email=gEmail.value.trim();
+  const err=document.getElementById('gateErr');
+  if(name.length<2){ err.textContent='Please tell me your full name! 🙂'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='That email looks a bit off — try again?'; return; }
+  guest.name=name; guest.email=email;
+  const isNewPerson = LS.get('meli_email') !== email;
+  if (isNewPerson){
+    // different guest on this device → fresh start
+    LS.set('meli_answer','');
+    try{ localStorage.removeItem('meli_answer'); }catch(_){}
+    postRSVP({ personality:'', answer:'opened' });
+  } else if (!LS.get('meli_opened')){
+    postRSVP({ personality:'', answer:'opened' });
+  }
+  LS.set('meli_name',name); LS.set('meli_email',email); LS.set('meli_opened','1');
+  // next: how would you like to receive the invitation?
+  document.getElementById('gateStep1').style.display='none';
+  document.getElementById('gateStep2').style.display='block';
+};
+document.getElementById('modeGame').onclick=()=>{
+  document.getElementById('gate').style.display='none';
+  buildField();
+};
+// simple pinkish backdrop (same gradient as the loading page), with no 3D scene
+// so none of the Meli characters are visible behind the message
+function showMessageBackdrop(){
+  cleanupScene();
+  active = null;                  // stop rendering the 3D world
+  canvas.style.display = 'none';  // hide the canvas entirely
+  document.body.style.background = 'linear-gradient(140deg,#c9f0dd 0%,#ffd9e8 45%,#dccdf7 100%)';
+}
+document.getElementById('modeMsg').onclick=()=>{
+  document.getElementById('gate').style.display='none';
+  giftOpenedOnce=true;            // suppress the field welcome bubble
+  showMessageBackdrop();          // flat pinkish backdrop — no 3D scene / Meli characters
+  setTimeout(()=>{
+    if (savedAnswer()){
+      showBubble("You already answered 💛 use the ✏️ button below if you'd like to change it!", [
+        { label:'Okay 💛', fn:hideBubble }
+      ]);
+    } else {
+      showBubble(INVITE_TEXT, [{ label:'Continue →', fn: ()=> showChoices('(message)') }]);
+    }
+  }, 700);
+};
+gEmail.addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('gateBtn').click(); });
+/* v2 */
+</script>
+</body>
+</html>
