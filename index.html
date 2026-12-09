@@ -74,8 +74,14 @@ a:hover{text-decoration:underline}
 .pix svg{display:block;shape-rendering:crispEdges;image-rendering:pixelated}
 .intro-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
 .pix-scene{display:flex;align-items:flex-end;gap:18px;padding:18px 22px 14px;border:1px dashed var(--border-strong);border-radius:12px;background:var(--surface)}
-.pix-scene .pix{transition:transform .2s ease}
-.pix-scene .pix:hover{transform:translateY(-4px)}
+.pix-scene .pix{position:relative;display:block;border-radius:6px;transition:transform .2s ease}
+.pix-scene .pix:hover, .pix-scene .pix:focus-visible{transform:translateY(-4px)}
+.pix-scene .pix::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  white-space:nowrap;font-size:12px;font-weight:700;padding:4px 9px;border-radius:6px;background:var(--text);color:var(--bg);
+  opacity:0;pointer-events:none;transition:opacity .15s}
+.pix-scene .pix:hover::after, .pix-scene .pix:focus-visible::after{opacity:1}
+.pix-scene{padding-top:42px}
+[id]{scroll-margin-top:76px}
 h2 .pix{display:inline-block;vertical-align:-4px;margin-left:10px}
 footer .pix{display:inline-block;vertical-align:-3px;margin-right:6px}
 @media (max-width:820px){ .intro-grid{grid-template-columns:minmax(0,1fr)} .pix-scene{justify-self:start;gap:12px;padding:14px 16px 10px} .pix-scene .pix svg{width:auto;height:56px} }
@@ -173,12 +179,12 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <a class="btn" href="https://github.com/melindaszegedi"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>GitHub profile</a>
     </div>
     </div>
-    <div class="pix-scene" aria-hidden="true">
-      <span class="pix" data-art="microscope" data-size="7"></span>
-      <span class="pix" data-art="flask" data-size="6"></span>
-      <span class="pix" data-art="dna" data-size="6"></span>
-      <span class="pix" data-art="cell" data-size="6"></span>
-    </div>
+    <nav class="pix-scene" aria-label="Jump to a section">
+      <a class="pix" href="#lab" data-art="microscope" data-size="7" data-tip="Lab software" aria-label="Go to Lab software"></a>
+      <a class="pix" href="#websites" data-art="flask" data-size="6" data-tip="Websites" aria-label="Go to Websites"></a>
+      <a class="pix" href="#projects" data-art="dna" data-size="6" data-tip="All projects" aria-label="Go to all projects"></a>
+      <a class="pix" href="#about" data-art="cell" data-size="6" data-tip="About me" aria-label="Go to About me"></a>
+    </nav>
     </div>
   </section>
 
@@ -186,7 +192,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <h2 id="projects-h">Projects<span class="pix" data-art="dna" data-size="2" aria-hidden="true"></span></h2>
     <p class="section-note">Code, live demos and screenshots for each project.</p>
 
-    <h3 class="group">Lab software</h3>
+    <h3 class="group" id="lab">Lab software</h3>
     <div class="list">
 
       <article class="proj">
@@ -271,7 +277,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       </article>
     </div>
 
-    <h3 class="group">Websites</h3>
+    <h3 class="group" id="websites">Websites</h3>
     <div class="list">
       <article class="proj">
         <div class="body">
@@ -375,7 +381,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 <footer>
   <div class="wrap">
-    <span><span class="pix" data-art="flask" data-size="2" aria-hidden="true"></span>© 2026 Melinda Szegedi</span>
+    <span><a class="pix" href="#top" data-art="flask" data-size="2" aria-label="Back to top" title="Back to top"></a>© 2026 Melinda Szegedi</span>
     <a href="https://github.com/melindaszegedi/melindaszegedi.github.io">Source code for this site</a>
   </div>
 </footer>
