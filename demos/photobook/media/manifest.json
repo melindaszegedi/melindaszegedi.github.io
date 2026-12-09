@@ -1,0 +1,137 @@
+{
+"generated": "demo",
+"items": [
+{
+"id": "demo00",
+"type": "photo",
+"s": "media/s/demo00.jpg",
+"l": "media/s/demo00.jpg",
+"w": 750,
+"h": 1000,
+"t": "2026-08-25T12:00:00",
+"name": "demo_0.jpg",
+"day": "2026-08-25"
+},
+{
+"id": "demo01",
+"type": "photo",
+"s": "media/s/demo01.jpg",
+"l": "media/s/demo01.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-25T14:00:00",
+"name": "demo_1.jpg",
+"day": "2026-08-25"
+},
+{
+"id": "demo02",
+"type": "photo",
+"s": "media/s/demo02.jpg",
+"l": "media/s/demo02.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-25T16:00:00",
+"name": "demo_2.jpg",
+"day": "2026-08-25"
+},
+{
+"id": "demo03",
+"type": "photo",
+"s": "media/s/demo03.jpg",
+"l": "media/s/demo03.jpg",
+"w": 750,
+"h": 1000,
+"t": "2026-08-25T18:00:00",
+"name": "demo_3.jpg",
+"day": "2026-08-25"
+},
+{
+"id": "demo04",
+"type": "photo",
+"s": "media/s/demo04.jpg",
+"l": "media/s/demo04.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-26T12:00:00",
+"name": "demo_4.jpg",
+"day": "2026-08-26"
+},
+{
+"id": "demo05",
+"type": "photo",
+"s": "media/s/demo05.jpg",
+"l": "media/s/demo05.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-26T14:00:00",
+"name": "demo_5.jpg",
+"day": "2026-08-26"
+},
+{
+"id": "demo06",
+"type": "photo",
+"s": "media/s/demo06.jpg",
+"l": "media/s/demo06.jpg",
+"w": 750,
+"h": 1000,
+"t": "2026-08-26T16:00:00",
+"name": "demo_6.jpg",
+"day": "2026-08-26"
+},
+{
+"id": "demo07",
+"type": "photo",
+"s": "media/s/demo07.jpg",
+"l": "media/s/demo07.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-26T18:00:00",
+"name": "demo_7.jpg",
+"day": "2026-08-26"
+},
+{
+"id": "demo08",
+"type": "photo",
+"s": "media/s/demo08.jpg",
+"l": "media/s/demo08.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-27T12:00:00",
+"name": "demo_8.jpg",
+"day": "2026-08-27"
+},
+{
+"id": "demo09",
+"type": "photo",
+"s": "media/s/demo09.jpg",
+"l": "media/s/demo09.jpg",
+"w": 750,
+"h": 1000,
+"t": "2026-08-27T14:00:00",
+"name": "demo_9.jpg",
+"day": "2026-08-27"
+},
+{
+"id": "demo10",
+"type": "photo",
+"s": "media/s/demo10.jpg",
+"l": "media/s/demo10.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-27T16:00:00",
+"name": "demo_10.jpg",
+"day": "2026-08-27"
+},
+{
+"id": "demo11",
+"type": "photo",
+"s": "media/s/demo11.jpg",
+"l": "media/s/demo11.jpg",
+"w": 1000,
+"h": 750,
+"t": "2026-08-27T18:00:00",
+"name": "demo_11.jpg",
+"day": "2026-08-27"
+}
+]
+}
