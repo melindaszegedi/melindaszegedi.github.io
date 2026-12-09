@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melinda Szegedi</title>
+<meta name="description" content="Melinda Szegedi, biomedical scientist and founder. Choose the official portfolio or the interactive game.">
+<script>if (/^#(top|projects|awards|about|lab|websites|contact)$/.test(location.hash)) location.replace("/portfolio.html" + location.hash);</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid; place-items: center; padding: 24px;
+    background: #020309; color: #eef0ff;
+    font: 17px/1.5 Arial, Helvetica, sans-serif;
+  }
+  main { width: min(560px, 100%); text-align: center; }
+  h1 { font: 400 clamp(28px, 6vw, 44px)/1.15 Audiowide, Arial, sans-serif; margin: 0 0 12px; }
+  p { margin: 0 0 32px; color: #a4aad0; }
+  .buttons { display: grid; gap: 14px; }
+  a {
+    display: block; padding: 18px 20px; border-radius: 14px;
+    font-weight: 700; font-size: 18px; color: #fff; text-decoration: none;
+    transition: transform .15s, filter .15s;
+  }
+  a:hover, a:focus-visible { transform: translateY(-2px); filter: brightness(1.12); }
+  a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .official { background: #2f6fe0; }
+  .game { background: #1aa866; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hi, I'm Melinda Szegedi</h1>
+  <p>Choose which portfolio page you want to see.</p>
+  <div class="buttons">
+    <a class="official" href="/portfolio.html">1. Official portfolio</a>
+    <a class="game" href="/organoid-portfolio/">2. Interactive game</a>
+  </div>
+</main>
+</body>
+</html>
