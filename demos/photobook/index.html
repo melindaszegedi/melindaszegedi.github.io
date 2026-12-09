@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meli 25 Photobook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Lilita+One&family=Nunito:wght@500;700;800&family=Shantell+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one open scrapbook lying on Balaton-blue water; guests leaf through it,
+   stick emoji on the snaps and sign the contact pages at the back. Single visual world. */
+:root {
+  --lake: #0e4a57;          /* table: Balaton at dusk */
+  --lake-deep: #093642;
+  --paper: #fcfbf7;         /* page */
+  --ink: #22323b;
+  --pink: #ff5d8f;          /* party accent */
+  --sun: #ffc93c;
+  --mint: #7fd8be;
+  --muted: #6c7f87;
+  --display: "Bagel Fat One", "Lilita One", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --hand: "Shantell Sans", "Comic Sans MS", "Segoe Print", cursive;
+  --ui: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 72% 12%, rgba(255,255,255,.3), transparent 60%),
+    radial-gradient(2px 2px at 88% 64%, rgba(255,255,255,.25), transparent 60%),
+    radial-gradient(1.5px 1.5px at 30% 82%, rgba(255,255,255,.28), transparent 60%),
+    radial-gradient(1200px 700px at 50% 45%, #13606f 0%, var(--lake) 55%, var(--lake-deep) 100%);
+  background-color: var(--lake);
+  color: #f6f1e4;
+  font-family: var(--ui);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button span, button svg { pointer-events: none; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+
+/* ---------- top bar ---------- */
+.top {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px max(16px, 2vw) 6px;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand b {
+  font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: .5px;
+  color: var(--pink); text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+}
+.brand small { font-family: var(--hand); font-size: 14px; opacity: .85; }
+.chapters { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  border: 2px solid rgba(255,255,255,.35); background: transparent; border-radius: 999px;
+  padding: 4px 12px; font-weight: 700; font-size: 13px; color: #f6f1e4;
+}
+.chip:hover { border-color: #fff; }
+.chip[aria-current="true"] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+.lang { display: flex; border: 2px solid rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; }
+.lang button { border: 0; background: transparent; padding: 4px 10px; font-weight: 800; font-size: 12px; color: #f6f1e4; }
+.lang button[aria-pressed="true"] { background: #f6f1e4; color: var(--lake-deep); }
+
+/* ---------- stage + book ---------- */
+#stage { position: relative; min-height: 0; padding: 4px max(12px, 2vw); }
+#book { width: 100%; height: 100%; }
+.stf__wrapper { position: relative; width: 100%; height: 100%; }
+.page { background: var(--paper); color: var(--ink); container-type: inline-size; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.page .paper {
+  position: absolute; inset: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, rgba(46,140,160,.16) 1px, transparent 1.3px);
+  background-size: 4.2cqw 4.2cqw;
+}
+.page.--left .paper::after, .page.--right .paper::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 7%; pointer-events: none;
+}
+.page.--left .paper::after { right: 0; background: linear-gradient(to left, rgba(0,0,0,.13), transparent); }
+.page.--right .paper::after { left: 0; background: linear-gradient(to right, rgba(0,0,0,.13), transparent); }
+.page .folio { position: absolute; bottom: 2.2%; right: 5%; font-family: var(--hand); font-size: 2.6cqw; color: var(--muted); }
+.page.--left .folio { right: auto; left: 5%; }
+
+/* hard covers */
+.page.cover .paper, .page.backcover .paper {
+  background-color: var(--pink);
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.22) 0 10%, transparent 10.5%),
+    radial-gradient(circle at 85% 80%, rgba(255,255,255,.18) 0 14%, transparent 14.5%),
+    radial-gradient(circle, rgba(255,255,255,.25) 1.2px, transparent 1.6px);
+  background-size: auto, auto, 5cqw 5cqw;
+}
+.cover-title {
+  position: absolute; left: 0; right: 0; top: 24%; text-align: center;
+  font-family: var(--display); color: #fff; line-height: .86;
+  text-shadow: 0 .8cqw 0 rgba(120,20,60,.35);
+}
+.cover-title .w1 { display: block; font-size: 23cqw; letter-spacing: .5cqw; }
+.cover-title .w2 { display: block; font-size: 34cqw; color: var(--sun); -webkit-text-stroke: .9cqw #fff; paint-order: stroke fill; }
+.cover-sub { position: absolute; left: 10%; right: 10%; top: 67%; text-align: center; color: #fff; }
+.cover-sub .t { font-family: var(--hand); font-weight: 700; font-size: 5.4cqw; }
+.cover-sub .p { margin-top: 1.6cqw; font-weight: 800; font-size: 3.3cqw; letter-spacing: .3cqw; text-transform: uppercase; }
+.cover-sub .by { margin-top: 3cqw; font-family: var(--hand); font-size: 3.3cqw; opacity: .92; }
+.back-title { position: absolute; left: 8%; right: 8%; top: 36%; text-align: center; font-family: var(--display); color: #fff; font-size: 11cqw; line-height: 1; text-wrap: balance; }
+.back-sub { position: absolute; left: 10%; right: 10%; top: 62%; text-align: center; font-family: var(--hand); color: #fff; font-size: 4.4cqw; }
+
+/* stickers */
+.stk { position: absolute; pointer-events: none; filter: drop-shadow(.2cqw .5cqw .4cqw rgba(0,0,0,.22)); }
+.stk svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* text blocks on inner pages */
+.ptitle { position: absolute; left: 8%; right: 8%; font-family: var(--display); font-size: 9cqw; line-height: 1; color: var(--ink); text-wrap: balance; }
+.hand { font-family: var(--hand); }
+.howto { position: absolute; left: 10%; right: 9%; top: 27%; display: grid; gap: 4.5cqw; font-size: 3.9cqw; line-height: 1.35; }
+.howto li { list-style: none; display: grid; grid-template-columns: 9cqw 1fr; gap: 3cqw; align-items: center; }
+.howto .num { width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-size: 5cqw; color: #fff; }
+.stats { position: absolute; left: 10%; right: 10%; bottom: 9%; font-family: var(--hand); font-size: 4cqw; color: var(--muted); text-align: center; }
+
+.dayno { position: absolute; left: 50%; top: 20%; transform: translateX(-50%) rotate(-4deg); width: 44cqw; height: 44cqw; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: var(--ink); font-family: var(--display); font-size: 26cqw; line-height: 1; box-shadow: 0 0 0 2cqw #fff, .6cqw 1.6cqw 2cqw rgba(0,0,0,.18); }
+.dayno small { position: absolute; top: 12%; font-family: var(--ui); font-weight: 800; font-size: 3.4cqw; letter-spacing: .4cqw; text-transform: uppercase; }
+.dayname { position: absolute; left: 6%; right: 6%; top: 66%; text-align: center; font-family: var(--display); font-size: 10cqw; line-height: 1; text-wrap: balance; }
+.daydate { position: absolute; left: 6%; right: 6%; top: 77%; text-align: center; font-family: var(--hand); font-size: 4.6cqw; }
+.daycount { position: absolute; left: 6%; right: 6%; top: 84%; text-align: center; font-weight: 700; font-size: 3.2cqw; color: var(--muted); }
+
+/* snapshots on pages */
+.snap { position: absolute; cursor: pointer; }
+.snap .frame { position: absolute; inset: -2.4cqw -2.4cqw -7.5cqw -2.4cqw; background: #fff; box-shadow: .3cqw .8cqw 1.6cqw rgba(30,40,50,.22), 0 0 0 .15cqw rgba(0,0,0,.04); }
+.snap .img { position: absolute; inset: 0; background: #e9eef0 center/cover no-repeat; overflow: hidden; }
+.snap .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.snap .time { position: absolute; left: 0; right: 0; bottom: -6.6cqw; text-align: center; font-family: var(--hand); font-size: 2.9cqw; color: #55666e; white-space: nowrap; }
+.snap .tape { position: absolute; top: -4.2cqw; left: 50%; width: 15cqw; height: 5.2cqw; transform: translateX(-50%) rotate(-3deg); opacity: .82; clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 80%, 97% 100%, 2% 96%, 0 70%, 4% 45%, 0 18%); }
+.snap .play { position: absolute; left: 50%; top: 50%; width: 15cqw; height: 15cqw; transform: translate(-50%,-50%); border-radius: 50%; background: rgba(255,93,143,.92); box-shadow: 0 0 0 1cqw #fff, 0 1cqw 2cqw rgba(0,0,0,.3); display: grid; place-items: center; }
+.snap .play::after { content: ""; margin-left: 1.4cqw; border-left: 5cqw solid #fff; border-top: 3.2cqw solid transparent; border-bottom: 3.2cqw solid transparent; }
+.snap .stamps { position: absolute; inset: 0; pointer-events: none; }
+.snap .stamps span { position: absolute; transform: translate(-50%,-50%); font-size: calc(var(--fw) * .13cqw); line-height: 1; filter: drop-shadow(0 .2cqw .2cqw rgba(0,0,0,.3)); }
+.snap .badge { position: absolute; right: -3.6cqw; top: -3.2cqw; min-width: 8cqw; height: 7cqw; padding: 0 1.6cqw; border-radius: 3.5cqw; background: var(--mint); color: var(--ink); font-weight: 800; font-size: 3cqw; display: flex; align-items: center; justify-content: center; gap: .8cqw; box-shadow: 0 0 0 .7cqw #fff, 0 .6cqw 1cqw rgba(0,0,0,.2); }
+.snap .badge[hidden] { display: none; }
+.snap:hover .frame { box-shadow: .3cqw .8cqw 1.6cqw rgba(30,40,50,.3), 0 0 0 .5cqw var(--sun); }
+
+/* contacts pages */
+.contacts-intro { position: absolute; left: 9%; right: 9%; top: 30%; font-size: 3.8cqw; line-height: 1.4; }
+.bigbtn { display: inline-flex; align-items: center; gap: 2cqw; border: 0; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 800; font-size: 4.2cqw; padding: 2.6cqw 5.4cqw; box-shadow: 0 1cqw 0 #c93a6b; }
+.bigbtn:active { transform: translateY(.6cqw); box-shadow: 0 .4cqw 0 #c93a6b; }
+.tags { position: absolute; left: 6%; right: 6%; top: 7%; bottom: 13%; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 3cqw; }
+.tag { position: relative; border-radius: 2.4cqw; background: #fff; box-shadow: 0 .8cqw 1.6cqw rgba(0,0,0,.14); overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.tag .hello { background: var(--pink); color: #fff; text-align: center; padding: 1.2cqw 1cqw 1cqw; line-height: 1; }
+.tag .hello b { display: block; font-family: var(--display); font-weight: 400; font-size: 4.6cqw; letter-spacing: .3cqw; }
+.tag .hello i { font-style: normal; font-size: 2.2cqw; font-weight: 700; }
+.tag .nm { font-family: var(--hand); font-weight: 700; font-size: 4.6cqw; text-align: center; padding: 1.4cqw 2cqw .4cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag .det { font-size: 2.6cqw; line-height: 1.35; padding: 0 2.6cqw 2cqw; color: #43545c; overflow: hidden; overflow-wrap: anywhere; }
+.tag.c1 .hello { background: #2fb6c9; } .tag.c2 .hello { background: #f59e0b; } .tag.c3 .hello { background: #7c6cf0; }
+.tags .more { grid-column: 1 / -1; justify-self: center; align-self: center; border: 2px dashed var(--muted); border-radius: 999px; background: transparent; color: var(--ink); font-weight: 800; font-size: 3.4cqw; padding: 1.6cqw 4cqw; }
+.empty-tags { position: absolute; left: 12%; right: 12%; top: 40%; text-align: center; font-family: var(--hand); font-size: 4.6cqw; color: var(--muted); }
+
+/* ---------- bottom bar ---------- */
+.bottom { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px max(16px, 2vw) 12px; flex-wrap: wrap; }
+.round { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #f6f1e4; color: var(--lake-deep); display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.round:disabled { opacity: .35; cursor: default; }
+.round svg { width: 20px; height: 20px; }
+.scrub { display: grid; gap: 2px; min-width: min(420px, 52vw); }
+.scrub input { width: 100%; accent-color: var(--sun); }
+.scrub .lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; opacity: .9; }
+.status { font-size: 12px; opacity: .8; min-height: 1em; text-align: center; flex-basis: 100%; }
+
+/* ---------- overlays ---------- */
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(5,25,31,.72); display: grid; place-items: center; padding: max(10px, 2vw); }
+.overlay[hidden] { display: none; }
+.sheet {
+  width: min(1180px, 100%); height: min(820px, 100%);
+  background: var(--paper); color: var(--ink); border-radius: 18px; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+.viewer { position: relative; background: #13252c; display: grid; grid-template-rows: 1fr auto; min-height: 0; }
+.mediaWrap { position: relative; min-height: 0; display: grid; place-items: center; padding: 14px; }
+.mediaBox { position: relative; }
+.mediaBox img, .mediaBox video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #0c1a1f; border-radius: 4px; }
+.mediaBox .stampLayer { position: absolute; inset: 0; pointer-events: none; }
+.mediaBox.isvideo .stampLayer { bottom: 52px; }
+.stamp { position: absolute; transform: translate(-50%,-50%); font-size: clamp(22px, 4.2vw, 46px); line-height: 1; border: 0; background: none; padding: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); pointer-events: none; }
+.stamp.mine { pointer-events: auto; cursor: pointer; }
+.stamp.mine::after { content: "×"; position: absolute; right: -8px; top: -8px; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: var(--ink); font: 800 13px/18px var(--ui); text-align: center; opacity: 0; transition: opacity .15s; }
+.stamp.mine:hover::after, .stamp.mine:focus-visible::after { opacity: 1; }
+.stamp.pop { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: translate(-50%,-50%) scale(.2); } 70% { transform: translate(-50%,-50%) scale(1.25); } to { transform: translate(-50%,-50%) scale(1); } }
+.tray { display: flex; align-items: center; gap: 4px; padding: 8px 12px 12px; flex-wrap: wrap; justify-content: center; }
+.tray .tip { color: #cfe3e8; font-size: 12px; font-weight: 700; flex-basis: 100%; text-align: center; margin-bottom: 2px; }
+.tray button { width: 42px; height: 42px; border: 0; border-radius: 12px; background: rgba(255,255,255,.08); font-size: 24px; touch-action: none; }
+.tray button:hover { background: rgba(255,255,255,.18); transform: translateY(-2px); }
+.ghost { position: fixed; z-index: 80; pointer-events: none; font-size: 40px; transform: translate(-50%,-50%); filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+.navbtn { position: absolute; top: 45%; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); color: var(--ink); display: grid; place-items: center; z-index: 2; }
+.navbtn.prev { left: 10px; } .navbtn.next { right: 10px; }
+.navbtn svg { width: 20px; height: 20px; }
+.side { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
+.sideHead { display: flex; align-items: flex-start; gap: 10px; padding: 16px 16px 10px; border-bottom: 2px dashed #e3e6e2; }
+.sideHead .when { flex: 1; }
+.sideHead .when b { display: block; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.1; }
+.sideHead .when span { font-family: var(--hand); color: var(--muted); font-size: 14px; }
+.x { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #eef1ee; color: var(--ink); font-size: 20px; font-weight: 800; flex: none; }
+.thread { overflow-y: auto; padding: 12px 16px; display: grid; gap: 12px; align-content: start; }
+.cmt { background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.cmt:nth-child(3n+1) { background: #fff7d6; } .cmt:nth-child(3n+2) { background: #e9f8f3; } .cmt:nth-child(3n) { background: #ffeef4; }
+.cmt .who { display: flex; align-items: baseline; gap: 8px; }
+.cmt .who b { font-family: var(--hand); font-weight: 700; font-size: 16px; }
+.cmt .who time { font-size: 12px; color: var(--muted); }
+.cmt .who button { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; text-decoration: underline; }
+.cmt p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nothing { font-family: var(--hand); color: var(--muted); text-align: center; padding: 24px 8px; font-size: 16px; }
+.compose { padding: 12px 16px 16px; border-top: 2px dashed #e3e6e2; display: grid; gap: 8px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .3px; }
+.field input, .field textarea { width: 100%; border: 2px solid #dfe5e2; border-radius: 10px; padding: 8px 10px; font: 500 15px/1.4 var(--ui); color: var(--ink); background: #fff; }
+.field input:focus, .field textarea:focus { border-color: var(--lake); outline: none; }
+.field textarea { resize: vertical; min-height: 64px; max-height: 180px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.send { border: 0; border-radius: 999px; background: var(--pink); color: #fff; font-weight: 800; padding: 10px 18px; box-shadow: 0 3px 0 #c93a6b; }
+.send:disabled { opacity: .5; cursor: default; }
+.note { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.readonly .compose, .readonly .tray button { display: none; }
+
+.card { width: min(560px, 100%); max-height: 100%; overflow-y: auto; background: var(--paper); color: var(--ink); border-radius: 18px; padding: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.45); display: grid; gap: 12px; }
+.card h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1.1; text-wrap: balance; }
+.card .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.linkish { border: 0; background: none; color: #b23a5f; font-weight: 800; text-decoration: underline; padding: 6px 0; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.list .tag { font-size: 14px; }
+.list .tag .hello b { font-size: 18px; } .list .tag .hello i { font-size: 10px; }
+.list .tag .nm { font-size: 18px; padding: 6px 10px 2px; }
+.list .tag .det { font-size: 13px; padding: 0 12px 10px; }
+.list .tag .rm { position: absolute; top: 6px; right: 6px; border: 0; background: rgba(255,255,255,.85); border-radius: 999px; font-size: 11px; font-weight: 800; padding: 2px 8px; }
+
+#toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 90; background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.3); opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
+#toast.on { opacity: 1; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--hand); font-size: 18px; pointer-events: none; }
+.loading[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .top { gap: 8px; padding-top: 8px; }
+  .brand small { display: none; }
+  .chapters { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+  .chip { flex: none; }
+  .sheet { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); height: 100%; border-radius: 14px; }
+  .scrub { min-width: 0; flex: 1; }
+  .card .grid2 { grid-template-columns: 1fr; }
+  .bottom .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp.pop { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Meli 25</b><small data-t="where"></small></div>
+  <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" id="lang-en" aria-pressed="true">EN</button>
+    <button type="button" id="lang-hu" aria-pressed="false">HU</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="book"></div>
+  <div class="loading" id="loading">Opening the book…</div>
+</main>
+
+<footer class="bottom">
+  <button class="round" id="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="scrub">
+    <input type="range" id="scrub" min="0" max="1" value="0" aria-label="Page">
+    <div class="lbl"><span id="pageLbl"></span><span class="hint" data-t="hint"></span></div>
+  </div>
+  <button class="round" id="next" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="status" id="status" role="status"></div>
+</footer>
+
+<!-- one photo or video, with emoji and comments -->
+<div class="overlay" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetWhen">
+  <div class="sheet" id="sheetBox">
+    <div class="viewer">
+      <div class="mediaWrap" id="mediaWrap">
+        <div class="mediaBox" id="mediaBox"></div>
+        <button class="navbtn prev" id="mPrev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="navbtn next" id="mNext" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="tray" id="tray"><div class="tip" data-t="trayTip"></div></div>
+    </div>
+    <div class="side">
+      <div class="sideHead">
+        <div class="when"><b id="sheetWhen"></b><span id="sheetIdx"></span></div>
+        <button class="x" id="sheetClose" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form class="compose" id="composeForm" autocomplete="on">
+        <div class="field"><label for="cName" data-t="yourName"></label><input id="cName" maxlength="60" autocomplete="nickname" required></div>
+        <div class="field"><label for="cText" data-t="comment"></label><textarea id="cText" maxlength="1000" required></textarea></div>
+        <div class="row"><button class="send" id="cSend" type="submit" data-t="send"></button><span class="note" id="cNote"></span></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- add / edit my contact -->
+<div class="overlay" id="contactSheet" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+  <form class="card" id="contactForm">
+    <h2 id="ctTitle" data-t="ctTitle"></h2>
+    <div class="field"><label for="ctName" data-t="ctName"></label><input id="ctName" maxlength="60" required autocomplete="name"></div>
+    <div class="grid2">
+      <div class="field"><label for="ctInsta">Instagram</label><input id="ctInsta" maxlength="80" placeholder="@"></div>
+      <div class="field"><label for="ctPhone" data-t="ctPhone"></label><input id="ctPhone" maxlength="40" inputmode="tel" autocomplete="tel"></div>
+      <div class="field"><label for="ctEmail">Email</label><input id="ctEmail" maxlength="120" type="email" autocomplete="email"></div>
+      <div class="field"><label for="ctOther" data-t="ctOther"></label><input id="ctOther" maxlength="160"></div>
+    </div>
+    <div class="field"><label for="ctNote" data-t="ctNote"></label><input id="ctNote" maxlength="200"></div>
+    <p class="note" data-t="ctPrivacy"></p>
+    <div class="actions">
+      <button class="send" type="submit" data-t="save"></button>
+      <button class="linkish" type="button" id="ctRemove" data-t="ctRemove" hidden></button>
+      <button class="linkish" type="button" id="ctCancel" data-t="cancel"></button>
+    </div>
+  </form>
+</div>
+
+<!-- everyone's contacts -->
+<div class="overlay" id="allContacts" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
+  <div class="card" style="width:min(900px,100%)">
+    <div class="row"><h2 id="acTitle" data-t="ctAll" style="flex:1"></h2><button class="x" type="button" id="acClose" aria-label="Close">×</button></div>
+    <div class="list" id="acList"></div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="page-flip.browser.js"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+/* =========================================================
+   Words (English / Hungarian)
+   ========================================================= */
+const T = {
+  en: {
+    where: "Ábrahámhegy · Lake Balaton · 25–27 Aug 2026",
+    hint: "Grab a page corner and pull",
+    cover: "Cover", contacts: "Contacts",
+    tagline: "Three days on the north shore",
+    place: "Ábrahámhegy · Lake Balaton",
+    by: "a photobook made by everyone who was there",
+    howTitle: "How this book works",
+    how: ["Grab a page by its corner and pull to turn it, or use the arrows below.",
+          "Tap any photo or video to open it big.",
+          "Leave a comment, or drag an emoji straight onto the picture.",
+          "Swap contacts on the last pages so we can all stay in touch."],
+    stats: (p, v, d) => `${p} photos · ${v} videos · ${d} days`,
+    day: n => `Day ${n}`, more: "More moments",
+    dayCount: (p, v) => [p && `${p} photos`, v && `${v} videos`].filter(Boolean).join(" · "),
+    page: (a, b) => `Page ${a} of ${b}`,
+    trayTip: "Drag an emoji onto the picture, or tap one",
+    yourName: "Your name", comment: "Your comment", send: "Send",
+    commentPh: "Write something nice…",
+    noComments: "No comments yet. Be the first!",
+    del: "Delete", of: (a, b) => `${a} of ${b}`,
+    photo: "Photo", video: "Video",
+    stayTitle: "Stay in touch",
+    stayText: "Met someone lovely at the lake? Leave your details here so everyone from the party can find each other.",
+    addMe: "Add my details", editMe: "Edit my details",
+    ctTitle: "My details", ctName: "Name", ctPhone: "Phone or WhatsApp", ctOther: "Other (LinkedIn, website…)",
+    ctNote: "Ask me about…", ctPrivacy: "Everyone who has the link to this book can see what you write here. Fill in only what you are happy to share.",
+    ctRemove: "Remove my details", save: "Save", cancel: "Cancel",
+    ctAll: "Everyone's details", seeAll: n => `See all ${n}`, hello: "HELLO", myName: "my name is",
+    nobody: "Nobody here yet. Be the first to leave your details!",
+    peopleCount: n => n === 1 ? "1 person has signed" : `${n} people have signed`,
+    thanks: "Thank you for coming!", thanksSub: "See you at the next one ♥",
+    saved: "Saved!", removed: "Removed", sentOk: "Comment posted",
+    failed: "Couldn't save. Check your connection and try again.",
+    readOnly: "You can look around, but only invited guests can comment here.",
+    localMode: "Preview mode: comments are saved in this browser only.",
+    loadingData: "Loading comments…", dataSlow: "Comments are taking a while to load. They will appear when the connection catches up.",
+    needName: "Add your name first", tooMany: "That's plenty of emoji on this one!",
+    opening: "Opening the book…", noMedia: "The photos could not be loaded.",
+    ago: { now: "just now", m: n => `${n} min ago`, h: n => `${n} h ago`, d: n => `${n} d ago` },
+    notes: "Notes",
+    notesText: "Space for the next adventure…"
+  },
+  hu: {
+    where: "Ábrahámhegy · Balaton · 2026. aug. 25–27.",
+    hint: "Fogd meg a lap sarkát, és húzd át",
+    cover: "Borító", contacts: "Elérhetőségek",
+    tagline: "Három nap az északi parton",
+    place: "Ábrahámhegy · Balaton",
+    by: "közös fotókönyv mindenkitől, aki ott volt",
+    howTitle: "Így működik a könyv",
+    how: ["Fogd meg a lap sarkát és húzd át a lapozáshoz, vagy használd a lenti nyilakat.",
+          "Koppints bármelyik fotóra vagy videóra, hogy nagyban lásd.",
+          "Írj kommentet, vagy húzz egy emojit egyenesen a képre.",
+          "Az utolsó oldalakon hagyd meg az elérhetőséged, hogy kapcsolatban maradjunk."],
+    stats: (p, v, d) => `${p} fotó · ${v} videó · ${d} nap`,
+    day: n => `${n}. nap`, more: "Még több pillanat",
+    dayCount: (p, v) => [p && `${p} fotó`, v && `${v} videó`].filter(Boolean).join(" · "),
+    page: (a, b) => `${a}. oldal / ${b}`,
+    trayTip: "Húzz egy emojit a képre, vagy csak koppints rá",
+    yourName: "Neved", comment: "Kommented", send: "Küldés",
+    commentPh: "Írj valami kedveset…",
+    noComments: "Még nincs komment. Legyél te az első!",
+    del: "Törlés", of: (a, b) => `${a} / ${b}`,
+    photo: "Fotó", video: "Videó",
+    stayTitle: "Maradjunk kapcsolatban",
+    stayText: "Megismertél valakit a parton? Hagyd itt az elérhetőséged, hogy a buli után is megtaláljátok egymást.",
+    addMe: "Megadom az elérhetőségem", editMe: "Módosítom az adataim",
+    ctTitle: "Az adataim", ctName: "Név", ctPhone: "Telefon vagy WhatsApp", ctOther: "Egyéb (LinkedIn, weboldal…)",
+    ctNote: "Kérdezz erről:", ctPrivacy: "Mindenki látja, amit itt megadsz, akinek megvan a könyv linkje. Csak azt írd be, amit szívesen megosztasz.",
+    ctRemove: "Törlöm az adataim", save: "Mentés", cancel: "Mégse",
+    ctAll: "Mindenki elérhetősége", seeAll: n => `Mind a ${n}`, hello: "SZIA", myName: "a nevem",
+    nobody: "Még senki. Legyél te az első!",
+    peopleCount: n => `${n} ember iratkozott fel`,
+    thanks: "Köszi, hogy ott voltatok!", thanksSub: "Találkozunk a következőn ♥",
+    saved: "Elmentve!", removed: "Törölve", sentOk: "Komment elküldve",
+    failed: "Nem sikerült menteni. Ellenőrizd a netet, és próbáld újra.",
+    readOnly: "Körülnézhetsz, de kommentelni csak a meghívott vendégek tudnak.",
+    localMode: "Előnézet: a kommentek csak ebben a böngészőben maradnak meg.",
+    loadingData: "Kommentek betöltése…", dataSlow: "A kommentek lassan töltenek be. Megjelennek, amint helyreáll a kapcsolat.",
+    needName: "Előbb add meg a neved", tooMany: "Ezen már rengeteg emoji van!",
+    opening: "Nyílik a könyv…", noMedia: "Nem sikerült betölteni a fotókat.",
+    ago: { now: "most", m: n => `${n} perce`, h: n => `${n} órája`, d: n => `${n} napja` },
+    notes: "Jegyzetek",
+    notesText: "Hely a következő kalandnak…"
+  }
+};
+let LANG = "en";
+try { LANG = localStorage.getItem("meli25.lang") || (/^hu/i.test(navigator.language || "") ? "hu" : "en"); } catch (e) { LANG = /^hu/i.test(navigator.language || "") ? "hu" : "en"; }
+const t = (k) => T[LANG][k] ?? T.en[k];
+
+/* =========================================================
+   Small helpers
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+const store_get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+const store_set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+let toastTimer = 0;
+function toast(msg) { const el = $("#toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 2600); }
+function setStatus(msg) { $("#status").textContent = msg || ""; }
+function parseLocal(s) { // "2026-08-25T18:42:10" (party-local time, no zone)
+  if (!s) return null; const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s); if (!m) return null;
+  return { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] };
+}
+const hhmm = (s) => { const p = parseLocal(s); return p ? `${String(p.h).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}` : ""; };
+function dayLabel(dateStr, style) {
+  const p = parseLocal(dateStr + "T00:00"); if (!p) return "";
+  const d = new Date(Date.UTC(p.y, p.mo - 1, p.d, 12));
+  return new Intl.DateTimeFormat(LANG === "hu" ? "hu-HU" : "en-GB", Object.assign({ timeZone: "UTC" }, style)).format(d);
+}
+function ago(ts) {
+  const s = Math.max(0, (Date.now() - ts) / 1000), A = T[LANG].ago;
+  if (s < 60) return A.now; if (s < 3600) return A.m(Math.floor(s / 60)); if (s < 86400) return A.h(Math.floor(s / 3600)); return A.d(Math.floor(s / 86400));
+}
+function fmtDur(sec) { sec = Math.round(sec || 0); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
+
+/* =========================================================
+   Stickers (hand-drawn SVG, die-cut white edge)
+   ========================================================= */
+const ART = {
+  sun: `<g fill="#FFB020">${[0,45,90,135,180,225,270,315].map(r => `<path d="M50 5 L57 21 L43 21 Z" transform="rotate(${r} 50 50)"/>`).join("")}</g><circle cx="50" cy="50" r="25" fill="#FFC93C"/><circle cx="41" cy="47" r="3.2" fill="#3a2a10"/><circle cx="59" cy="47" r="3.2" fill="#3a2a10"/><path d="M41 56 Q50 64 59 56" stroke="#3a2a10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="35" cy="55" r="4" fill="#ff8fa3" opacity=".75"/><circle cx="65" cy="55" r="4" fill="#ff8fa3" opacity=".75"/>`,
+  boat: `<rect x="48" y="12" width="3.5" height="56" rx="1.5" fill="#7a5532"/><path d="M53 15 L53 64 L84 64 Z" fill="#ffffff" stroke="#bfe0e8" stroke-width="2"/><path d="M46 22 L46 64 L20 64 Z" fill="#FFC93C"/><path d="M14 68 H86 L75 84 H25 Z" fill="#FF5D8F"/><path d="M8 92 q10 -7 21 0 t21 0 t21 0 t21 0" stroke="#2FB6C9" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  wine: `<path d="M29 10 H71 Q74 46 50 55 Q26 46 29 10 Z" fill="#fffbe6" stroke="#9fb8c0" stroke-width="2.5"/><path d="M30.5 27 H69.5 Q69 45 50 52 Q31 45 30.5 27 Z" fill="#F4D35E"/><circle cx="43" cy="37" r="2" fill="#fff"/><circle cx="53" cy="42" r="1.6" fill="#fff"/><circle cx="58" cy="33" r="1.8" fill="#fff"/><rect x="48" y="54" width="4" height="26" fill="#9fb8c0"/><ellipse cx="50" cy="83" rx="17" ry="4.5" fill="#9fb8c0"/><path d="M62 12 L78 2" stroke="#FF5D8F" stroke-width="3" stroke-linecap="round"/>`,
+  ball: `<circle cx="50" cy="50" r="34" fill="#ffffff" stroke="#2b3a42" stroke-width="3"/><path d="M50 16 C70 26 80 44 78 66 C68 52 60 34 50 16 Z" fill="#FFC93C"/><path d="M24 72 C40 70 58 74 72 82 C56 88 36 86 24 72 Z" fill="#2FB6C9"/><path d="M50 16 C38 32 30 54 30 76" stroke="#2b3a42" stroke-width="3" fill="none"/><path d="M18 46 C36 44 58 50 78 66" stroke="#2b3a42" stroke-width="3" fill="none"/>`,
+  balloon: `<path d="M50 6 C76 6 84 32 76 52 C70 66 57 72 50 72 C43 72 30 66 24 52 C16 32 24 6 50 6 Z" fill="#FF5D8F"/><path d="M45 72 L55 72 L50 79 Z" fill="#e0457a"/><path d="M50 79 q-7 8 0 16" stroke="#8a7676" stroke-width="2" fill="none"/><ellipse cx="36" cy="24" rx="5" ry="10" fill="#fff" opacity=".5" transform="rotate(25 36 24)"/><text x="51" y="51" font-family="Bagel Fat One, Lilita One, sans-serif" font-size="27" text-anchor="middle" fill="#fff">25</text>`,
+  heart: `<path d="M50 86 C20 64 8 46 16 30 C24 14 44 16 50 32 C56 16 76 14 84 30 C92 46 80 64 50 86 Z" fill="#FF5D8F"/><ellipse cx="30" cy="32" rx="5" ry="8" fill="#fff" opacity=".45" transform="rotate(-30 30 32)"/>`,
+  spark: `<path d="M44 6 C48 34 56 42 84 46 C56 50 48 58 44 86 C40 58 32 50 4 46 C32 42 40 34 44 6 Z" fill="#FFC93C"/><path d="M80 66 C82 76 84 78 94 80 C84 82 82 84 80 94 C78 84 76 82 66 80 C76 78 78 76 80 66 Z" fill="#7FD8BE"/>`,
+  langos: `<path d="M50 20 C66 18 86 26 90 44 C94 62 82 82 60 86 C40 90 16 82 10 62 C4 42 26 22 50 20 Z" fill="#E7AE63"/><path d="M50 26 C64 25 80 32 83 46 C86 60 76 76 58 79 C42 82 22 76 17 60 C13 44 30 27 50 26 Z" fill="#F0C27F"/><path d="M28 50 Q34 36 52 38 Q72 36 76 52 Q72 68 50 66 Q28 68 28 50 Z" fill="#fffdf6"/><g stroke="#FFC233" stroke-width="3.2" stroke-linecap="round"><path d="M38 46 l9 -3"/><path d="M52 44 l7 4"/><path d="M60 54 l9 -2"/><path d="M42 57 l8 2"/><path d="M53 60 l5 -6"/><path d="M34 52 l4 5"/><path d="M64 46 l5 5"/></g><g fill="#5c9e48"><circle cx="47" cy="51" r="1.6"/><circle cx="58" cy="49" r="1.6"/><circle cx="50" cy="58" r="1.4"/></g>`,
+  melon: `<path d="M8 36 A42 42 0 0 0 92 36 Z" fill="#6CBF6F"/><path d="M14 36 A36 36 0 0 0 86 36 Z" fill="#f4fbe9"/><path d="M18 36 A32 32 0 0 0 82 36 Z" fill="#FF5D73"/><g fill="#3b2a2a"><ellipse cx="36" cy="48" rx="2" ry="3.2"/><ellipse cx="50" cy="56" rx="2" ry="3.2"/><ellipse cx="64" cy="48" rx="2" ry="3.2"/><ellipse cx="44" cy="44" rx="1.8" ry="3"/><ellipse cx="57" cy="44" rx="1.8" ry="3"/></g>`,
+  tent: `<path d="M50 16 L88 82 H12 Z" fill="#FF8C42"/><path d="M50 16 L70 82 H50 Z" fill="#f2732a"/><path d="M50 42 L61 82 H39 Z" fill="#6b3311"/><path d="M50 16 V4 L62 9 L50 14" fill="#FFC93C" stroke="#6b3311" stroke-width="2" stroke-linejoin="round"/><path d="M8 86 H92" stroke="#6CBF6F" stroke-width="5" stroke-linecap="round"/>`,
+  card: `<rect x="24" y="10" width="52" height="76" rx="7" fill="#ffffff" stroke="#cfd9dc" stroke-width="2.5" transform="rotate(8 50 48)"/><g transform="rotate(8 50 48)"><text x="32" y="28" font-family="Lilita One, sans-serif" font-size="13" fill="#e23b5b">A</text><path d="M50 64 C38 55 34 48 37 42 C40 36 47 37 50 43 C53 37 60 36 63 42 C66 48 62 55 50 64 Z" fill="#e23b5b"/></g>`,
+  camera: `<rect x="14" y="30" width="72" height="50" rx="11" fill="#7FD8BE"/><rect x="28" y="22" width="22" height="12" rx="3" fill="#56b99d"/><circle cx="50" cy="55" r="17" fill="#ffffff"/><circle cx="50" cy="55" r="13" fill="#23313a"/><circle cx="50" cy="55" r="7" fill="#4b6470"/><circle cx="45" cy="50" r="3" fill="#fff"/><rect x="67" y="36" width="11" height="7" rx="2" fill="#fff"/>`,
+  cake: `<ellipse cx="50" cy="84" rx="38" ry="6" fill="#d7e6ea"/><rect x="20" y="48" width="60" height="34" rx="7" fill="#ffd6e0"/><path d="M20 56 Q20 46 30 46 H70 Q80 46 80 56 Q76 63 72 56 Q68 63 64 56 Q60 63 56 56 Q52 63 48 56 Q44 63 40 56 Q36 63 32 56 Q28 63 24 56 Q22 60 20 56 Z" fill="#FF5D8F"/><rect x="46.5" y="26" width="7" height="21" rx="2" fill="#7FD8BE"/><path d="M50 10 Q57 19 50 26 Q43 19 50 10 Z" fill="#FFC93C"/><g fill="#fff"><circle cx="32" cy="70" r="2"/><circle cx="50" cy="73" r="2"/><circle cx="67" cy="69" r="2"/></g>`,
+  wave: `<path d="M8 78 C12 50 30 30 56 30 C76 30 90 44 88 60 C86 70 76 72 70 66 C64 60 68 50 76 52 C72 44 62 41 54 42 C36 44 26 60 26 78 Z" fill="#2FB6C9"/><path d="M8 78 H92" stroke="#2FB6C9" stroke-width="8" stroke-linecap="round"/><path d="M60 36 C70 36 80 42 82 52" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  shades: `<path d="M10 40 H90" stroke="#23313a" stroke-width="5" stroke-linecap="round"/><path d="M14 40 H46 Q46 66 30 66 Q14 66 14 40 Z" fill="#23313a"/><path d="M54 40 H86 Q86 66 70 66 Q54 66 54 40 Z" fill="#23313a"/><path d="M20 45 L28 45" stroke="#FF5D8F" stroke-width="3" stroke-linecap="round"/><path d="M60 45 L68 45" stroke="#FF5D8F" stroke-width="3" stroke-linecap="round"/>`
+};
+const WORDS = [
+  { txt: "BALATON", bg: "#2FB6C9", fg: "#fff" }, { txt: "nyár!", bg: "#FFC93C", fg: "#22323b" },
+  { txt: "szülinap!", bg: "#FF5D8F", fg: "#fff" }, { txt: "best days", bg: "#7c6cf0", fg: "#fff" },
+  { txt: "fröccs o'clock", bg: "#F4D35E", fg: "#22323b" }, { txt: "we ♥ u", bg: "#FF5D8F", fg: "#fff" }
+];
+function stickerSVG(name) {
+  if (name.startsWith("w:")) {
+    const w = WORDS[+name.slice(2) % WORDS.length]; const len = Math.max(60, w.txt.length * 11 + 26);
+    return `<svg viewBox="0 0 ${len} 44" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="${len - 4}" height="40" rx="20" fill="#fff"/><rect x="6" y="6" width="${len - 12}" height="32" rx="16" fill="${w.bg}"/><text x="${len / 2}" y="29" text-anchor="middle" font-family="Lilita One, Bagel Fat One, sans-serif" font-size="19" fill="${w.fg}">${esc(w.txt)}</text></svg>`;
+  }
+  const art = ART[name] || ART.heart;
+  const cut = art.replace(/\s(fill|stroke|stroke-width|opacity)="[^"]*"/g, "");
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">${cut}</g>${art}</svg>`;
+}
+const STICKER_NAMES = Object.keys(ART);
+function stickerEl(name, x, y, size, rot) {
+  const ar = name.startsWith("w:") ? "3.4 / 1" : "1 / 1";
+  return `<div class="stk" style="left:${x}%;top:${y}%;width:${size}%;aspect-ratio:${ar};transform:translate(-50%,-50%) rotate(${rot}deg)">${stickerSVG(name)}</div>`;
+}
+
+/* =========================================================
+   Shared data: comments, emoji stamps, contacts
+   Three backends with one shape:
+   - Claude artifact storage (when the book is opened on claude.ai)
+   - Supabase (when config.js has a project URL + key)
+   - this browser only (preview)
+   ========================================================= */
+const DATA = { comments: [], stamps: [], contacts: [] };
+let backend = null;
+
+function localBackend() {
+  const key = "meli25.local";
+  const read = () => { try { return JSON.parse(store_get(key, "{}")) || {}; } catch (e) { return {}; } };
+  const write = (o) => store_set(key, JSON.stringify(o));
+  let listener = null;
+  const emit = () => { const o = read(); listener && listener({ comments: o.comments || [], stamps: o.stamps || [], contacts: o.contacts || [] }); };
+  const add = (kind, row) => { const o = read(); o[kind] = (o[kind] || []).concat([Object.assign({ id: uid(), ts: Date.now(), mine: true }, row)]); write(o); emit(); };
+  const del = (kind, id) => { const o = read(); o[kind] = (o[kind] || []).filter(r => r.id !== id); write(o); emit(); };
+  return {
+    mode: "local", canWrite: true, isOwner: false,
+    subscribe(fn) { listener = fn; emit(); },
+    addComment: (r) => add("comments", r), addStamp: (r) => add("stamps", r),
+    removeComment: (r) => del("comments", r.id), removeStamp: (r) => del("stamps", r.id),
+    async saveContact(r) { const o = read(); o.contacts = (o.contacts || []).filter(c => !c.mine).concat([Object.assign({ id: uid(), ts: Date.now(), mine: true }, r)]); write(o); emit(); },
+    removeContact: (r) => del("contacts", r.id)
+  };
+}
+
+async function claudeBackend() {
+  if (!window.claude || typeof window.claude.use !== "function") return null;
+  const db = await window.claude.use("db");
+  if (!db) return null;
+  const user = await window.claude.use("user");
+  const me = user ? await user.id() : null;
+  const isOwner = user ? !!(await user.isOwner()) : false;
+  const can = user ? await user.can("data.write") : null;
+  // a key for "this is mine" that also works for guests the platform gives no id
+  let key = store_get("meli25.key", "");
+  if (!key) { key = uid().replace(/[^A-Za-z0-9]/g, "").slice(0, 24); store_set("meli25.key", key); }
+  const isMine = (r) => (me && r.by === me) || r.k === key;
+  const raw = { comments: [], stamps: [], contacts: [] };
+  let listener = null;
+  const emit = () => listener && listener({
+    comments: raw.comments.map(r => Object.assign({}, r, { mine: isMine(r) })),
+    stamps: raw.stamps.map(r => Object.assign({}, r, { mine: isMine(r) })),
+    contacts: raw.contacts.map(r => Object.assign({}, r, { mine: isMine(r) }))
+  });
+  const api = {
+    mode: "claude", canWrite: can !== false, isOwner, me,
+    subscribe(fn) {
+      listener = fn;
+      let pending = 3; const timer = setTimeout(() => setStatus(t("dataSlow")), 10000);
+      const settled = () => { if (--pending === 0) { clearTimeout(timer); setStatus(api.canWrite ? "" : t("readOnly")); } };
+      for (const kind of ["comments", "stamps", "contacts"]) {
+        let first = true;
+        db.collection(kind).onSnapshot((snap) => {
+          raw[kind] = snap.docs.filter(d => d.exists).map(d => Object.assign({}, d.data(), { id: d.id }));
+          emit();
+          if (first && !snap.metadata.fromCache) { first = false; settled(); }
+        }, () => { if (first) { first = false; settled(); } setStatus(t("dataSlow")); });
+      }
+    }
+  };
+  const put = async (kind, id, body) => {
+    try { await db.doc(kind + "/" + id).set(body); }
+    catch (e) { if (e && e.code === "invalid_argument") { api.canWrite = false; setStatus(t("readOnly")); refreshWriteUI(); } throw e; }
+  };
+  const del = async (kind, id) => { await db.doc(kind + "/" + id).delete(); };
+  const stamp = () => ({ ts: Date.now(), by: me || null, k: key });
+  api.addComment = (r) => put("comments", uid().replace(/[^A-Za-z0-9-]/g, ""), Object.assign(stamp(), { item: r.item, name: r.name, text: r.text }));
+  api.addStamp = (r) => put("stamps", uid().replace(/[^A-Za-z0-9-]/g, ""), Object.assign(stamp(), { item: r.item, emoji: r.emoji, x: r.x, y: r.y, name: r.name || "" }));
+  api.removeComment = (r) => del("comments", r.id);
+  api.removeStamp = (r) => del("stamps", r.id);
+  api.saveContact = (r) => put("contacts", me ? "u-" + me.replace(/[^A-Za-z0-9_.~:@+-]/g, "") : "k-" + key, Object.assign(stamp(), r));
+  api.removeContact = (r) => del("contacts", r.id);
+  return api;
+}
+
+async function supabaseBackend(cfg) {
+  const base = cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1";
+  const headers = { apikey: cfg.supabaseKey, "Content-Type": "application/json" };
+  if (/^eyJ/.test(cfg.supabaseKey)) headers.Authorization = "Bearer " + cfg.supabaseKey;
+  let token = store_get("meli25.token", "");
+  if (!token) { const b = new Uint8Array(24); crypto.getRandomValues(b); token = Array.from(b, x => x.toString(16).padStart(2, "0")).join(""); store_set("meli25.token", token); }
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const myHash = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, "0")).join("");
+  const req = async (path, opts = {}) => {
+    const r = await fetch(base + path, Object.assign({ headers: Object.assign({}, headers, opts.headers || {}) }, opts));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.status === 204 ? null : r.json();
+  };
+  let listener = null, timer = 0;
+  const shape = (kind, rows) => rows.map(r => Object.assign({}, r, { ts: Date.parse(r.created_at), text: r.body, mine: r.owner_hash === myHash }));
+  async function refresh() {
+    try {
+      const [c, s, k] = await Promise.all([
+        req("/comments?select=id,item,name,body,owner_hash,created_at&order=created_at.asc&limit=10000"),
+        req("/stamps?select=id,item,emoji,x,y,name,owner_hash,created_at&order=created_at.asc&limit=20000"),
+        req("/contacts?select=id,name,instagram,phone,email,other,note,owner_hash,created_at&order=created_at.asc&limit=2000")
+      ]);
+      listener && listener({ comments: shape("comments", c), stamps: shape("stamps", s), contacts: shape("contacts", k) });
+      setStatus("");
+    } catch (e) { setStatus(t("dataSlow")); }
+  }
+  const insert = async (table, row) => { await req("/" + table, { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(Object.assign({ owner_hash: myHash }, row)) }); await refresh(); };
+  const remove = async (table, id) => { await req("/rpc/remove_own", { method: "POST", body: JSON.stringify({ p_table: table, p_id: id, p_token: token }) }); await refresh(); };
+  return {
+    mode: "supabase", canWrite: true, isOwner: false,
+    subscribe(fn) {
+      listener = fn; refresh();
+      const loop = () => { clearTimeout(timer); timer = setTimeout(async () => { if (!document.hidden) await refresh(); loop(); }, 15000); };
+      loop(); document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    },
+    addComment: (r) => insert("comments", { item: r.item, name: r.name, body: r.text }),
+    addStamp: (r) => insert("stamps", { item: r.item, emoji: r.emoji, x: r.x, y: r.y, name: r.name || null }),
+    removeComment: (r) => remove("comments", r.id), removeStamp: (r) => remove("stamps", r.id),
+    async saveContact(r) {
+      const old = DATA.contacts.filter(c => c.mine);
+      await insert("contacts", { name: r.name, instagram: r.instagram || null, phone: r.phone || null, email: r.email || null, other: r.other || null, note: r.note || null });
+      for (const c of old) await remove("contacts", c.id);
+    },
+    removeContact: (r) => remove("contacts", r.id)
+  };
+}
+
+/* =========================================================
+   Media + book
+   ========================================================= */
+let ITEMS = [];            // photos and videos in time order
+const BYID = new Map();
+let PAGES = [];            // page descriptors
+let pageFlip = null;
+let chapters = [];         // {label, page}
+const PAGE_W = 600, PAGE_H = 800;
+
+function groupPages(items) {
+  // vary the rhythm: mostly 3–4 snaps a page, sometimes one big one
+  const dense = items.length > 260;
+  const pattern = dense ? [4, 3, 4, 2, 4, 3, 1, 4] : [3, 2, 4, 1, 3, 2, 3, 4];
+  const groups = []; let i = 0, k = 0;
+  while (i < items.length) {
+    let n = Math.min(pattern[k++ % pattern.length], items.length - i);
+    groups.push(items.slice(i, i + n)); i += n;
+  }
+  return groups;
+}
+function fit(slot, a) { // keep the picture's own shape inside a slot
+  let [x, y, w, h] = slot; let iw = w, ih = w / a;
+  if (ih > h) { ih = h; iw = h * a; }
+  return [x + (w - iw) / 2, y + (h - ih) / 2, iw, ih];
+}
+function slotsFor(group) {
+  const as = group.map(it => (it.w && it.h) ? it.w / it.h : 1.33);
+  const land = as.map(a => a >= 1.1); const nl = land.filter(Boolean).length;
+  const n = group.length;
+  if (n === 1) return [[56, 92, 488, 590]];
+  if (n === 2) {
+    if (nl === 2) return [[44, 70, 470, 300], [86, 430, 470, 300]];
+    if (nl === 0) return [[34, 130, 252, 470], [314, 190, 252, 470]];
+    return land[0] ? [[44, 58, 500, 320], [250, 430, 290, 300]] : [[40, 70, 290, 400], [96, 500, 460, 240]];
+  }
+  if (n === 3) {
+    if (nl >= 2) {
+      const order = land[0] ? [[44, 52, 512, 300], [34, 420, 252, 290], [314, 445, 252, 290]] : [[34, 60, 252, 300], [314, 80, 252, 300], [54, 440, 492, 280]];
+      return order;
+    }
+    return [[30, 52, 255, 360], [315, 82, 255, 360], [80, 480, 440, 240]];
+  }
+  return [[30, 54, 260, 300], [310, 76, 260, 300], [30, 424, 260, 300], [310, 446, 260, 300]];
+}
+
+function buildPages() {
+  const days = [];
+  for (const it of ITEMS) {
+    const key = it.day || "zzzz";
+    let d = days.find(x => x.key === key); if (!d) days.push(d = { key, items: [] });
+    d.items.push(it);
+  }
+  const pages = [];
+  pages.push({ kind: "cover", density: "hard" });
+  pages.push({ kind: "howto" });
+  chapters = [{ label: t("cover"), page: 0 }];
+  days.forEach((d, di) => {
+    // each day opens on a left-hand page with a big day number
+    if (pages.length % 2 === 0) pages.push({ kind: "notes" });
+    chapters.push({ label: d.key === "zzzz" ? t("more") : dayLabel(d.key, { weekday: "short", day: "numeric" }), page: pages.length, day: d.key });
+    pages.push({ kind: "day", n: di + 1, day: d });
+    for (const g of groupPages(d.items)) pages.push({ kind: "snaps", items: g });
+  });
+  if (pages.length % 2 === 0) pages.push({ kind: "notes" });
+  chapters.push({ label: t("contacts"), page: pages.length, contacts: true });
+  pages.push({ kind: "stay" });
+  pages.push({ kind: "tags" });
+  pages.push({ kind: "back", density: "hard" });
+  PAGES = pages;
+}
+
+function decoFor(seedKey, count) {
+  const r = rng(hashStr(seedKey)); const out = [];
+  for (let i = 0; i < count; i++) out.push({ name: r() < .2 ? "w:" + Math.floor(r() * WORDS.length) : STICKER_NAMES[Math.floor(r() * STICKER_NAMES.length)], r });
+  return out;
+}
+
+function snapHTML(it, box, rot, tapeColor) {
+  const [x, y, w, h] = box;
+  const fw = (w / PAGE_W * 100).toFixed(2);
+  const src = it.thumb || it.s || it.poster;
+  return `<div class="snap" data-tap="open" tabindex="0" role="button" aria-label="${esc((it.type === "video" ? t("video") : t("photo")) + " " + hhmm(it.t))}" data-id="${esc(it.id)}" style="left:${(x / PAGE_W * 100).toFixed(2)}%;top:${(y / PAGE_H * 100).toFixed(2)}%;width:${fw}%;height:${(h / PAGE_H * 100).toFixed(2)}%;transform:rotate(${rot.toFixed(2)}deg);--fw:${fw}">
+    <div class="frame"></div>
+    <div class="img"><img alt="" loading="lazy" decoding="async" draggable="false" data-src="${esc(src)}"></div>
+    ${it.type === "video" ? `<div class="play"></div>` : ""}
+    <div class="stamps"></div>
+    <div class="tape" style="background:${tapeColor}"></div>
+    <div class="time">${esc(hhmm(it.t))}${it.type === "video" && it.dur ? " · ▶ " + fmtDur(it.dur) : ""}</div>
+    <div class="badge" hidden></div>
+  </div>`;
+}
+const TAPES = ["repeating-linear-gradient(45deg,#ffd1dc 0 6px,#ffe6ec 6px 12px)", "repeating-linear-gradient(-45deg,#c9f0e4 0 6px,#e3f8f1 6px 12px)", "repeating-linear-gradient(90deg,#fff1b8 0 5px,#fff8d9 5px 10px)", "repeating-linear-gradient(45deg,#d7d1ff 0 6px,#ebe8ff 6px 12px)"];
+
+function pageHTML(p, idx) {
+  const folio = `<div class="folio">${idx}</div>`;
+  if (p.kind === "cover") {
+    return `<div class="paper"></div>
+      ${stickerEl("sun", 82, 13, 24, 12)}${stickerEl("boat", 16, 14, 22, -8)}${stickerEl("wine", 85, 56, 17, 14)}${stickerEl("balloon", 13, 55, 18, -12)}${stickerEl("langos", 17, 89, 17, -6)}${stickerEl("spark", 88, 78, 11, 0)}${stickerEl("w:0", 66, 92, 30, -5)}
+      <div class="cover-title"><span class="w1">MELI</span><span class="w2">25</span></div>
+      <div class="cover-sub"><div class="t">${esc(t("tagline"))}</div><div class="p">${esc(t("place"))}</div><div class="by">${esc(t("by"))}</div></div>`;
+  }
+  if (p.kind === "howto") {
+    const cols = ["#ff5d8f", "#2fb6c9", "#f59e0b", "#7c6cf0"];
+    const nP = ITEMS.filter(i => i.type !== "video").length, nV = ITEMS.length - nP;
+    const nD = new Set(ITEMS.map(i => i.day).filter(Boolean)).size || 3;
+    return `<div class="paper"></div>
+      <div class="ptitle" style="top:9%">${esc(t("howTitle"))}</div>
+      <ol class="howto">${t("how").map((s, i) => `<li><span class="num" style="background:${cols[i]}">${i + 1}</span><span>${esc(s)}</span></li>`).join("")}</ol>
+      <div class="stats">${esc(t("stats")(nP, nV, nD))}</div>
+      ${stickerEl("camera", 84, 13, 15, 10)}${stickerEl("heart", 12, 86, 11, -12)}${folio}`;
+  }
+  if (p.kind === "notes") {
+    return `<div class="paper"></div><div class="ptitle hand" style="top:40%;text-align:center;font-family:var(--hand);font-size:5cqw;color:var(--muted)">${esc(t("notesText"))}</div>
+      ${stickerEl(STICKER_NAMES[idx % STICKER_NAMES.length], 50, 60, 22, (idx * 7) % 20 - 10)}${folio}`;
+  }
+  if (p.kind === "day") {
+    const d = p.day; const nV = d.items.filter(i => i.type === "video").length, nP = d.items.length - nV;
+    const name = d.key === "zzzz" ? t("more") : dayLabel(d.key, { weekday: "long" });
+    const date = d.key === "zzzz" ? "" : dayLabel(d.key, { year: "numeric", month: "long", day: "numeric" });
+    const deco = [["tent", "wine", "card"], ["balloon", "cake", "ball"], ["boat", "sun", "melon"], ["shades", "spark", "langos"]][(p.n - 1) % 4];
+    return `<div class="paper"></div>
+      <div class="dayno"><small>${esc(LANG === "hu" ? "nap" : "day")}</small>${p.n}</div>
+      <div class="dayname">${esc(name.charAt(0).toUpperCase() + name.slice(1))}</div>
+      <div class="daydate">${esc(date)}</div>
+      <div class="daycount">${esc(t("dayCount")(nP, nV))}</div>
+      ${stickerEl(deco[0], 18, 14, 22, -10)}${stickerEl(deco[1], 84, 18, 20, 12)}${stickerEl(deco[2], 82, 93, 15, -8)}${folio}`;
+  }
+  if (p.kind === "snaps") {
+    const r = rng(hashStr(p.items.map(i => i.id).join("|")));
+    const slots = slotsFor(p.items);
+    let html = `<div class="paper"></div>`;
+    p.items.forEach((it, i) => {
+      const a = (it.w && it.h) ? it.w / it.h : 1.33;
+      const s = slots[i];
+      const inner = [s[0] + 16, s[1] + 22, s[2] - 32, s[3] - 64]; // leave room for the white frame + tape
+      const box = fit(inner, a);
+      html += snapHTML(it, box, (r() * 6 - 3), TAPES[Math.floor(r() * TAPES.length)]);
+    });
+    // one or two stickers tucked onto corners
+    const deco = decoFor("deco" + idx, r() < .55 ? 1 : 2);
+    const spots = [[90, 8], [10, 94], [90, 93], [9, 7], [50, 96]];
+    deco.forEach((d, i) => { const sp = spots[(Math.floor(r() * spots.length) + i * 2) % spots.length]; html += stickerEl(d.name, sp[0], sp[1], d.name.startsWith("w:") ? 26 : 13 + r() * 5, r() * 30 - 15); });
+    return html + folio;
+  }
+  if (p.kind === "stay") {
+    return `<div class="paper"></div>
+      <div class="ptitle" style="top:10%">${esc(t("stayTitle"))}</div>
+      <div class="contacts-intro"><p>${esc(t("stayText"))}</p>
+        <p><button class="bigbtn" type="button" data-tap="contact" id="addMeBtn"><span id="addMeLbl">${esc(t("addMe"))}</span></button></p>
+        <p class="hand" id="signedCount" style="color:var(--muted);font-size:3.8cqw"></p></div>
+      ${stickerEl("heart", 84, 86, 16, 10)}${stickerEl("w:5", 26, 88, 28, -8)}${stickerEl("spark", 86, 12, 12, 0)}${folio}`;
+  }
+  if (p.kind === "tags") return `<div class="paper"></div><div id="tagsHost"></div>${folio}`;
+  if (p.kind === "back") {
+    return `<div class="paper"></div>
+      <div class="back-title">${esc(t("thanks"))}</div><div class="back-sub">${esc(t("thanksSub"))}</div>
+      ${stickerEl("cake", 22, 18, 22, -10)}${stickerEl("sun", 80, 16, 20, 8)}${stickerEl("heart", 50, 84, 16, -4)}`;
+  }
+  return `<div class="paper"></div>`;
+}
+
+function renderBook(keepPage) {
+  const host = $("#stage");
+  const start = Math.max(0, Math.min(keepPage || 0, PAGES.length - 1));
+  if (pageFlip) { try { pageFlip.destroy(); } catch (e) { /* ignore */ } pageFlip = null; }
+  host.querySelector("#book")?.remove();
+  const book = document.createElement("div"); book.id = "book"; host.prepend(book);
+  const els = PAGES.map((p, i) => {
+    const el = document.createElement("div");
+    el.className = "page " + p.kind + (p.kind === "back" ? " backcover" : "");
+    el.dataset.density = p.density || "soft";
+    el.dataset.index = i;
+    el.innerHTML = pageHTML(p, i);
+    book.appendChild(el);
+    return el;
+  });
+  pageFlip = new St.PageFlip(book, {
+    width: PAGE_W, height: PAGE_H, size: "stretch", autoSize: false,
+    minWidth: 290, maxWidth: 1400, minHeight: 300, maxHeight: 1900,
+    showCover: true, usePortrait: true, drawShadow: true, maxShadowOpacity: .45,
+    flippingTime: 750, mobileScrollSupport: false, clickEventForward: true,
+    useMouseEvents: true, swipeDistance: 30, showPageCorners: true, disableFlipByClick: true,
+    startPage: start
+  });
+  pageFlip.loadFromHTML(els);
+  pageFlip.on("flip", () => afterTurn());
+  pageFlip.on("changeOrientation", () => afterTurn());
+  $("#scrub").max = PAGES.length - 1;
+  refreshAllSnaps(); renderContacts();
+  afterTurn();
+  $("#loading").hidden = true;
+}
+
+function visiblePages() {
+  const i = pageFlip ? pageFlip.getCurrentPageIndex() : 0;
+  return [i - 2, i - 1, i, i + 1, i + 2, i + 3, i + 4, i + 5];
+}
+function hydrateImages() {
+  for (const i of visiblePages()) {
+    const el = document.querySelector(`.page[data-index="${i}"]`); if (!el) continue;
+    el.querySelectorAll("img[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
+  }
+}
+function afterTurn() {
+  if (!pageFlip) return;
+  const i = pageFlip.getCurrentPageIndex(), n = PAGES.length;
+  const land = pageFlip.getOrientation && pageFlip.getOrientation() === "landscape";
+  $("#scrub").value = i;
+  const shown = land && i > 0 && i < n - 1 ? `${i}–${Math.min(i + 1, n - 1)}` : `${i}`;
+  $("#pageLbl").textContent = t("page")(shown, n - 1);
+  $("#prev").disabled = i <= 0; $("#next").disabled = i >= n - 1;
+  let cur = 0; chapters.forEach((c, k) => { if (i + (land ? 1 : 0) >= c.page) cur = k; });
+  document.querySelectorAll(".chip").forEach((b, k) => b.setAttribute("aria-current", k === cur ? "true" : "false"));
+  hydrateImages();
+}
+function goTo(n) {
+  if (!pageFlip) return;
+  const cur = pageFlip.getCurrentPageIndex();
+  if (Math.abs(n - cur) <= 2) pageFlip.flip(n); else pageFlip.turnToPage(n);
+  setTimeout(afterTurn, 30);
+}
+function renderChapters() {
+  $("#chapters").innerHTML = chapters.map((c, k) => `<button class="chip" type="button" data-k="${k}">${esc(c.label)}</button>`).join("");
+}
+
+/* live overlays on the snaps: emoji + comment count */
+function itemSig(id) {
+  const st = DATA.stamps.filter(s => s.item === id); const nc = DATA.comments.filter(c => c.item === id).length;
+  return { st, nc, sig: st.map(s => s.id).join(",") + "|" + nc };
+}
+const lastSig = new Map();
+function refreshSnap(el) {
+  const id = el.dataset.id; const { st, nc, sig } = itemSig(id);
+  if (el._sig === sig) return; el._sig = sig;
+  el.querySelector(".stamps").innerHTML = st.slice(-40).map(s => `<span style="left:${(s.x * 100).toFixed(1)}%;top:${(s.y * 100).toFixed(1)}%">${esc(s.emoji)}</span>`).join("");
+  const b = el.querySelector(".badge");
+  if (nc) { b.hidden = false; b.innerHTML = `<span>💬</span><span>${nc}</span>`; } else b.hidden = true;
+}
+function refreshAllSnaps() { document.querySelectorAll(".snap").forEach(refreshSnap); }
+
+/* contacts on the back pages */
+function contactCard(c, i, big) {
+  const lines = [];
+  if (c.instagram) lines.push("📸 " + esc(c.instagram));
+  if (c.phone) lines.push("📞 " + esc(c.phone));
+  if (c.email) lines.push("✉️ " + esc(c.email));
+  if (c.other) lines.push("🔗 " + esc(c.other));
+  if (c.note) lines.push(`<em>${esc(t("ctNote"))} ${esc(c.note)}</em>`);
+  const canRm = big && (c.mine || (backend && backend.isOwner));
+  return `<div class="tag c${i % 4}"><div class="hello"><b>${esc(t("hello"))}</b><i>${esc(t("myName"))}</i></div>
+    <div class="nm">${esc(c.name)}</div><div class="det">${lines.join("<br>")}</div>
+    ${canRm ? `<button class="rm" type="button" data-rm="${esc(c.id)}">${esc(t("del"))}</button>` : ""}</div>`;
+}
+function renderContacts() {
+  const host = document.getElementById("tagsHost"); if (!host) return;
+  const list = DATA.contacts.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const mine = list.find(c => c.mine);
+  const lbl = document.getElementById("addMeLbl"); if (lbl) lbl.textContent = mine ? t("editMe") : t("addMe");
+  const sc = document.getElementById("signedCount"); if (sc) sc.textContent = list.length ? t("peopleCount")(list.length) : "";
+  const btn = document.getElementById("addMeBtn"); if (btn) btn.hidden = !(backend && backend.canWrite);
+  if (!list.length) { host.innerHTML = `<div class="empty-tags">${esc(t("nobody"))}</div>${stickerEl("camera", 50, 62, 18, -6)}`; return; }
+  const max = 6, shown = list.slice(-max);
+  host.innerHTML = `<div class="tags">${shown.map((c, i) => contactCard(c, i, false)).join("")}${list.length > max ? `<button class="more" type="button" data-tap="allcontacts">${esc(t("seeAll")(list.length))}</button>` : `<button class="more" type="button" data-tap="allcontacts" style="grid-column:auto">${esc(t("seeAll")(list.length))}</button>`}</div>`;
+  if (!$("#allContacts").hidden) renderAllContacts();
+}
+function renderAllContacts() {
+  const list = DATA.contacts.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  $("#acList").innerHTML = list.length ? list.map((c, i) => contactCard(c, i, true)).join("") : `<p class="nothing">${esc(t("nobody"))}</p>`;
+}
+
+/* =========================================================
+   Photo / video sheet
+   ========================================================= */
+let openIdx = -1;
+const EMOJI = ["❤️", "😍", "😂", "🔥", "🥂", "🌅", "🏐", "🎉", "🥳", "😎", "💃", "🍷"];
+function openSheet(id) {
+  const i = ITEMS.findIndex(x => x.id === id); if (i < 0) return;
+  openIdx = i; $("#sheet").hidden = false; document.body.style.overflow = "hidden";
+  $("#cName").value = store_get("meli25.name", "");
+  renderSheet(true);
+  setTimeout(() => $("#sheetClose").focus(), 30);
+}
+function closeSheet() {
+  const v = $("#mediaBox video"); if (v) v.pause();
+  $("#sheet").hidden = true; openIdx = -1; $("#mediaBox").innerHTML = "";
+}
+function fitMediaBox() {
+  const it = ITEMS[openIdx]; if (!it) return;
+  const wrap = $("#mediaWrap"); const W = wrap.clientWidth - 28, H = wrap.clientHeight - 28;
+  const a = (it.w && it.h) ? it.w / it.h : 1.5; let w = W, h = W / a; if (h > H) { h = H; w = H * a; }
+  const box = $("#mediaBox"); box.style.width = Math.max(50, w) + "px"; box.style.height = Math.max(50, h) + "px";
+}
+function renderSheet(full) {
+  const it = ITEMS[openIdx]; if (!it) return;
+  const box = $("#mediaBox");
+  if (full) {
+    box.className = "mediaBox" + (it.type === "video" ? " isvideo" : "");
+    box.innerHTML = it.type === "video"
+      ? `<video controls playsinline preload="metadata" poster="${esc(it.poster || it.s || "")}" src="${esc(it.src)}"></video><div class="stampLayer"></div>`
+      : `<img alt="" src="${esc(it.l || it.s)}"><div class="stampLayer"></div>`;
+    fitMediaBox();
+    const day = it.day ? dayLabel(it.day, { weekday: "long", month: "long", day: "numeric" }) : t("more");
+    $("#sheetWhen").textContent = (day.charAt(0).toUpperCase() + day.slice(1)) + (hhmm(it.t) ? " · " + hhmm(it.t) : "");
+    $("#sheetIdx").textContent = `${it.type === "video" ? t("video") : t("photo")} ${t("of")(openIdx + 1, ITEMS.length)}`;
+    $("#mPrev").disabled = openIdx <= 0; $("#mNext").disabled = openIdx >= ITEMS.length - 1;
+    // preload neighbours
+    [openIdx - 1, openIdx + 1].forEach(k => { const n = ITEMS[k]; if (n && n.type !== "video") { const im = new Image(); im.src = n.l || n.s; } });
+  }
+  $("#sheetBox").classList.toggle("readonly", !(backend && backend.canWrite));
+  // emoji
+  const layer = box.querySelector(".stampLayer");
+  const st = DATA.stamps.filter(s => s.item === it.id);
+  const canMod = backend && backend.isOwner;
+  layer.innerHTML = st.map(s => `<button type="button" class="stamp${(s.mine || canMod) ? " mine" : ""}" data-sid="${esc(s.id)}" style="left:${(s.x * 100).toFixed(2)}%;top:${(s.y * 100).toFixed(2)}%" ${(s.mine || canMod) ? `aria-label="${esc(t("del"))} ${esc(s.emoji)}"` : `tabindex="-1" aria-hidden="true"`}>${esc(s.emoji)}</button>`).join("");
+  // comments
+  const cs = DATA.comments.filter(c => c.item === it.id).sort((a, b) => a.ts - b.ts);
+  const thread = $("#thread");
+  const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
+  thread.innerHTML = cs.length ? cs.map(c => `<div class="cmt"><div class="who"><b>${esc(c.name)}</b><time>${esc(ago(c.ts))}</time>${(c.mine || canMod) ? `<button type="button" data-cdel="${esc(c.id)}">${esc(t("del"))}</button>` : ""}</div><p>${esc(c.text)}</p></div>`).join("")
+    : `<div class="nothing">${esc(t("noComments"))}</div>`;
+  if (full || atBottom) thread.scrollTop = thread.scrollHeight;
+}
+function stepSheet(d) { const n = openIdx + d; if (n < 0 || n >= ITEMS.length) return; const v = $("#mediaBox video"); if (v) v.pause(); openIdx = n; renderSheet(true); }
+
+async function placeStamp(emoji, x, y) {
+  if (!backend || !backend.canWrite) return;
+  const it = ITEMS[openIdx]; if (!it) return;
+  const mine = DATA.stamps.filter(s => s.item === it.id && s.mine).length;
+  if (mine >= 25) { toast(t("tooMany")); return; }
+  const name = ($("#cName").value || store_get("meli25.name", "")).trim().slice(0, 60);
+  try { await backend.addStamp({ item: it.id, emoji, x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, name }); const last = $("#mediaBox .stamp:last-child"); if (last) last.classList.add("pop"); }
+  catch (e) { toast(api_err(e)); }
+}
+const api_err = (e) => (e && e.code === "invalid_argument") ? t("readOnly") : t("failed");
+
+function setupTray() {
+  const tray = $("#tray");
+  tray.insertAdjacentHTML("beforeend", EMOJI.map(e => `<button type="button" data-emoji="${e}" aria-label="${e}"><span>${e}</span></button>`).join(""));
+  let drag = null;
+  tray.addEventListener("pointerdown", (ev) => {
+    const b = ev.target.closest("button[data-emoji]"); if (!b) return;
+    ev.preventDefault();
+    drag = { emoji: b.dataset.emoji, x0: ev.clientX, y0: ev.clientY, ghost: null, id: ev.pointerId };
+    b.setPointerCapture(ev.pointerId);
+  });
+  tray.addEventListener("pointermove", (ev) => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!drag.ghost && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) > 6) {
+      drag.ghost = document.createElement("div"); drag.ghost.className = "ghost"; drag.ghost.textContent = drag.emoji; document.body.appendChild(drag.ghost);
+    }
+    if (drag.ghost) { drag.ghost.style.left = ev.clientX + "px"; drag.ghost.style.top = ev.clientY + "px"; }
+  });
+  const end = (ev) => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (d.ghost) {
+      d.ghost.remove();
+      const r = $("#mediaBox").getBoundingClientRect();
+      const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      if (x >= 0 && x <= 1 && y >= 0 && y <= 1 && ev.type === "pointerup") placeStamp(d.emoji, x, y);
+    } else if (ev.type === "pointerup") {
+      // a tap drops it somewhere on the picture
+      const rr = rng(Date.now()); placeStamp(d.emoji, .15 + rr() * .7, .15 + rr() * .6);
+    }
+  };
+  tray.addEventListener("pointerup", end); tray.addEventListener("pointercancel", end);
+  tray.addEventListener("keydown", (ev) => { const b = ev.target.closest("button[data-emoji]"); if (b && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); const rr = rng(Date.now()); placeStamp(b.dataset.emoji, .15 + rr() * .7, .15 + rr() * .6); } });
+}
+
+/* =========================================================
+   Contacts form
+   ========================================================= */
+function openContactForm() {
+  if (!backend || !backend.canWrite) { toast(t("readOnly")); return; }
+  const mine = DATA.contacts.find(c => c.mine) || {};
+  $("#ctName").value = mine.name || store_get("meli25.name", "");
+  $("#ctInsta").value = mine.instagram || ""; $("#ctPhone").value = mine.phone || "";
+  $("#ctEmail").value = mine.email || ""; $("#ctOther").value = mine.other || ""; $("#ctNote").value = mine.note || "";
+  $("#ctRemove").hidden = !mine.id;
+  $("#contactSheet").hidden = false; setTimeout(() => $("#ctName").focus(), 30);
+}
+
+/* =========================================================
+   Wiring
+   ========================================================= */
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-t]").forEach(el => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v; });
+  $("#cText").placeholder = t("commentPh");
+  $("#lang-en").setAttribute("aria-pressed", LANG === "en"); $("#lang-hu").setAttribute("aria-pressed", LANG === "hu");
+  $("#loading").textContent = t("opening");
+}
+function setLang(l) {
+  if (l === LANG) return; LANG = l; store_set("meli25.lang", l); applyLang();
+  if (ITEMS.length) { const cur = pageFlip ? pageFlip.getCurrentPageIndex() : 0; buildPages(); renderChapters(); renderBook(cur); }
+  if (openIdx >= 0) renderSheet(true);
+}
+
+function onData(d) {
+  DATA.comments = d.comments || []; DATA.stamps = d.stamps || []; DATA.contacts = d.contacts || [];
+  refreshAllSnaps(); renderContacts();
+  if (openIdx >= 0) renderSheet(false);
+}
+
+function handleTap(el) {
+  const what = el.dataset.tap;
+  if (what === "open") openSheet(el.dataset.id);
+  else if (what === "contact") openContactForm();
+  else if (what === "allcontacts") { renderAllContacts(); $("#allContacts").hidden = false; setTimeout(() => $("#acClose").focus(), 30); }
+}
+function refreshWriteUI() {
+  $("#sheetBox").classList.toggle("readonly", !(backend && backend.canWrite));
+  const btn = document.getElementById("addMeBtn"); if (btn) btn.hidden = !(backend && backend.canWrite);
+}
+
+function wire() {
+  $("#lang-en").onclick = () => setLang("en"); $("#lang-hu").onclick = () => setLang("hu");
+  $("#prev").onclick = () => pageFlip && pageFlip.flipPrev("bottom");
+  $("#next").onclick = () => pageFlip && pageFlip.flipNext("bottom");
+  $("#scrub").addEventListener("input", (e) => { $("#pageLbl").textContent = t("page")(e.target.value, PAGES.length - 1); });
+  $("#scrub").addEventListener("change", (e) => goTo(+e.target.value));
+  $("#chapters").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) goTo(chapters[+b.dataset.k].page); });
+
+  // taps inside the book (dragging turns the page, a short tap opens things)
+  const stage = $("#stage"); let down = null;
+  stage.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  stage.addEventListener("pointerup", (e) => {
+    if (!down) return; const d = down; down = null;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || Date.now() - d.t > 600) return;
+    const el = e.target.closest("[data-tap]");
+    if (el) {
+      handleTap(el);
+    }
+  }, true);
+  stage.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-tap]")) { e.preventDefault(); handleTap(e.target); }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!$("#sheet").hidden) {
+      if (e.key === "Escape") closeSheet();
+      else if (e.target.matches("input, textarea")) return;
+      else if (e.key === "ArrowLeft") stepSheet(-1); else if (e.key === "ArrowRight") stepSheet(1);
+      return;
+    }
+    if (!$("#contactSheet").hidden) { if (e.key === "Escape") $("#contactSheet").hidden = true; return; }
+    if (!$("#allContacts").hidden) { if (e.key === "Escape") $("#allContacts").hidden = true; return; }
+    if (e.target.matches("input, textarea")) return;
+    if (e.key === "ArrowLeft" && pageFlip) pageFlip.flipPrev("bottom");
+    if (e.key === "ArrowRight" && pageFlip) pageFlip.flipNext("bottom");
+  });
+
+  // sheet
+  $("#sheetClose").onclick = closeSheet;
+  $("#sheet").addEventListener("click", (e) => { if (e.target === $("#sheet")) closeSheet(); });
+  $("#mPrev").onclick = () => stepSheet(-1); $("#mNext").onclick = () => stepSheet(1);
+  $("#mediaBox").addEventListener("click", async (e) => {
+    const b = e.target.closest(".stamp.mine"); if (!b) return;
+    const s = DATA.stamps.find(x => x.id === b.dataset.sid); if (!s) return;
+    try { await backend.removeStamp(s); } catch (err) { toast(api_err(err)); }
+  });
+  $("#thread").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cdel]"); if (!b) return;
+    const c = DATA.comments.find(x => x.id === b.dataset.cdel); if (!c) return;
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = LANG === "hu" ? "Biztos?" : "Sure?"; return; }
+    try { await backend.removeComment(c); toast(t("removed")); } catch (err) { toast(api_err(err)); }
+  });
+  $("#composeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#cName").value.trim(), text = $("#cText").value.trim();
+    if (!name) { toast(t("needName")); $("#cName").focus(); return; }
+    if (!text || openIdx < 0) return;
+    store_set("meli25.name", name);
+    const btn = $("#cSend"); btn.disabled = true;
+    try { await backend.addComment({ item: ITEMS[openIdx].id, name: name.slice(0, 60), text: text.slice(0, 1000) }); $("#cText").value = ""; toast(t("sentOk")); }
+    catch (err) { toast(api_err(err)); }
+    finally { btn.disabled = false; }
+  });
+  $("#cText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#composeForm").requestSubmit(); });
+  window.addEventListener("resize", () => { if (openIdx >= 0) fitMediaBox(); });
+
+  // contacts
+  $("#ctCancel").onclick = () => { $("#contactSheet").hidden = true; };
+  $("#contactSheet").addEventListener("click", (e) => { if (e.target === $("#contactSheet")) $("#contactSheet").hidden = true; });
+  $("#contactForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = { name: $("#ctName").value.trim().slice(0, 60), instagram: $("#ctInsta").value.trim().slice(0, 80), phone: $("#ctPhone").value.trim().slice(0, 40), email: $("#ctEmail").value.trim().slice(0, 120), other: $("#ctOther").value.trim().slice(0, 160), note: $("#ctNote").value.trim().slice(0, 200) };
+    if (!r.name) { $("#ctName").focus(); return; }
+    store_set("meli25.name", r.name);
+    try { await backend.saveContact(r); $("#contactSheet").hidden = true; toast(t("saved")); } catch (err) { toast(api_err(err)); }
+  });
+  $("#ctRemove").onclick = async () => { const mine = DATA.contacts.find(c => c.mine); if (!mine) return; try { await backend.removeContact(mine); $("#contactSheet").hidden = true; toast(t("removed")); } catch (err) { toast(api_err(err)); } };
+  $("#acClose").onclick = () => { $("#allContacts").hidden = true; };
+  $("#allContacts").addEventListener("click", async (e) => {
+    if (e.target === $("#allContacts")) { $("#allContacts").hidden = true; return; }
+    const b = e.target.closest("[data-rm]"); if (!b) return;
+    const c = DATA.contacts.find(x => String(x.id) === b.dataset.rm); if (!c) return;
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = LANG === "hu" ? "Biztos?" : "Sure?"; return; }
+    try { await backend.removeContact(c); toast(t("removed")); } catch (err) { toast(api_err(err)); }
+  });
+}
+
+async function pickBackend() {
+  const cfg = window.PARTY_CONFIG || {};
+  if (cfg.supabaseUrl && cfg.supabaseKey) { try { return await supabaseBackend(cfg); } catch (e) { /* fall through */ } }
+  if (window.claude && typeof window.claude.use === "function") {
+    try { const b = await claudeBackend(); if (b) return b; } catch (e) { /* fall through */ }
+    return { mode: "none", canWrite: false, isOwner: false, subscribe() { setStatus(t("readOnly")); } };
+  }
+  const b = localBackend(); setStatus(t("localMode")); return b;
+}
+
+async function boot() {
+  applyLang(); setupTray(); wire();
+  try {
+    const res = await fetch("media/manifest.json", { cache: "no-cache" });
+    const man = await res.json();
+    ITEMS = (man.items || []).slice().sort((a, b) => (a.t || "9999").localeCompare(b.t || "9999") || a.id.localeCompare(b.id));
+  } catch (e) { $("#loading").textContent = t("noMedia"); return; }
+  ITEMS.forEach(it => BYID.set(it.id, it));
+  buildPages(); renderChapters(); renderBook(0);
+  setStatus(t("loadingData"));
+  backend = await pickBackend();
+  backend.subscribe(onData);
+  refreshWriteUI(); renderContacts();
+  if (backend.mode === "local") setStatus(t("localMode"));
+}
+boot();
+</script>
+</body>
+</html>
