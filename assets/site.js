@@ -54,6 +54,22 @@
       ".bb...pp.",
       "bb.....pp"
     ],
+    trophy: [
+      "..oooooooooo..",
+      "oooyywyyyyyooo",
+      "o.oyywyyyyyo.o",
+      "o.oyywyyyyyo.o",
+      ".ooyyyyyyyyoo.",
+      "...oyyyyyyo...",
+      "....oyyyyo....",
+      ".....oyyo.....",
+      "......oo......",
+      "......oo......",
+      ".....oyyo.....",
+      "...oooooooo...",
+      "...obbbbbbo...",
+      "...oooooooo..."
+    ],
     cell: [
       "....oooooo....",
       "..ooccccccoo..",
