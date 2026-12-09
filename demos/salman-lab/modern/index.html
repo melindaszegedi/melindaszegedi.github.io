@@ -1,0 +1,1420 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Salman Lab Modern</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Mono:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a bento board. Every section is a set of tiles of different sizes; colour marks the tile that matters most. */
+:root {
+  --canvas: #E8EAF0; --tile: #FFFFFF; --tile-2: #F2F3F7; --ink: #0E1120; --muted: #586074; --line: #D8DCE5;
+  --deep: #1F2A9C; --deep-ink: #FFFFFF; --deep-muted: #C3C8F5;
+  --coral: #FF5A4F; --coral-ink: #170707; --sun: #FFCB47; --sun-ink: #1A1400; --mint: #9FE3CB; --mint-ink: #08241A; --indigo: #2B37B8;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-xl: 30px; --r-l: 22px; --r-m: 14px;
+  --sl-bg: var(--canvas); --sl-surface: var(--tile); --sl-surface-2: var(--tile-2); --sl-fg: var(--ink); --sl-muted: var(--muted); --sl-line: var(--line);
+  --sl-accent: var(--indigo); --sl-accent-fg: #FFFFFF; --sl-danger: #C4321E; --sl-radius: 12px; --sl-radius-lg: 26px;
+  --sl-font: var(--f-body); --sl-font-display: var(--f-display); --sl-font-mono: var(--f-mono);
+  --sl-scrim: rgba(14, 17, 32, .42); --sl-shadow: 0 30px 80px rgba(14, 17, 32, .25);
+  --cv-bg: #F2F3F7; --cv-a: var(--coral); --cv-b: var(--indigo); --cv-line: #CED3DF; --cv-lane: #E3E6EE; --cv-cell: #DDE2F4;
+  --av-s: 80%; --av-l: 80%; --av-tl: 22%;
+  --nvu-lumen: #FFE3E0; --nvu-rbc: #FF5A4F; --nvu-endo: #C3C9F7; --nvu-nuc: #2B37B8; --nvu-tj: #0E1120; --nvu-peri: #FFCB47;
+  --nvu-astro: #9FE3CB; --nvu-aqp4: #2B37B8; --nvu-neuron: #B79CFF; --nvu-micro: #FF9F6B; --nvu-stroke: #9097AA; --nvu-glow: rgba(43, 55, 184, .4);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --canvas: #0A0C13; --tile: #141823; --tile-2: #1B2030; --ink: #F1F3F9; --muted: #9CA3B6; --line: #272D3F;
+  --deep: #222C82; --deep-muted: #AEB5F0; --coral: #FF6B60; --sun: #FFD166; --mint: #74D6B4; --indigo: #8792FF;
+  --sl-accent-fg: #0A0C13; --sl-danger: #FF8A7A; --sl-scrim: rgba(0, 0, 0, .62); --sl-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+  --cv-bg: #1B2030; --cv-line: #2F3650; --cv-lane: #222839; --cv-cell: #252C46; --av-s: 55%; --av-l: 30%; --av-tl: 88%;
+  --nvu-lumen: #3A1C1C; --nvu-rbc: #FF6B60; --nvu-endo: #3C4590; --nvu-nuc: #C3C9F7; --nvu-tj: #F1F3F9; --nvu-peri: #E0B34A;
+  --nvu-astro: #3E9C7C; --nvu-aqp4: #C3C9F7; --nvu-neuron: #8C72E0; --nvu-micro: #E08550; --nvu-stroke: #5A6178; --nvu-glow: rgba(135, 146, 255, .5);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --canvas: #0A0C13; --tile: #141823; --tile-2: #1B2030; --ink: #F1F3F9; --muted: #9CA3B6; --line: #272D3F;
+  --deep: #222C82; --deep-muted: #AEB5F0; --coral: #FF6B60; --sun: #FFD166; --mint: #74D6B4; --indigo: #8792FF;
+  --sl-accent-fg: #0A0C13; --sl-danger: #FF8A7A; --sl-scrim: rgba(0, 0, 0, .62); --sl-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+  --cv-bg: #1B2030; --cv-line: #2F3650; --cv-lane: #222839; --cv-cell: #252C46; --av-s: 55%; --av-l: 30%; --av-tl: 88%;
+  --nvu-lumen: #3A1C1C; --nvu-rbc: #FF6B60; --nvu-endo: #3C4590; --nvu-nuc: #C3C9F7; --nvu-tj: #F1F3F9; --nvu-peri: #E0B34A;
+  --nvu-astro: #3E9C7C; --nvu-aqp4: #C3C9F7; --nvu-neuron: #8C72E0; --nvu-micro: #E08550; --nvu-stroke: #5A6178; --nvu-glow: rgba(135, 146, 255, .5);
+  color-scheme: dark;
+}
+/* Shared component styles. Each site sets the --sl-*, --cv-*, --av-* and --nvu-* tokens. */
+html.sl-lock { overflow: hidden; }
+.sl-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center; background: var(--sl-scrim); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding-top: env(safe-area-inset-top, 0px); }
+@media (min-width: 760px) { .sl-overlay { align-items: center; padding: 32px; } }
+.sl-sheet { background: var(--sl-surface); color: var(--sl-fg); width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; border: 1px solid var(--sl-line); border-radius: var(--sl-radius-lg) var(--sl-radius-lg) 0 0; box-shadow: var(--sl-shadow); font-family: var(--sl-font); animation: sl-up .22s ease-out; }
+.sl-sheet--wide { max-width: 860px; }
+@media (min-width: 760px) { .sl-sheet { border-radius: var(--sl-radius-lg); } }
+@keyframes sl-up { from { transform: translateY(14px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sl-sheet { animation: none; } }
+.sl-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px max(18px, env(safe-area-inset-right, 0px)) 14px max(18px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--sl-line); }
+.sl-sheet__title { margin: 0; font: 600 1rem/1.3 var(--sl-font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--sl-muted); }
+.sl-x { appearance: none; border: 1px solid var(--sl-line); background: transparent; color: var(--sl-fg); width: 36px; height: 36px; border-radius: 999px; cursor: pointer; font-size: 14px; flex: none; }
+.sl-x:hover { background: var(--sl-surface-2); }
+.sl-sheet__body { overflow: auto; padding: 20px max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); overscroll-behavior: contain; }
+.sl-sheet :focus-visible, .sl-overlay :focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+
+.sl-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 14px; border-radius: var(--sl-radius); border: 1px solid var(--sl-line); background: var(--sl-surface); color: var(--sl-fg); font: 500 .9rem/1.2 var(--sl-font); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.sl-btn:hover { background: var(--sl-surface-2); }
+.sl-btn:disabled { opacity: .55; cursor: progress; }
+.sl-btn--primary { background: var(--sl-accent); border-color: var(--sl-accent); color: var(--sl-accent-fg); }
+.sl-btn--primary:hover { background: var(--sl-accent); filter: brightness(1.08); }
+.sl-btn--ghost { background: transparent; }
+.sl-btn--danger { color: var(--sl-danger); }
+.sl-link { appearance: none; border: 0; background: none; padding: 0; color: var(--sl-accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.sl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+.sl-row--end { justify-content: flex-end; }
+.sl-muted { color: var(--sl-muted); }
+.sl-fine { color: var(--sl-muted); font-size: .82rem; line-height: 1.5; margin: 8px 0; }
+.sl-mono { font-family: var(--sl-font-mono); font-size: .85em; word-break: break-all; }
+.sl-h3 { font: 600 .8rem/1.3 var(--sl-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--sl-muted); margin: 24px 0 8px; }
+.sl-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--sl-accent); color: var(--sl-accent-fg); font: 600 .7rem/1.4 var(--sl-font-mono); letter-spacing: .05em; text-transform: uppercase; }
+.sl-chip--soft { background: var(--sl-surface-2); color: var(--sl-fg); text-transform: none; letter-spacing: 0; }
+.sl-note { border: 1px solid var(--sl-line); background: var(--sl-surface-2); border-radius: var(--sl-radius); padding: 4px 16px; line-height: 1.55; }
+.sl-err { color: var(--sl-danger); font-weight: 500; margin: 8px 0; }
+
+.sl-av { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: hsl(var(--h) var(--av-s) var(--av-l)); color: hsl(var(--h) 45% var(--av-tl)); font-family: var(--sl-font-mono); font-weight: 600; letter-spacing: .02em; }
+.sl-av-img { width: 40px; height: 40px; border-radius: 50%; flex: none; object-fit: cover; background: var(--sl-surface-2); }
+.sl-meline { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sl-meline small { display: block; color: var(--sl-muted); }
+.sl-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--sl-line); margin: 0 -4px 16px; padding: 0 4px; scrollbar-width: none; }
+.sl-tab { appearance: none; border: 0; background: none; color: var(--sl-muted); font: 500 .88rem/1 var(--sl-font); padding: 12px 10px; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.sl-tab[aria-selected="true"] { color: var(--sl-fg); border-bottom-color: var(--sl-accent); }
+.sl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.sl-stats div { border: 1px solid var(--sl-line); border-radius: var(--sl-radius); padding: 12px; }
+.sl-stats b { display: block; font: 600 1.6rem/1 var(--sl-font-display); font-variant-numeric: tabular-nums; }
+.sl-stats span { color: var(--sl-muted); font-size: .8rem; }
+
+.sl-form { display: grid; gap: 14px; }
+.sl-field { display: grid; gap: 6px; min-width: 0; }
+.sl-field label, .sl-fieldset legend { font: 600 .82rem/1.3 var(--sl-font); color: var(--sl-fg); }
+.sl-field label small, .sl-fieldset legend small { font-weight: 400; color: var(--sl-muted); }
+.sl-field input, .sl-field textarea, .sl-field select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); background: var(--sl-bg); color: var(--sl-fg); font: 400 .95rem/1.45 var(--sl-font); }
+.sl-field textarea { resize: vertical; }
+.sl-field input:focus, .sl-field textarea:focus, .sl-field select:focus { outline: 2px solid var(--sl-accent); outline-offset: 0; border-color: transparent; }
+.sl-fieldset { border: 1px solid var(--sl-line); border-radius: var(--sl-radius); padding: 10px 14px 14px; margin: 0; min-width: 0; }
+.sl-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.sl-check { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; }
+
+.sl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.sl-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--sl-line); border-radius: var(--sl-radius); }
+.sl-mine > span:first-child { min-width: 0; flex: 1 1 260px; }
+.sl-mine small { display: block; }
+.sl-mine .sl-row { margin: 0; }
+.sl-board { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.sl-notice { padding: 12px 14px; border-left: 3px solid var(--sl-line); background: var(--sl-surface-2); border-radius: 0 var(--sl-radius) var(--sl-radius) 0; }
+.sl-notice.is-pinned { border-left-color: var(--sl-accent); }
+.sl-notice p { margin: 0 0 6px; line-height: 1.5; }
+
+.sl-read__cover { display: block; width: 100%; aspect-ratio: 16 / 7; max-width: 100%; border-radius: var(--sl-radius); margin-bottom: 18px; }
+.sl-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--sl-muted); font: 500 .8rem/1.3 var(--sl-font-mono); margin: 0 0 10px; }
+.sl-read__title { font: 700 clamp(1.5rem, 4vw, 2.2rem)/1.15 var(--sl-font-display); margin: 0 0 16px; text-wrap: balance; letter-spacing: -0.01em; }
+.sl-byline { appearance: none; border: 0; background: none; color: inherit; padding: 0; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; text-align: left; font: inherit; cursor: pointer; }
+.sl-byline strong, .sl-byline small { display: block; }
+.sl-byline small { color: var(--sl-muted); }
+.sl-prose { font: 400 1.02rem/1.68 var(--sl-font); max-width: 68ch; }
+.sl-prose h3 { font: 650 1.2rem/1.3 var(--sl-font-display); margin: 1.4em 0 .4em; }
+.sl-prose h4 { font: 600 1rem/1.3 var(--sl-font); margin: 1.2em 0 .3em; }
+.sl-prose a { color: var(--sl-accent); }
+.sl-prose blockquote { margin: 1em 0; padding: 4px 16px; border-left: 3px solid var(--sl-accent); color: var(--sl-muted); }
+.sl-prose code { font-family: var(--sl-font-mono); font-size: .88em; background: var(--sl-surface-2); padding: 1px 5px; border-radius: 4px; }
+.sl-lede { font-size: 1.12rem; color: var(--sl-muted); }
+.sl-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-share { border-top: 1px solid var(--sl-line); margin-top: 22px; padding-top: 6px; }
+.sl-share__h { font: 600 .8rem/1.3 var(--sl-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--sl-muted); margin: 12px 0 10px; }
+.sl-share__grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.sl-person { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.sl-person__role { font-weight: 600; margin: 0 0 4px; }
+.sl-person p { margin: 0; }
+
+.sl-toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 300; background: var(--sl-fg); color: var(--sl-bg); padding: 10px 16px; border-radius: 999px; font: 500 .9rem/1.2 var(--sl-font); transition: .2s ease; max-width: calc(100vw - 32px); }
+.sl-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* cover art */
+.sl-cover .cv-bg { fill: var(--cv-bg); }
+.sl-cover .cv-a { fill: var(--cv-a); }
+.sl-cover .cv-b { fill: var(--cv-b); }
+.sl-cover .cv-line { fill: none; stroke: var(--cv-line); stroke-width: 2; }
+.sl-cover .cv-lane { fill: var(--cv-lane); }
+.sl-cover .cv-cell { fill: var(--cv-cell); }
+.sl-cover .cv-grid { stroke: var(--cv-line); stroke-width: 1.5; }
+.sl-cover .cv-stroke-a { stroke: var(--cv-a); stroke-width: 3; stroke-linejoin: round; }
+.sl-cover .cv-stroke-b { stroke: var(--cv-b); stroke-width: 1.5; opacity: .7; }
+
+/* neurovascular unit explainer */
+.nvu { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+@media (max-width: 760px) { .nvu { grid-template-columns: minmax(0, 1fr); } }
+.nvu-svg { width: 100%; height: auto; display: block; max-width: 100%; }
+.nvu-bm { fill: none; stroke: var(--nvu-stroke); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.nvu-g { cursor: pointer; transition: opacity .2s, filter .2s; }
+.nvu[data-active] .nvu-g:not(.is-on) { opacity: .38; }
+.nvu-g.is-on { filter: drop-shadow(0 0 6px var(--nvu-glow)); }
+.nvu-proc { fill: none; stroke-width: 5; stroke-linecap: round; }
+.nvu-axon { stroke-width: 3; stroke-dasharray: 2 6; }
+.nvu-lumen .nvu-fill { fill: var(--nvu-lumen); }
+.nvu-rbc { fill: var(--nvu-rbc); }
+.nvu-endo .nvu-fill { fill: var(--nvu-endo); }
+.nvu-nuc { fill: var(--nvu-nuc); }
+.nvu-tj { stroke: var(--nvu-tj); stroke-width: 3; }
+.nvu-peri .nvu-fill { fill: var(--nvu-peri); }
+.nvu-peri .nvu-nuc { fill: var(--nvu-nuc); }
+.nvu-astro .nvu-fill { fill: var(--nvu-astro); }
+.nvu-astro .nvu-proc { stroke: var(--nvu-astro); }
+.nvu-dot { fill: var(--nvu-aqp4); }
+.nvu-neuron .nvu-fill { fill: var(--nvu-neuron); }
+.nvu-neuron .nvu-proc { stroke: var(--nvu-neuron); }
+.nvu-micro .nvu-fill { fill: var(--nvu-micro); }
+.nvu-micro .nvu-proc { stroke: var(--nvu-micro); stroke-width: 3; }
+.nvu-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.nvu-key { appearance: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid var(--sl-line); background: transparent; color: var(--sl-fg); border-radius: 999px; font: 500 .82rem/1 var(--sl-font); cursor: pointer; }
+.nvu-key[aria-selected="true"] { border-color: var(--sl-fg); background: var(--sl-surface-2); }
+.nvu-sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.nvu-sw-lumen { background: var(--nvu-rbc); } .nvu-sw-endo { background: var(--nvu-endo); } .nvu-sw-peri { background: var(--nvu-peri); } .nvu-sw-astro { background: var(--nvu-astro); } .nvu-sw-aqp4 { background: var(--nvu-aqp4); } .nvu-sw-neuron { background: var(--nvu-neuron); } .nvu-sw-micro { background: var(--nvu-micro); }
+.nvu-card { min-height: 9.5em; }
+.nvu-name { font: 650 1.25rem/1.2 var(--sl-font-display); margin: 0 0 8px; }
+.nvu-text { margin: 0; line-height: 1.6; color: var(--sl-muted); max-width: 46ch; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { background: var(--canvas); color: var(--ink); font: 400 1rem/1.55 var(--f-body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--canvas); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--indigo); outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.k { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+
+/* nav pill */
+.navbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; padding-top: 12px; }
+.pill { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; background: color-mix(in srgb, var(--tile) 86%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 10px 30px rgba(14, 17, 32, .08); }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 750 1.08rem/1 var(--f-display); letter-spacing: -.02em; white-space: nowrap; }
+.logo i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--coral) 0 34%, transparent 36%), conic-gradient(var(--indigo) 0 25%, var(--mint) 0 50%, var(--sun) 0 75%, var(--indigo) 0); flex: none; }
+.links { display: flex; align-items: center; gap: 2px; }
+.links a { text-decoration: none; font: 600 .88rem/1 var(--f-body); padding: 10px 12px; border-radius: 999px; }
+.links a:hover { background: var(--tile-2); }
+.links .login { background: var(--ink); color: var(--canvas); padding: 11px 18px; margin-left: 6px; }
+.links .login:hover { background: var(--coral); color: var(--coral-ink); }
+.menu { display: none; appearance: none; border: 0; background: var(--ink); color: var(--canvas); font: 600 .88rem/1 var(--f-body); padding: 11px 18px; border-radius: 999px; cursor: pointer; }
+@media (max-width: 1060px) {
+  .menu { display: inline-flex; }
+  .links { display: none; position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: calc(100% + 8px); flex-direction: column; align-items: stretch; gap: 2px; padding: 10px; background: var(--tile); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--sl-shadow); }
+  .links.is-open { display: flex; }
+  .links a { padding: 14px 16px; font-size: 1rem; }
+  .links .login { margin: 6px 0 0; text-align: center; }
+}
+
+/* bento */
+.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.tile { background: var(--tile); border-radius: var(--r-xl); padding: clamp(20px, 2.6vw, 32px); min-width: 0; position: relative; overflow: hidden; }
+.tile--deep { background: var(--deep); color: var(--deep-ink); }
+.tile--coral { background: var(--coral); color: var(--coral-ink); }
+.tile--sun { background: var(--sun); color: var(--sun-ink); }
+.tile--mint { background: var(--mint); color: var(--mint-ink); }
+.tile--line { background: transparent; border: 1.5px solid var(--line); }
+.s12 { grid-column: span 12; } .s8 { grid-column: span 8; } .s7 { grid-column: span 7; } .s6 { grid-column: span 6; } .s5 { grid-column: span 5; } .s4 { grid-column: span 4; } .s3 { grid-column: span 3; } .s2 { grid-column: span 2; }
+@media (max-width: 1020px) { .s7, .s5, .s8, .s4 { grid-column: span 12; } .s6 { grid-column: span 12; } .s3 { grid-column: span 6; } .s2 { grid-column: span 6; } }
+@media (max-width: 560px) { .s3, .s2 { grid-column: span 12; } }
+
+/* hero */
+.hero { padding-top: 18px; }
+.hero h1 { font: 780 clamp(2.5rem, 6.6vw, 5.4rem)/.94 var(--f-display); letter-spacing: -.035em; margin: 18px 0 18px; text-wrap: balance; }
+.hero h1 span { color: var(--sun); }
+.hero .sub { font-size: clamp(1.02rem, 1.4vw, 1.18rem); color: var(--deep-muted); max-width: 44ch; margin: 0 0 26px; }
+.hero-a { grid-row: span 2; display: flex; flex-direction: column; justify-content: space-between; min-height: 480px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.b { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 22px; border-radius: 999px; font: 650 .95rem/1 var(--f-body); text-decoration: none; border: 0; cursor: pointer; }
+.b--light { background: var(--deep-ink); color: var(--deep); }
+.b--light:hover { background: var(--sun); color: var(--sun-ink); }
+.b--ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+.b--ink { background: var(--ink); color: var(--canvas); }
+.b--ink:hover { background: var(--indigo); color: #fff; }
+.vessel-tile { padding: 0; background: var(--tile); display: flex; flex-direction: column; }
+.vessel-tile .cap { padding: 18px 24px 20px; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+.vessel-tile .cap b { font: 700 1.05rem/1.2 var(--f-display); }
+.vessel { width: 100%; height: auto; display: block; flex: 1; background: var(--tile-2); }
+.rbc { animation: flow 5.5s linear infinite; }
+@keyframes flow { from { transform: translateX(-120px); } to { transform: translateX(640px); } }
+.wall { animation: pulse 1.1s ease-in-out infinite; transform-origin: 50% 50%; transform-box: fill-box; }
+@keyframes pulse { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(1.04); } }
+.live { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: blink 1.1s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.stat { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 160px; }
+.stat b { font: 800 clamp(2.6rem, 4.6vw, 3.6rem)/.9 var(--f-display); letter-spacing: -.04em; }
+.stat p { margin: 0; font-weight: 600; font-size: .92rem; line-height: 1.35; }
+.s2.stat b { font-size: clamp(2rem, 3.2vw, 2.8rem); }
+.pc--more { grid-column: span 2; flex-direction: row; align-items: center; gap: 18px; padding: 18px 22px; }
+.pc--more .plus { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--tile-2); font: 800 1.4rem/1 var(--f-display); color: var(--ink); flex: none; }
+@media (max-width: 460px) { .pc--more { grid-column: span 1; } }
+.stack { display: flex; }
+.stack .sl-av { border: 3px solid var(--tile); margin-left: -10px; }
+.stack .sl-av:first-child { margin-left: 0; }
+.latest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; align-items: center; }
+@media (max-width: 640px) { .latest { grid-template-columns: minmax(0, 1fr); } }
+.latest .sl-cover { width: 100%; height: auto; aspect-ratio: 4 / 3; max-width: 100%; display: block; border-radius: var(--r-l); }
+.latest h3 { font: 720 clamp(1.3rem, 2.3vw, 1.8rem)/1.08 var(--f-display); letter-spacing: -.02em; margin: 10px 0 10px; text-wrap: balance; }
+.latest p { margin: 0 0 16px; color: var(--muted); }
+.q { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+.q p { font: 650 clamp(1.15rem, 1.8vw, 1.4rem)/1.2 var(--f-display); letter-spacing: -.015em; margin: 0; }
+
+/* marquee */
+.marquee { overflow: hidden; margin: 14px 0 0; border-radius: 999px; background: var(--ink); color: var(--canvas); padding: 14px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee__in { display: flex; gap: 42px; width: max-content; animation: slide 40s linear infinite; font: 600 .95rem/1 var(--f-display); white-space: nowrap; }
+.marquee__in span::before { content: "✳"; margin-right: 42px; color: var(--sun); }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* sections */
+.sec { padding-block: clamp(56px, 8vw, 110px) 0; scroll-margin-top: 80px; }
+.sec-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin: 0 0 22px; }
+.sec-h h2 { font: 800 clamp(2.2rem, 5.4vw, 4.2rem)/.95 var(--f-display); letter-spacing: -.04em; margin: 8px 0 0; }
+.sec-h .k { color: var(--muted); }
+.big-p { font: 600 clamp(1.25rem, 2.2vw, 1.75rem)/1.25 var(--f-display); letter-spacing: -.015em; margin: 0 0 18px; text-wrap: balance; }
+.tile p.m { color: var(--muted); margin: 0 0 1em; max-width: 62ch; }
+.theme { display: flex; flex-direction: column; gap: 14px; min-height: 250px; }
+.theme svg { width: 56px; height: 56px; }
+.theme h3 { font: 720 1.2rem/1.15 var(--f-display); letter-spacing: -.01em; margin: auto 0 0; }
+.theme p { margin: 0; font-size: .92rem; opacity: .86; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+@media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.steps li { background: var(--tile-2); border-radius: var(--r-l); padding: 16px; position: relative; }
+.steps li::after { content: "→"; position: absolute; right: -10px; top: 18px; z-index: 1; font: 700 1rem/1 var(--f-display); color: var(--muted); }
+.steps li:last-child::after { content: none; }
+@media (max-width: 900px) { .steps li::after { content: "↓"; right: 18px; top: auto; bottom: -12px; } }
+.steps b { display: block; font: 700 1rem/1.2 var(--f-display); margin: 8px 0 6px; }
+.steps p { margin: 0; font-size: .86rem; color: var(--muted); line-height: 1.45; }
+.steps .k { color: var(--indigo); }
+
+/* team */
+.pi-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 640px) { .pi-tile { grid-template-columns: minmax(0, 1fr); } }
+.pi-tile h3 { font: 780 clamp(1.6rem, 3vw, 2.4rem)/1 var(--f-display); letter-spacing: -.03em; margin: 8px 0 6px; }
+.pi-tile .role { color: var(--deep-muted); margin: 0 0 14px; font-weight: 600; }
+.pi-tile p.bio { color: var(--deep-muted); margin: 0 0 12px; max-width: 62ch; }
+.pi-tile .sl-av { border-radius: 28px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.pc { appearance: none; border: 0; text-align: left; font: inherit; color: inherit; background: var(--tile); border-radius: var(--r-l); padding: 14px 14px 18px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; transition: transform .18s ease, box-shadow .18s ease; }
+.pc:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(14, 17, 32, .12); }
+.pc .face { aspect-ratio: 1 / 1; max-width: 100%; border-radius: 16px; display: grid; place-items: center; font: 800 2.4rem/1 var(--f-display); letter-spacing: -.03em; background: hsl(var(--h) var(--av-s) var(--av-l)); color: hsl(var(--h) 45% var(--av-tl)); position: relative; overflow: hidden; }
+.pc .face::after { content: ""; position: absolute; width: 70%; height: 70%; border-radius: 50%; right: -24%; bottom: -24%; background: hsl(calc(var(--h) + 40) var(--av-s) calc(var(--av-l) - 8%)); opacity: .7; }
+.pc b { font: 700 1.02rem/1.2 var(--f-display); }
+.pc small { display: block; color: var(--muted); font-size: .84rem; margin-top: 2px; }
+.pc--vac { background: transparent; border: 1.5px dashed var(--line); color: var(--muted); }
+.pc--vac .face { background: var(--tile-2); color: var(--muted); font-size: 1.6rem; }
+.pc--vac .face::after { content: none; }
+.awards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.awards li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); font-size: .92rem; }
+.awards li:last-child { border-bottom: 0; }
+.awards .y { font-family: var(--f-mono); font-variant-numeric: tabular-nums; opacity: .7; }
+.awards small { display: block; opacity: .72; }
+
+/* mission */
+.mission-tile h3 { font: 800 clamp(1.8rem, 4.2vw, 3.4rem)/1 var(--f-display); letter-spacing: -.035em; margin: 14px 0 0; text-wrap: balance; max-width: 18ch; }
+.value h4 { font: 720 1.15rem/1.2 var(--f-display); margin: 26px 0 8px; }
+.value p { margin: 0; color: var(--muted); font-size: .94rem; }
+.value .dot { width: 34px; height: 34px; border-radius: 50%; }
+
+/* pubs */
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp { appearance: none; border: 0; background: var(--tile); color: var(--ink); padding: 10px 14px; border-radius: 999px; font: 600 .84rem/1 var(--f-body); cursor: pointer; }
+.pp[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
+.search { flex: 1 1 200px; max-width: 320px; min-width: 0; padding: 11px 16px; border-radius: 999px; border: 0; background: var(--tile); color: var(--ink); font: 500 .9rem/1 var(--f-body); }
+.pubs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .pubs { grid-template-columns: minmax(0, 1fr); } }
+.pub { background: var(--tile); border-radius: var(--r-l); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.pub .top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.pub .yr { font: 800 2rem/1 var(--f-display); letter-spacing: -.04em; color: var(--indigo); font-variant-numeric: tabular-nums; }
+.pub .jr { font: 500 .74rem/1.3 var(--f-mono); color: var(--muted); text-align: right; text-transform: uppercase; letter-spacing: .04em; max-width: 60%; }
+.pub h3 { font: 680 1.08rem/1.28 var(--f-display); margin: 0; letter-spacing: -.005em; }
+.pub .au { margin: 0; color: var(--muted); font-size: .84rem; }
+.pub details { background: var(--tile-2); border-radius: var(--r-m); padding: 10px 14px; font-size: .9rem; }
+.pub summary { cursor: pointer; font-weight: 650; }
+.pub details p { margin: 8px 0 2px; }
+.pub .act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.mini { appearance: none; display: inline-flex; align-items: center; border: 1.5px solid var(--line); background: transparent; color: var(--ink); padding: 7px 12px; border-radius: 999px; font: 600 .8rem/1 var(--f-body); text-decoration: none; cursor: pointer; }
+.mini:hover { border-color: var(--ink); }
+.tagdot { display: inline-flex; align-items: center; gap: 5px; font: 500 .72rem/1 var(--f-mono); color: var(--muted); }
+.tagdot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+.badge { font: 500 .68rem/1 var(--f-mono); background: var(--sun); color: var(--sun-ink); padding: 4px 8px; border-radius: 999px; }
+
+/* news */
+.news { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 960px) { .news { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .news { grid-template-columns: minmax(0, 1fr); } }
+.nc { background: var(--tile); border-radius: var(--r-l); overflow: hidden; display: flex; flex-direction: column; transition: transform .18s ease; }
+.nc:hover { transform: translateY(-3px); }
+.nc .sl-cover { width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; display: block; }
+.nc .in { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.nc h3 { margin: 0; font: 700 1.12rem/1.2 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
+.nc h3 button { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.nc h3 button::after { content: ""; position: absolute; inset: 0; }
+.nc { position: relative; }
+.nc p { margin: 0; color: var(--muted); font-size: .9rem; }
+.nc .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 500 .74rem/1.2 var(--f-mono); color: var(--muted); }
+.nc .cat { background: var(--tile-2); color: var(--ink); padding: 4px 9px; border-radius: 999px; }
+.nc .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; position: relative; z-index: 1; }
+.nc .by { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; min-width: 0; }
+.nc--big { grid-column: span 2; flex-direction: row; }
+.nc--big .sl-cover { width: 50%; aspect-ratio: auto; height: 100%; min-height: 280px; }
+.nc--big h3 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+@media (max-width: 600px) { .nc--big { grid-column: span 1; flex-direction: column; } .nc--big .sl-cover { width: 100%; aspect-ratio: 16 / 9; min-height: 0; } }
+.member-only { display: none !important; }
+html[data-sl-phase="member"] .member-only { display: inline-flex !important; }
+.more { display: flex; justify-content: center; margin-top: 18px; }
+
+/* outreach + donate */
+.oc { display: flex; flex-direction: column; gap: 10px; text-decoration: none; min-height: 200px; transition: transform .18s ease; }
+.oc:hover { transform: translateY(-3px); }
+.oc h3 { font: 720 1.2rem/1.15 var(--f-display); margin: auto 0 0; }
+.oc p { margin: 0; color: var(--muted); font-size: .9rem; }
+.give h3 { font: 800 clamp(2rem, 4.8vw, 3.8rem)/.95 var(--f-display); letter-spacing: -.04em; margin: 12px 0 16px; max-width: 14ch; }
+.give p { max-width: 54ch; }
+.give .cta .b--ink:hover { background: var(--ink); filter: brightness(1.4); }
+.uses { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.uses li { background: var(--tile-2); border-radius: var(--r-m); padding: 14px 16px; }
+.uses b { display: block; font-family: var(--f-display); }
+.uses span { color: var(--muted); font-size: .9rem; }
+
+/* footer */
+footer { padding-block: clamp(56px, 8vw, 110px) calc(24px + env(safe-area-inset-bottom, 0px)); }
+.ft h4 { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.ft ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .92rem; }
+.ft a { color: var(--ink); }
+.ft .wordmark { font: 800 clamp(3rem, 12vw, 9rem)/.85 var(--f-display); letter-spacing: -.05em; margin: 28px 0 0; color: var(--ink); opacity: .08; white-space: nowrap; overflow: hidden; }
+.mail { font: 500 .9rem/1.3 var(--f-mono); word-break: break-all; }
+</style>
+
+<div class="navbar wrap">
+  <div class="pill">
+    <a class="logo" href="#top"><i aria-hidden="true"></i>Salman Lab</a>
+    <button class="menu" type="button" id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#about">About us</a><a href="#team">Team</a><a href="#mission">Mission</a><a href="#publications">Publications</a><a href="#news">News</a><a href="#outreach">Outreach</a><a href="#donate">Donation</a>
+      <a href="#login" class="login" data-sl="login" data-sl-auth-label>Login</a>
+    </nav>
+  </div>
+</div>
+
+<main id="top" class="wrap">
+  <section class="hero board" aria-label="Introduction">
+    <div class="tile tile--deep s7 hero-a">
+      <div>
+        <p class="k">University of Oxford · DPAG · Kavli Institute</p>
+        <h1>The brain&rsquo;s border, <span>rebuilt on a chip.</span></h1>
+        <p class="sub" id="hero-sub"></p>
+      </div>
+      <div class="cta"><a class="b b--light" href="#about">Explore our research</a><a class="b b--ghost" href="#news">Lab journal</a></div>
+    </div>
+    <div class="tile s5 vessel-tile">
+      <svg class="vessel" viewBox="0 0 520 230" role="img" aria-label="Animated capillary: red blood cells flow through a vessel lined by endothelial cells and wrapped by astrocyte endfeet">
+        <defs><clipPath id="lumen"><rect x="0" y="78" width="520" height="74"/></clipPath></defs>
+        <g fill="var(--mint)">
+          <circle cx="60" cy="56" r="22"/><circle cx="160" cy="50" r="26"/><circle cx="270" cy="56" r="22"/><circle cx="380" cy="50" r="26"/><circle cx="480" cy="56" r="22"/>
+          <circle cx="110" cy="176" r="24"/><circle cx="220" cy="180" r="22"/><circle cx="330" cy="176" r="26"/><circle cx="440" cy="180" r="22"/>
+        </g>
+        <path d="M150 20 L160 50 M380 18 L380 50 M330 210 L330 176" stroke="var(--mint)" stroke-width="6" stroke-linecap="round"/>
+        <rect x="0" y="64" width="520" height="14" class="wall" fill="var(--indigo)" opacity=".85"/>
+        <rect x="0" y="152" width="520" height="14" class="wall" fill="var(--indigo)" opacity=".85"/>
+        <g fill="var(--tile)"><rect x="96" y="64" width="3" height="14"/><rect x="214" y="64" width="3" height="14"/><rect x="330" y="64" width="3" height="14"/><rect x="448" y="64" width="3" height="14"/><rect x="40" y="152" width="3" height="14"/><rect x="160" y="152" width="3" height="14"/><rect x="280" y="152" width="3" height="14"/><rect x="400" y="152" width="3" height="14"/></g>
+        <path d="M230 166 q40 14 80 0" stroke="var(--sun)" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <g clip-path="url(#lumen)"><rect x="0" y="78" width="520" height="74" fill="var(--nvu-lumen)"/>
+          <g fill="var(--coral)">
+            <ellipse class="rbc" cx="0" cy="102" rx="18" ry="10"/><ellipse class="rbc" style="animation-delay:-1.1s" cx="0" cy="128" rx="16" ry="9"/><ellipse class="rbc" style="animation-delay:-2.3s" cx="0" cy="112" rx="18" ry="10"/><ellipse class="rbc" style="animation-delay:-3.4s" cx="0" cy="134" rx="15" ry="9"/><ellipse class="rbc" style="animation-delay:-4.4s" cx="0" cy="98" rx="17" ry="10"/><ellipse class="rbc" style="animation-delay:-0.5s" cx="-60" cy="122" rx="14" ry="8"/>
+          </g></g>
+      </svg>
+      <div class="cap"><div><span class="live k">Perfused</span><br><b>A capillary like the ones we grow on chips</b></div></div>
+    </div>
+    <div class="tile s3 stat"><div class="stack" id="stack"></div><div><b id="team-n">9</b><p>researchers in Oxford</p></div></div>
+    <div class="tile tile--sun s2 stat"><b>£1.5M</b><p>UK DRI programme on the barrier in dementia</p></div>
+    <div class="tile s8" id="latest"></div>
+    <div class="tile tile--mint s4 q"><span class="k">The question</span><p id="hero-q"></p><a class="b b--ink" href="#mission" style="align-self:start">Our mission</a></div>
+  </section>
+  <div class="marquee" aria-label="Funders"><div class="marquee__in" id="marquee"></div></div>
+
+  <section class="sec" id="about">
+    <div class="sec-h"><div><p class="k">About us</p><h2>Who we are</h2></div></div>
+    <div class="board">
+      <div class="tile s8"><p class="big-p" id="about-lead"></p><div id="about-body"></div></div>
+      <div class="tile tile--coral s4 stat" style="min-height:0"><span class="k">Part of</span><p style="font:700 1.35rem/1.2 var(--f-display)">BHF-UK DRI Centre for Vascular Dementia Research, the first UK DRI group hosted at Oxford.</p></div>
+      <div class="s12 board" id="themes" style="gap:14px"></div>
+      <div class="tile s12"><p class="k" style="color:var(--muted);margin:0 0 14px">From patient cells to therapies</p><ol class="steps" id="steps"></ol></div>
+    </div>
+  </section>
+
+  <section class="sec" id="team">
+    <div class="sec-h"><div><p class="k">Team</p><h2>The people</h2></div><button type="button" class="b b--ink member-only" data-sl="login">Edit my profile</button></div>
+    <div class="board">
+      <div class="tile tile--deep s8 pi-tile" id="pi"></div>
+      <div class="tile s4"><p class="k" style="color:var(--muted);margin:0 0 6px">Recognition</p><ul class="awards" id="awards"></ul></div>
+    </div>
+    <div class="people" id="people" style="margin-top:14px"></div>
+    <p class="k" style="color:var(--muted);margin-top:18px" id="alumni"></p>
+  </section>
+
+  <section class="sec" id="mission">
+    <div class="sec-h"><div><p class="k">Mission</p><h2>Why we do it</h2></div></div>
+    <div class="board">
+      <div class="tile tile--sun s12 mission-tile"><span class="k">Our mission</span><h3 id="statement"></h3></div>
+      <div id="values" class="s12 board"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="publications">
+    <div class="sec-h"><div><p class="k">Publications</p><h2>Papers</h2></div><a class="b b--ink" id="pub-more" target="_blank" rel="noopener noreferrer">Full list ↗</a></div>
+    <div class="tools"><div class="pills" id="pub-pills" role="group" aria-label="Filter by topic"></div><input class="search" id="pub-q" type="search" placeholder="Search papers" aria-label="Search publications"></div>
+    <div class="pubs" id="pubs"></div>
+  </section>
+
+  <section class="sec" id="news">
+    <div class="sec-h"><div><p class="k">News</p><h2>Lab journal</h2></div><button type="button" class="b b--ink member-only" data-sl="write">+ Write a post</button></div>
+    <div class="tools"><div class="pills" id="news-pills" role="group" aria-label="Filter news"></div></div>
+    <div class="news" id="news-grid"></div>
+    <div class="more"><button type="button" class="b b--ink" id="news-more" hidden>Load more</button></div>
+  </section>
+
+  <section class="sec" id="outreach">
+    <div class="sec-h"><div><p class="k">Outreach</p><h2>Science, out loud</h2></div></div>
+    <div class="board">
+      <div class="tile s12"><p class="k" style="color:var(--muted);margin:0 0 4px">Interactive</p><p class="big-p">Explore the neurovascular unit: tap a cell to see what it does.</p><div id="nvu"></div></div>
+      <div id="out" class="s12 board"></div>
+      <div class="tile tile--line s12"><p style="margin:0">Want us at your school, festival or patient group? Email <span class="mail" id="out-mail"></span> <button type="button" class="mini" data-sl="copy" id="out-copy">Copy</button></p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="donate">
+    <div class="board">
+      <div class="tile tile--coral s7 give"><span class="k">Donation</span><h3>Fund the next breakthrough.</h3><p id="give-intro"></p>
+        <div class="cta" style="margin-top:20px"><a class="b b--ink" id="give-btn" target="_blank" rel="noopener noreferrer">Donate via Oxford ↗</a><a class="b b--ghost" id="give-us" target="_blank" rel="noopener noreferrer">US donors ↗</a></div>
+        <p style="font-size:.88rem;margin-top:18px;opacity:.85" id="give-note"></p></div>
+      <div class="tile s5"><p class="k" style="color:var(--muted);margin:0 0 12px">What gifts make possible</p><ul class="uses" id="uses"></ul>
+        <p style="margin:16px 0 0;font-size:.9rem"><b id="also-t"></b>: <span id="also-x" class="m"></span> <a id="also-a" target="_blank" rel="noopener noreferrer">Learn more ↗</a></p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap ft">
+  <div class="board">
+    <div class="tile s4"><h4>Visit</h4><p id="addr" style="margin:0;font-size:.92rem"></p></div>
+    <div class="tile s4"><h4>Affiliations</h4><ul id="affs"></ul></div>
+    <div class="tile s4"><h4>Join us</h4><p id="join" style="margin:0 0 10px;font-size:.92rem"></p><p style="margin:0"><span class="mail" id="foot-mail"></span> <button type="button" class="mini" data-sl="copy" id="foot-copy">Copy</button></p></div>
+  </div>
+  <p class="wordmark" aria-hidden="true">Salman Lab</p>
+</footer>
+
+<script>
+/* Salman Lab — shared static content for all three site versions.
+   Everything here is sourced from public pages (DPAG, Kavli, Wolfson, UK DRI,
+   journal DOIs). Member blog posts, member profiles and member-added papers
+   live in the artifact database instead, so the team can edit them. */
+window.SL_DATA = {
+  lab: {
+    name: "Salman Lab",
+    longName: "The Salman Lab",
+    tagline: "Blood-brain barrier biology in neurodegeneration",
+    thesis: "We build human blood-brain barriers in the lab to understand how they fail in dementia, and how to repair them.",
+    aboutLead: "The blood-brain barrier decides what reaches the brain. We study how it starts to fail, years before dementia, and how to protect it.",
+    question: "How does inflammation-driven damage to the blood-brain barrier lead to neurodegeneration, and can we stop it?",
+    teamSize: 9,
+    email: "mootaz.salman@dpag.ox.ac.uk",
+    address: [
+      "Department of Physiology, Anatomy and Genetics",
+      "Sherrington Building, Sherrington Road",
+      "University of Oxford, Oxford OX1 3PT, UK"
+    ],
+    affiliations: [
+      { name: "Department of Physiology, Anatomy and Genetics (DPAG)", url: "https://www.dpag.ox.ac.uk/research/salman-group" },
+      { name: "Kavli Institute for Nanoscience Discovery", url: "https://kavlinano.ox.ac.uk/" },
+      { name: "BHF-UK DRI Centre for Vascular Dementia Research", url: "https://www.ukdri.ac.uk/node/4335" },
+      { name: "Oxford BHF Centre of Research Excellence", url: "https://www.cardioscience.ox.ac.uk/bhf-centre-of-research-excellence/our-team/mootaz-salman" },
+      { name: "Wolfson College, Oxford", url: "https://www.wolfson.ox.ac.uk/person/mootaz-m-salman/" }
+    ],
+    funders: [
+      "Medical Research Council", "BBSRC", "British Heart Foundation", "UK Dementia Research Institute",
+      "European Research Council", "Leverhulme Trust", "Royal Society", "Chief Scientist Office", "Horizon 2020 · CONNECT"
+    ]
+  },
+
+  about: [
+    "The Salman Lab studies the blood-brain barrier (BBB): the tightly sealed lining of the brain's blood vessels that decides what reaches neurons and what stays out. Growing evidence shows this barrier starts to fail early in Alzheimer's disease, Parkinson's disease and vascular dementia, often before memory problems begin.",
+    "We grow human brain cells from patient-derived stem cells and assemble them into three-dimensional, perfused models of the barrier: organ-on-a-chip devices and organoids that let us apply blood flow, pressure and inflammation and watch the barrier respond in real time.",
+    "The group is based at Oxford's Department of Physiology, Anatomy and Genetics and the Kavli Institute for Nanoscience Discovery, and is part of the BHF-UK DRI Centre for Vascular Dementia Research."
+  ],
+
+  pillars: [
+    { key: "bbb", title: "Barrier failure in neurodegeneration",
+      text: "How inflammation and vascular stress open the BBB in Alzheimer's, Parkinson's and cerebral small vessel disease, and which molecular targets in astrocytes and pericytes keep it sealed." },
+    { key: "aqp4", title: "Brain water and waste clearance",
+      text: "How the water channel aquaporin-4 (AQP4) moves within astrocytes to control brain swelling, and how the glymphatic system clears waste during sleep." },
+    { key: "chip", title: "Human models on chips and in organoids",
+      text: "Dynamic 3D multicellular models built from iPSCs and primary human cells, exposed to flow, pressure and heartbeat-like pulsation to mimic living vessels." },
+    { key: "drug", title: "Getting medicines into the brain",
+      text: "Using these models to study how therapeutic antibodies and other biologics cross the barrier, and to screen drugs that protect it." }
+  ],
+
+  pipeline: [
+    { step: "Patient cells", text: "Skin or blood cells from donors are reprogrammed into induced pluripotent stem cells (iPSCs)." },
+    { step: "Brain cell types", text: "iPSCs are differentiated into brain endothelial cells, pericytes, astrocytes and neurons." },
+    { step: "Barrier on a chip", text: "The cells are assembled into perfused 3D vessels and organoids under controlled flow and pressure." },
+    { step: "Live readouts", text: "Barrier tightness (TEER), permeability, imaging and gene expression show how the barrier behaves." },
+    { step: "Targets and drugs", text: "Disease conditions reveal what breaks the barrier; drug screens test what protects or crosses it." }
+  ],
+
+  mission: {
+    statement: "To understand lifelong brain health through the barrier that protects it, and to turn that understanding into treatments for dementia and brain injury.",
+    values: [
+      { title: "Human-first models", text: "We build models from human cells so findings translate better to patients and fewer animals are needed." },
+      { title: "Engineering meets biology", text: "Microfluidics, imaging and stem-cell biology sit side by side in one team." },
+      { title: "Science that travels", text: "We share methods, talk to the public, and work with clinicians, charities and industry to move ideas towards patients." },
+      { title: "Resilience and mentorship", text: "We train the next generation of researchers and support people from every background to do excellent science." }
+    ]
+  },
+
+  pi: {
+    slot: "pi",
+    name: "Prof. Mootaz Salman",
+    role: "Associate Professor of Neurobiology · Group Leader",
+    group: "Principal Investigator",
+    focus: "Blood-brain barrier (dys)function, aquaporin-4, organ-on-a-chip",
+    bio: [
+      "Mootaz Salman is Associate Professor of Neurobiology and Group Leader in Cellular Neuroscience at the University of Oxford, an MRC Career Development Fellow, and a Group Leader in the BHF-UK DRI Centre for Vascular Dementia Research. He is a Research Fellow of Wolfson College.",
+      "He trained in pharmacy at the University of Mosul, then completed his MSc and PhD at Sheffield Hallam University on brain water transport. As a postdoctoral fellow at Harvard Medical School and Boston Children's Hospital he built 3D in vitro models to study how therapeutic antibodies for Alzheimer's disease cross the blood-brain barrier.",
+      "He joined DPAG in 2020 as a Leverhulme Fellow and Departmental Research Lecturer and founded the group soon after. He is a founding member of the aquaporin sub-committee of the IUPHAR/BPS Guide to Pharmacology."
+    ],
+    email: "mootaz.salman@dpag.ox.ac.uk",
+    links: { profile: "https://www.dpag.ox.ac.uk/team/mootaz-salman" }
+  },
+
+  // Known current member (the site builder). Other members add themselves after signing in.
+  members: [
+    { slot: "melinda", name: "Melinda Szegedi", role: "Visiting MSc student", group: "Students",
+      focus: "Human BBB models on the OrganoPlate platform", bio: "" }
+  ],
+
+  alumni: ["Rachel Walsh", "Kalina Naidoo", "Elly Robles", "Ewa Grassin", "Elba Molpeceres Sierra"],
+
+  awards: [
+    { year: "2026", title: "Title of Associate Professor of Neurobiology", body: "University of Oxford" },
+    { year: "2026", title: "Inspiration and Resilience Award (2027)", body: "Biochemical Society" },
+    { year: "2025", title: "BHF-UK DRI Group Leader, £1.5M programme", body: "British Heart Foundation & UK Dementia Research Institute" },
+    { year: "2024", title: "Inaugural ALBA-Roche Prize for Excellence in Neuroscience", body: "ALBA Network & Roche" },
+    { year: "2024", title: "David Hague Early Career Investigator of the Year", body: "Alzheimer's Research UK" },
+    { year: "2024", title: "President's Medal, Cell Biology Section", body: "Society for Experimental Biology" },
+    { year: "2022", title: "National Medal of Distinctive Scientific Achievement", body: "Government of Iraq" },
+    { year: "2022", title: "Young Neuroscientist Lectureship Award", body: "International Society for Neurochemistry & APSN" }
+  ],
+
+  topics: ["BBB models", "Aquaporin-4", "Glymphatics", "Neurodegeneration", "Stroke & injury"],
+
+  pubs: [
+    { year: 2026, authors: "Beaumont S, Singh T, Campos Soares L, Salman MM",
+      title: "Experimental models of cerebral small vessel disease: physiological constraints, translational challenges and future directions",
+      journal: "The Journal of Physiology", details: "online ahead of print", doi: "10.1113/JP290165",
+      topics: ["BBB models", "Neurodegeneration"],
+      lay: "Reviews how cerebral small vessel disease is modelled, from animals to human cell systems, and where each model falls short of the human disease." },
+    { year: 2026, authors: "Ayyappan K, Unger L, Kitchen P, Bill RM, Salman MM",
+      title: "Measuring glymphatic function: assessing the toolkit",
+      journal: "Neural Regeneration Research", details: "21(2):534–541", doi: "10.4103/nrr.nrr-d-24-01013",
+      topics: ["Glymphatics"],
+      lay: "Surveys the methods used to measure how the brain flushes out waste through the glymphatic system, with the strengths and limits of each." },
+    { year: 2024, authors: "Onal G, Yalçın-Çakmaklı G, Özçelik CE, et al., Salman MM",
+      title: "Variant-specific effects of GBA1 mutations on dopaminergic neuron proteostasis",
+      journal: "Journal of Neurochemistry", details: "168(9):2543–2560", doi: "10.1111/jnc.16114",
+      topics: ["Neurodegeneration"],
+      lay: "Uses patient-derived dopamine neurons to show that different GBA1 mutations, a major genetic risk factor for Parkinson's, disturb protein handling in different ways." },
+    { year: 2024, authors: "Markou A, Kitchen P, Aldabbagh A, Repici M, Salman MM, Bill RM, Balklava Z",
+      title: "Mechanisms of aquaporin-4 vesicular trafficking in mammalian cells",
+      journal: "Journal of Neurochemistry", details: "168(2):100–114", doi: "10.1111/jnc.16029",
+      topics: ["Aquaporin-4"],
+      lay: "Reviews how the brain's main water channel, aquaporin-4, is carried to and from the cell surface inside small vesicles." },
+    { year: 2022, authors: "Salman MM, Kitchen P, Halsey A, Wang MX, Törnroth-Horsefield S, Conner AC, Badaut J, Iliff JJ, Bill RM",
+      title: "Emerging roles for dynamic aquaporin-4 subcellular relocalization in CNS water homeostasis",
+      journal: "Brain", details: "145(1):64–75", doi: "10.1093/brain/awab311",
+      topics: ["Aquaporin-4", "Stroke & injury"],
+      lay: "Argues that the movement of AQP4 between the inside and the surface of astrocytes is a key, druggable control point for brain water balance." },
+    { year: 2022, authors: "Salman MM, Kitchen P, Yool AJ, Bill RM",
+      title: "Recent breakthroughs and future directions in drugging aquaporins",
+      journal: "Trends in Pharmacological Sciences", details: "43(1):30–42", doi: "10.1016/j.tips.2021.10.009",
+      topics: ["Aquaporin-4"],
+      lay: "Reviews progress and open problems in developing drugs that act on aquaporin water channels." },
+    { year: 2021, authors: "Salman MM, Kitchen P, Iliff JJ, Bill RM",
+      title: "Aquaporin 4 and glymphatic flow have central roles in brain fluid homeostasis",
+      journal: "Nature Reviews Neuroscience", details: "22:650–651", doi: "10.1038/s41583-021-00514-z",
+      topics: ["Aquaporin-4", "Glymphatics"],
+      lay: "A short correspondence on why AQP4 and glymphatic flow sit at the centre of how the brain manages its fluids." },
+    { year: 2021, authors: "Sylvain NJ, Salman MM, et al.",
+      title: "The effects of trifluoperazine on brain edema, aquaporin-4 expression and metabolic markers during the acute phase of stroke using photothrombotic mouse model",
+      journal: "Biochimica et Biophysica Acta – Biomembranes", details: "1863", doi: "",
+      topics: ["Aquaporin-4", "Stroke & injury"],
+      lay: "Tests how trifluoperazine affects brain swelling, AQP4 levels and metabolism in the first hours after a stroke in mice." },
+    { year: 2020, authors: "Salman MM, Marsh G, Kusters I, et al.",
+      title: "Design and validation of a human brain endothelial microvessel-on-a-chip open microfluidic model enabling advanced optical imaging",
+      journal: "Frontiers in Bioengineering and Biotechnology", details: "8:573775", doi: "10.3389/fbioe.2020.573775",
+      topics: ["BBB models"],
+      lay: "Describes an open, chip-based model of human brain microvessels built for high-resolution live imaging of the barrier." },
+    { year: 2020, authors: "Kitchen P, Salman MM, Halsey AM, et al.",
+      title: "Targeting aquaporin-4 subcellular localization to treat central nervous system edema",
+      journal: "Cell", details: "181(4):784–799.e19", doi: "10.1016/j.cell.2020.03.037",
+      topics: ["Aquaporin-4", "Stroke & injury"],
+      lay: "Shows that stopping AQP4 from moving to the astrocyte surface, using trifluoperazine, an already licensed drug, reduced swelling after CNS injury in rats." }
+  ],
+  pubsMoreUrl: "https://www.dpag.ox.ac.uk/team/mootaz-salman",
+
+  // Lab news archive: real, dated events with their public source.
+  news: [
+    { id: "gdansk-2026", date: "2026-08-27", category: "Events",
+      title: "Mootaz Salman speaks at NeuroGDA in Gdańsk",
+      summary: "A lecture at the Medical University of Gdańsk on blood-brain barrier dysfunction in neurodegeneration, followed by discussions about new collaborations with colleagues across Gdańsk's universities.",
+      source: { name: "Rutkowska Lab, MUG", url: "https://rutkowskalab.gumed.edu.pl/87650.html" } },
+    { id: "jphysiol-2026", date: "2026-06-05", category: "Publications",
+      title: "New review: experimental models of cerebral small vessel disease",
+      summary: "Sophie Beaumont, Tanya Singh, Luana Campos Soares and Mootaz Salman review how small vessel disease is modelled and where human models can close the translational gap. Published in The Journal of Physiology.",
+      source: { name: "J Physiol", url: "https://doi.org/10.1113/JP290165" } },
+    { id: "biochem-2026", date: "2026-05-12", category: "Awards",
+      title: "Biochemical Society Inspiration and Resilience Award",
+      summary: "The award recognises scientists who combine exceptional perseverance with impactful contributions to their field. It is presented for 2027.",
+      source: { name: "Wolfson College", url: "https://www.wolfson.ox.ac.uk/news/wolfson-rf-awarded-the-biochemical-society-inspiration-and-resilience-award/" } },
+    { id: "assocprof-2026", date: "2026-05-06", category: "Awards",
+      title: "Mootaz Salman awarded the title of Associate Professor of Neurobiology",
+      summary: "The University of Oxford conferred the title in recognition of his work on how blood-brain barrier and vascular dysfunction drive brain disease.",
+      source: { name: "Kavli Institute", url: "https://kavlinano.ox.ac.uk/node/4910241" } },
+    { id: "epfl-2025", date: "2025-09-10", category: "Events",
+      title: "Seminar at EPFL's Brain Mind Institute",
+      summary: "An online seminar on defining mechanisms of blood-brain barrier dysfunction in neurodegenerative diseases using advanced organ-on-a-chip models.",
+      source: { name: "EPFL Memento", url: "https://memento.epfl.ch/event/bmi-seminar-mootaz-salman-defining-mechanisms-of-b" } },
+    { id: "standrews-2025", date: "2025-05-27", category: "Events",
+      title: "BioLight seminar at the University of St Andrews",
+      summary: "A talk on organ-on-a-chip models of blood-brain barrier dysfunction, sponsored by the Alzheimer's Research UK Scottish Network.",
+      source: { name: "University of St Andrews", url: "https://biology.st-andrews.ac.uk/biophotonics/?p=32366" } },
+    { id: "ukdri-2025", date: "2025-04", category: "Awards",
+      title: "The lab joins the UK Dementia Research Institute",
+      summary: "Mootaz Salman became a BHF-UK DRI Group Leader in the Centre for Vascular Dementia Research, with £1.5 million to build a new research programme. It is the first UK DRI group hosted at Oxford.",
+      source: { name: "DPAG News", url: "https://www.dpag.ox.ac.uk/news/dr-mootaz-salman-awarded-ps1-5m-bhf-uk-dri-group-leader-position-to-advance-research-on-the-blood-brain-barrier-in-dementia-and-neurodegeneration" } },
+    { id: "alba-2024", date: "2024", category: "Awards",
+      title: "Inaugural ALBA-Roche Prize for Excellence in Neuroscience",
+      summary: "The prize recognised work on targeting AQP4 localisation and on organ-on-a-chip models that revealed how approved therapeutic antibodies cross the blood-brain barrier.",
+      source: { name: "ALBA Network", url: "https://www.alba.network/alba-roche-research-prize-2024-winner" } },
+    { id: "tedx-2022", date: "2022-12", category: "Outreach",
+      title: "TEDx talk: can brain-on-a-chip models help treat incurable diseases?",
+      summary: "Delivered in Arabic to reach audiences across the Middle East, including Baghdad, as part of a commitment to science as a way to strengthen communities.",
+      source: { name: "DPAG News", url: "https://www.dpag.ox.ac.uk/news/can-3d-models-of-brain-on-chip-help-in-developing-new-treatments" } },
+    { id: "iraq-2022", date: "2022-12", category: "Awards",
+      title: "National Medal of Distinctive Scientific Achievement",
+      summary: "Presented by the Government of Iraq at a ceremony in Baghdad.",
+      source: { name: "DPAG News", url: "https://www.dpag.ox.ac.uk/news/mootaz-salman-receives-prestigious-science-award-from-iraq" } }
+  ],
+
+  outreach: [
+    { kind: "Talk", title: "TEDx: brain-on-a-chip and incurable diseases", text: "A public talk in Arabic on how 3D brain models could speed up new treatments.", url: "https://www.dpag.ox.ac.uk/news/can-3d-models-of-brain-on-chip-help-in-developing-new-treatments" },
+    { kind: "Feature", title: "Brain tissue on a microchip", text: "Al-Fanar Media on the search for better stroke treatments with chip-based brain tissue.", url: "https://al-fanarmedia.org/2022/08/brain-tissue-on-a-microchip-aids-iraqi-scientists-search-for-better-stroke-treatments/" },
+    { kind: "Seminars", title: "Seminars across Europe", text: "Recent invited talks at the Nencki Institute, St Andrews, EPFL and the Medical University of Gdańsk.", url: "https://nencki.edu.pl/nencki-institute-seminar-68/" }
+  ],
+
+  donate: {
+    intro: "Philanthropy lets us take risks that grants rarely fund: early ideas, new human models, and opportunities for students who would not otherwise get a start in research.",
+    uses: [
+      { title: "New human models", text: "Stem-cell lines, chips and imaging time to build barrier models of new diseases." },
+      { title: "Early-career scientists", text: "Summer studentships and travel for students to learn techniques and present their work." },
+      { title: "Public engagement", text: "Hands-on brain-on-a-chip demonstrations for schools and public science events." }
+    ],
+    giveUrl: "https://www.campaign.ox.ac.uk/physiology-anatomy-and-genetics",
+    usUrl: "https://www.oxfordna.org/donate?id=eb76f1d8-4329-4618-899b-d46a9fa2e5e5&cref=Department%20of%20Physiology%20Anatomy%20and%20Genetics",
+    note: "Gifts through the University go to the department's area of greatest need by default. To direct a gift to the Salman Lab, mention the lab with your gift and contact Prof. Salman.",
+    alsoHelp: { title: "Take part in research", text: "Join Dementia Research matches volunteers with UK dementia studies.", url: "https://www.joindementiaresearch.nihr.ac.uk/" }
+  },
+
+  join: "We welcome motivated postdoctoral scientists, research assistants and students who want to combine organ-on-a-chip technology with patient-derived stem cells. Send a CV and a short note on your interests to Prof. Salman.",
+
+  categories: ["Research", "Lab life", "Publications", "Events", "Awards", "Outreach"],
+
+  // The neurovascular unit, for the interactive explainer.
+  nvu: [
+    { key: "lumen", name: "Blood vessel lumen", text: "Blood flows through the capillary. Its pressure and pulsation are physical signals the barrier responds to, which is why our chips are perfused." },
+    { key: "endo", name: "Endothelial cells", text: "The barrier itself. Tight junctions seal the gaps between cells, and transporters decide what crosses. We measure this seal as TEER." },
+    { key: "peri", name: "Pericytes", text: "Contractile cells wrapped around capillaries that help keep the barrier tight and regulate blood flow. Their loss is an early sign in several dementias." },
+    { key: "astro", name: "Astrocytes", text: "Star-shaped glia whose endfeet cover the vessel. Their endfeet carry aquaporin-4, the water channel at the heart of brain swelling and waste clearance." },
+    { key: "aqp4", name: "Aquaporin-4 (AQP4)", text: "Water channels clustered at astrocyte endfeet. Moving AQP4 to and from the cell surface controls how much water enters brain tissue." },
+    { key: "neuron", name: "Neurons", text: "The cells the barrier protects. Even small leaks of blood proteins or inflammatory signals can disturb how they work." },
+    { key: "micro", name: "Microglia", text: "The brain's immune cells. When activated they release inflammatory signals that can open the barrier." }
+  ]
+};
+
+</script>
+<script>window.SL_CONFIG = {"siteUrl": "https://claude.ai/artifact/PHsWLniCcxi5qcYKAdHtfF", "version": "modern"};</script>
+<script>
+/* Salman Lab site engine — shared by the Clean, Modern and Tech versions.
+   Member sign-in (claude.ai identity), member profiles, a members' blog with
+   drafts, social sharing + share images, member-added papers, a members-only
+   noticeboard, citation copying, and the neurovascular-unit explainer.
+   Each page supplies its own section renderers and CSS tokens. */
+(function () {
+  "use strict";
+  const D = window.SL_DATA;
+  const CFG = window.SL_CONFIG || {};
+  const TEAM_GROUPS = ["Principal Investigator", "Postdoctoral researchers", "DPhil & PhD students", "Research staff", "Students", "Visitors"];
+
+  /* ---------- utilities ---------- */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const str = (v, max) => (typeof v === "string" ? v : "").slice(0, max || 4000);
+  const safeUrl = (u) => { u = str(u, 400).trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ""; };
+  const hashStr = (s) => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const hueOf = (s) => hashStr(s) % 360;
+  const rng = (seed) => { let a = hashStr(seed) || 1; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const initials = (name) => { const p = String(name || "?").replace(/^(Prof\.|Dr\.?|Professor)\s+/i, "").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
+  const newId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function parseDate(d) {
+    if (typeof d === "number") return { ms: d, label: fmtFull(new Date(d)) };
+    const m = String(d).match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
+    if (!m) return { ms: 0, label: "" };
+    const y = +m[1], mo = m[2] ? +m[2] - 1 : 0, da = m[3] ? +m[3] : 1;
+    const ms = Date.UTC(y, mo, da);
+    const label = m[3] ? fmtFull(new Date(ms)) : m[2] ? MONTHS[mo] + " " + y : String(y);
+    return { ms, label };
+  }
+  function fmtFull(dt) { return dt.getUTCDate() + " " + MONTHS[dt.getUTCMonth()] + " " + dt.getUTCFullYear(); }
+  function ago(ms) { const s = (Date.now() - ms) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + " min ago"; if (s < 86400) return Math.floor(s / 3600) + " h ago"; if (s < 86400 * 14) return Math.floor(s / 86400) + " d ago"; return fmtFull(new Date(ms)); }
+  function readMins(text) { return Math.max(1, Math.round(String(text || "").split(/\s+/).filter(Boolean).length / 200)); }
+  function md(src) {
+    const inline = (t) => esc(t)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    return String(src || "").replace(/\r/g, "").split(/\n{2,}/).map((b) => {
+      b = b.trim(); if (!b) return "";
+      if (b.startsWith("### ")) return "<h4>" + inline(b.slice(4)) + "</h4>";
+      if (b.startsWith("## ")) return "<h3>" + inline(b.slice(3)) + "</h3>";
+      const lines = b.split("\n");
+      if (lines.every((l) => /^\s*[-*]\s+/.test(l))) return "<ul>" + lines.map((l) => "<li>" + inline(l.replace(/^\s*[-*]\s+/, "")) + "</li>").join("") + "</ul>";
+      if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l))) return "<ol>" + lines.map((l) => "<li>" + inline(l.replace(/^\s*\d+[.)]\s+/, "")) + "</li>").join("") + "</ol>";
+      if (lines.every((l) => l.startsWith(">"))) return "<blockquote>" + inline(lines.map((l) => l.replace(/^>\s?/, "")).join(" ")) + "</blockquote>";
+      return "<p>" + lines.map(inline).join("<br>") + "</p>";
+    }).join("");
+  }
+  function plain(src, n) { const t = String(src || "").replace(/[#*>`_\[\]()-]/g, " ").replace(/\s+/g, " ").trim(); return n && t.length > n ? t.slice(0, n - 1) + "…" : t; }
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  /* ---------- state ---------- */
+  const S = {
+    phase: "loading", // loading | nodb | signedout | viewer | member
+    me: null, uid: null, isAdmin: false, canWrite: null, readOnly: false,
+    teamDocs: [], postsBy: {}, pubsDocs: [], board: [], drafts: [], boardReady: false
+  };
+  const caps = { db: null, user: null, downloads: null };
+  const listeners = [];
+  let emitQueued = false;
+  function emit() { if (emitQueued) return; emitQueued = true; requestAnimationFrame(() => { emitQueued = false; listeners.forEach((fn) => { try { fn(SL); } catch (e) { console.error(e); } }); refreshOpenSheet(); routeHash(); updateAuthLabels(); }); }
+
+  /* ---------- derived views ---------- */
+  function teamDocFor(uid) { return S.teamDocs.find((t) => t.id === uid) || null; }
+  function cleanLinks(l) { const o = {}; if (l && typeof l === "object") ["orcid", "scholar", "linkedin", "x", "bluesky", "website", "profile"].forEach((k) => { const u = safeUrl(l[k]); if (u) o[k] = u; }); return o; }
+  function personFromDoc(t) {
+    const name = str(t.name, 80) || "Lab member";
+    return { key: "m~" + t.id, uid: t.id, slot: str(t.slot, 20), name, role: str(t.role, 80), group: TEAM_GROUPS.includes(t.group) ? t.group : "Research staff",
+      focus: str(t.focus, 140), bio: str(t.bio, 900).split(/\n{2,}/).filter(Boolean), links: cleanLinks(t.links), initials: initials(name), hue: hueOf(t.id), email: "" };
+  }
+  function staticPerson(p) { return { key: "s~" + p.slot, uid: null, slot: p.slot, name: p.name, role: p.role, group: p.group, focus: p.focus || "", bio: Array.isArray(p.bio) ? p.bio : (p.bio ? [p.bio] : []), links: p.links || {}, initials: initials(p.name), hue: hueOf(p.slot), email: p.email || "", isPI: p.slot === "pi" }; }
+  function team() {
+    const claimed = {}; const people = [];
+    S.teamDocs.forEach((t) => { const p = personFromDoc(t); if (p.slot && !claimed[p.slot]) claimed[p.slot] = p; else p.slot = ""; people.push(p); });
+    const statics = [D.pi].concat(D.members);
+    const out = [];
+    statics.forEach((s) => { const sp = staticPerson(s); const c = claimed[s.slot]; if (c) { c.isPI = s.slot === "pi"; if (sp.isPI) { c.email = sp.email; if (!c.bio.length) c.bio = sp.bio; c.links = Object.assign({}, sp.links, c.links); } out.push(c); } else out.push(sp); });
+    people.filter((p) => !p.slot).forEach((p) => out.push(p));
+    out.forEach((p) => { p.posts = p.uid ? (S.postsBy[p.uid] || []).length : 0; });
+    const order = (p) => (p.isPI ? -1 : TEAM_GROUPS.indexOf(p.group));
+    out.sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
+    const vac = Math.max(0, D.lab.teamSize - out.length);
+    for (let i = 0; i < vac; i++) out.push({ key: "v~" + i, vacancy: true, name: "", role: "", group: "", initials: "", hue: 0, bio: [], links: {} });
+    return out;
+  }
+  function postToItem(uid, d) {
+    const author = teamDocFor(uid); const ap = author ? personFromDoc(author) : null;
+    const created = typeof d.createdAt === "number" ? d.createdAt : 0;
+    const cat = D.categories.includes(d.category) ? d.category : "Research";
+    return { kind: "post", key: "p~" + uid + "~" + d.id, uid, pid: d.id, ms: created, dateLabel: created ? fmtFull(new Date(created)) : "",
+      edited: typeof d.updatedAt === "number" && d.updatedAt - created > 60000, category: cat, title: str(d.title, 140) || "Untitled",
+      summary: str(d.summary, 300) || plain(d.body, 220), body: str(d.body, 20000), tags: Array.isArray(d.tags) ? d.tags.slice(0, 8).map((t) => str(t, 30)).filter(Boolean) : [],
+      author: ap ? { name: ap.name, role: ap.role, initials: ap.initials, hue: ap.hue, key: ap.key } : { name: "Lab member", role: "", initials: "?", hue: 0 },
+      mins: readMins(d.body), mine: uid === S.uid, seed: d.id };
+  }
+  function feed() {
+    const items = [];
+    Object.keys(S.postsBy).forEach((uid) => (S.postsBy[uid] || []).forEach((d) => { if (d.status === "published") items.push(postToItem(uid, d)); }));
+    D.news.forEach((n) => { const pd = parseDate(n.date); items.push({ kind: "news", key: "n~" + n.id, ms: pd.ms, dateLabel: pd.label, category: n.category, title: n.title, summary: n.summary, body: n.summary, source: n.source, tags: [], author: { name: D.lab.name, role: "Lab news", initials: "SL", hue: 210 }, seed: n.id, mins: 1 }); });
+    items.sort((a, b) => b.ms - a.ms);
+    return items;
+  }
+  function pubs() {
+    const list = D.pubs.map((p, i) => Object.assign({ key: "s" + i, member: false }, p));
+    const dois = new Set(list.map((p) => p.doi && p.doi.toLowerCase()));
+    S.pubsDocs.forEach((d) => {
+      const doi = str(d.doi, 120).replace(/^https?:\/\/(dx\.)?doi\.org\//i, "").trim();
+      if (doi && dois.has(doi.toLowerCase())) return;
+      const year = Math.min(2100, Math.max(1950, parseInt(d.year, 10) || new Date().getFullYear()));
+      list.push({ key: "m" + d.id, id: d.id, member: true, addedBy: d.addedBy, year, authors: str(d.authors, 400), title: str(d.title, 300) || "Untitled", journal: str(d.journal, 120), details: str(d.details, 60), doi: /^10\.\S+$/.test(doi) ? doi : "", topics: Array.isArray(d.topics) ? d.topics.filter((t) => D.topics.includes(t)) : [], lay: str(d.lay, 300) });
+    });
+    list.sort((a, b) => b.year - a.year);
+    return list;
+  }
+  function findItem(key) { return feed().find((i) => i.key === key) || null; }
+
+  /* ---------- citations ---------- */
+  function cite(p, style) {
+    const doi = p.doi ? "https://doi.org/" + p.doi : "";
+    if (style === "bibtex") {
+      const first = (p.authors.split(",")[0] || "anon").trim().split(" ")[0].toLowerCase().replace(/[^a-z]/g, "");
+      const key = first + p.year + (p.title.split(" ")[0] || "").toLowerCase().replace(/[^a-z]/g, "");
+      const authors = p.authors.split(",").map((a) => a.trim()).filter((a) => a && a !== "et al.").join(" and ");
+      return "@article{" + key + ",\n  title   = {" + p.title + "},\n  author  = {" + authors + "},\n  journal = {" + p.journal + "},\n  year    = {" + p.year + "}" + (p.doi ? ",\n  doi     = {" + p.doi + "}" : "") + "\n}";
+    }
+    return p.authors + " (" + p.year + "). " + p.title + ". " + p.journal + (p.details && !/ahead/.test(p.details) ? ", " + p.details : "") + "." + (doi ? " " + doi : "");
+  }
+
+  /* ---------- sharing ---------- */
+  function linkFor(item) { const base = CFG.siteUrl && /^https:/.test(CFG.siteUrl) ? CFG.siteUrl.replace(/#.*$/, "") : ""; return base ? base + "#" + item.key : ""; }
+  function shareTargets(item) {
+    const url = linkFor(item) || (item.source && item.source.url) || "";
+    const text = item.title + " | " + D.lab.name + ", University of Oxford";
+    const e = encodeURIComponent;
+    return [
+      { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/sharing/share-offsite/?url=" + e(url) },
+      { id: "x", label: "X", href: "https://x.com/intent/post?text=" + e(text) + "&url=" + e(url) },
+      { id: "bluesky", label: "Bluesky", href: "https://bsky.app/intent/compose?text=" + e(text + " " + url) },
+      { id: "facebook", label: "Facebook", href: "https://www.facebook.com/sharer/sharer.php?u=" + e(url) },
+      { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/?text=" + e(text + " " + url) },
+      { id: "threads", label: "Threads", href: "https://www.threads.net/intent/post?text=" + e(text + " " + url) }
+    ];
+  }
+  function caption(item) {
+    const tags = ["#BloodBrainBarrier", "#Neuroscience", "#Dementia", "#OxfordUni"];
+    if (item.category === "Publications") tags.unshift("#NewPaper");
+    if (/organ|chip/i.test(item.title + item.summary)) tags.push("#OrganOnAChip");
+    if (/aquaporin|AQP4/i.test(item.title + item.summary)) tags.push("#Aquaporin4");
+    return item.title + "\n\n" + plain(item.summary, 240) + "\n\n" + (linkFor(item) || (item.source && item.source.url) || "") + "\n\n" + tags.join(" ");
+  }
+  async function copy(text, btn) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+    if (!ok) { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch (e) { ok = false; } ta.remove(); }
+    toast(ok ? "Copied to clipboard" : "Select the text and copy it manually");
+    if (btn && ok) { const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = t; }, 1400); }
+    return ok;
+  }
+
+  /* ---------- cover art (seeded, category-specific lab motifs) ---------- */
+  function cover(seed, category, cls) {
+    const r = rng(seed + category); const W = 400, H = 225; let g = "";
+    const n = (a, b) => a + r() * (b - a);
+    if (category === "Lab life") { // a 96-well plate
+      for (let row = 0; row < 8; row++) for (let col = 0; col < 12; col++) { const filled = r() > 0.55; g += '<circle cx="' + (30 + col * 31) + '" cy="' + (22 + row * 26) + '" r="10" class="' + (filled ? (r() > 0.5 ? "cv-a" : "cv-b") : "cv-line") + '"/>'; }
+    } else if (category === "Publications") { // western-blot style lanes
+      for (let l = 0; l < 9; l++) { const x = 24 + l * 42; g += '<rect x="' + x + '" y="16" width="30" height="193" rx="3" class="cv-lane"/>'; for (let b = 0; b < 5; b++) if (r() > 0.25) { const y = 30 + b * 38 + n(-4, 4); g += '<rect x="' + (x + 2) + '" y="' + y.toFixed(1) + '" width="26" height="' + n(4, 9).toFixed(1) + '" rx="2" class="' + (b === 2 ? "cv-a" : "cv-b") + '" opacity="' + n(0.45, 1).toFixed(2) + '"/>'; } }
+    } else if (category === "Events") { // TEER / pulse trace
+      let d = "M0 " + H / 2; const amp = n(30, 60); for (let x = 0; x <= W; x += 8) { const beat = (x % 80) < 8 ? -amp : (x % 80) < 16 ? amp * 0.6 : n(-5, 5); d += " L" + x + " " + (H / 2 + beat).toFixed(1); }
+      for (let i = 1; i < 5; i++) g += '<line x1="0" x2="' + W + '" y1="' + i * 45 + '" y2="' + i * 45 + '" class="cv-grid"/>';
+      g += '<path d="' + d + '" class="cv-stroke-a" fill="none"/>';
+    } else if (category === "Awards") { // rosette
+      const cx = n(150, 250), cy = H / 2;
+      for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(a) * 260).toFixed(1) + '" y2="' + (cy + Math.sin(a) * 260).toFixed(1) + '" class="' + (i % 3 ? "cv-grid" : "cv-stroke-b") + '"/>'; }
+      g += '<circle cx="' + cx + '" cy="' + cy + '" r="42" class="cv-a"/><circle cx="' + cx + '" cy="' + cy + '" r="24" class="cv-bg"/>';
+    } else if (category === "Outreach") { // neural network
+      const pts = []; for (let i = 0; i < 16; i++) pts.push([n(20, W - 20), n(20, H - 20)]);
+      pts.forEach((p, i) => pts.forEach((q, j) => { if (j > i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 110) g += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" class="cv-stroke-b"/>'; }));
+      pts.forEach((p, i) => { g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i % 4 ? 4 : 8) + '" class="' + (i % 4 ? "cv-b" : "cv-a") + '"/>'; });
+    } else { // Research: cells with nuclei
+      for (let i = 0; i < 22; i++) { const x = n(0, W), y = n(0, H), rr = n(14, 34); g += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + rr.toFixed(1) + '" ry="' + (rr * n(0.7, 1)).toFixed(1) + '" class="cv-cell"/><circle cx="' + (x + n(-4, 4)).toFixed(1) + '" cy="' + (y + n(-4, 4)).toFixed(1) + '" r="' + (rr * 0.38).toFixed(1) + '" class="' + (i % 3 ? "cv-b" : "cv-a") + '"/>'; }
+    }
+    return '<svg class="sl-cover ' + (cls || "") + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="' + W + '" height="' + H + '" class="cv-bg"/>' + g + "</svg>";
+  }
+  function avatar(p, size) { const s = size || 40; return '<span class="sl-av" style="--h:' + (p.hue || 0) + ";width:" + s + "px;height:" + s + "px;font-size:" + Math.round(s * 0.38) + 'px" aria-hidden="true">' + esc(p.initials || "?") + "</span>"; }
+
+  /* ---------- share image (canvas → downloads capability) ---------- */
+  async function shareImage(item, w, h) {
+    if (!caps.downloads) { toast("Saving images isn't available in this view"); return; }
+    const cs = getComputedStyle(document.documentElement);
+    const tok = (n, f) => (cs.getPropertyValue(n).trim() || f);
+    let svg = cover(item.seed || item.key, item.category);
+    const fills = { "cv-bg": tok("--cv-bg", "#eef"), "cv-a": tok("--cv-a", "#c33"), "cv-b": tok("--cv-b", "#36c"), "cv-line": tok("--cv-line", "#ccd"), "cv-lane": tok("--cv-lane", "#dde"), "cv-cell": tok("--cv-cell", "#dde"), "cv-grid": tok("--cv-line", "#ccd"), "cv-stroke-a": tok("--cv-a", "#c33"), "cv-stroke-b": tok("--cv-b", "#36c") };
+    svg = svg.replace(/class="([^"]*?)(cv-[a-z-]+)"/g, (m, pre, c) => { const col = fills[c] || "#888"; return /stroke|grid/.test(c) ? 'stroke="' + col + '" stroke-width="2"' : (c === "cv-line" ? 'fill="none" stroke="' + col + '" stroke-width="2"' : 'fill="' + col + '"'); }).replace('<svg class="sl-cover "', '<svg xmlns="http://www.w3.org/2000/svg"');
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await new Promise((res) => { img.onload = res; img.onerror = res; });
+    try { await document.fonts.ready; } catch (e) {}
+    const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+    const bg = tok("--share-bg", tok("--sl-surface", "#fff")), fg = tok("--share-fg", tok("--sl-fg", "#111")), muted = tok("--share-muted", tok("--sl-muted", "#666")), acc = tok("--sl-accent", "#245");
+    x.fillStyle = bg; x.fillRect(0, 0, w, h);
+    const landscape = w > h; const coverH = landscape ? h : Math.round(h * 0.46); const coverW = landscape ? Math.round(w * 0.42) : w;
+    const iw = img.naturalWidth || 400, ih = img.naturalHeight || 225; const sc = Math.max(coverW / iw, coverH / ih);
+    x.save(); x.beginPath(); x.rect(landscape ? w - coverW : 0, 0, coverW, coverH); x.clip(); x.drawImage(img, (landscape ? w - coverW : 0) + (coverW - iw * sc) / 2, (coverH - ih * sc) / 2, iw * sc, ih * sc); x.restore();
+    const pad = Math.round(w * 0.06); const tx = pad, ty0 = landscape ? pad : coverH + pad; const maxW = (landscape ? w - coverW : w) - pad * 2;
+    const disp = tok("--sl-font-display", "serif"), body = tok("--sl-font", "sans-serif"), mono = tok("--sl-font-mono", "monospace");
+    x.fillStyle = acc; x.font = "600 " + Math.round(w * 0.022) + "px " + mono; x.textBaseline = "top";
+    x.fillText((item.category + "  ·  " + (item.dateLabel || "")).toUpperCase(), tx, ty0);
+    let fs = Math.round(w * (landscape ? 0.05 : 0.064)); x.fillStyle = fg; x.font = "700 " + fs + "px " + disp;
+    const words = item.title.split(/\s+/); const lines = []; let line = "";
+    words.forEach((wd) => { const t = line ? line + " " + wd : wd; if (x.measureText(t).width > maxW && line) { lines.push(line); line = wd; } else line = t; }); if (line) lines.push(line);
+    const maxLines = landscape ? 5 : 4; const shown = lines.slice(0, maxLines); if (lines.length > maxLines) shown[maxLines - 1] += "…";
+    let y = ty0 + Math.round(w * 0.045); shown.forEach((l) => { x.fillText(l, tx, y); y += Math.round(fs * 1.15); });
+    x.fillStyle = muted; x.font = "500 " + Math.round(w * 0.024) + "px " + body;
+    x.fillText((item.author && item.author.name ? item.author.name + "  ·  " : "") + D.lab.name + ", University of Oxford", tx, h - pad - Math.round(w * 0.03));
+    const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+    if (!blob) { toast("Couldn't draw the image"); return; }
+    try { await caps.downloads.save({ filename: "salman-lab-" + (item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) || "post") + "-" + w + "x" + h + ".png", data: blob }); toast("Image saved"); }
+    catch (e) { if (e && e.code === "declined") return; toast(e && e.code === "rate_limited" ? "A save prompt is already open" : "Saving isn't available here"); }
+  }
+
+  /* ---------- neurovascular-unit explainer ---------- */
+  function arc(cx, cy, r1, r2, a0, a1) {
+    const p = (r, a) => (cx + r * Math.cos(a)).toFixed(1) + " " + (cy + r * Math.sin(a)).toFixed(1); const big = a1 - a0 > Math.PI ? 1 : 0;
+    return "M" + p(r2, a0) + " A" + r2 + " " + r2 + " 0 " + big + " 1 " + p(r2, a1) + " L" + p(r1, a1) + " A" + r1 + " " + r1 + " 0 " + big + " 0 " + p(r1, a0) + "Z";
+  }
+  function nvuSvg() {
+    const cx = 300, cy = 215, R = Math.PI / 180; let s = "";
+    const grp = (k, inner) => '<g class="nvu-g nvu-' + k + '" data-k="' + k + '" tabindex="-1">' + inner + "</g>";
+    // astrocyte body + processes
+    let astro = ""; const ax = 478, ay = 82;
+    [-150, -120, -95, -70, -40].forEach((deg, i) => { const a = deg * R; const ex = cx + 122 * Math.cos(a), ey = cy + 122 * Math.sin(a); astro += '<path d="M' + ax + " " + ay + " Q" + ((ax + ex) / 2 + (i - 2) * 14).toFixed(1) + " " + ((ay + ey) / 2 - 10).toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1) + '" class="nvu-proc"/>'; });
+    [10, 40, 70, 120, -10].forEach((deg) => { const a = deg * R; astro += '<path d="M' + ax + " " + ay + " l" + (Math.cos(a) * 70).toFixed(1) + " " + (Math.sin(a) * 50).toFixed(1) + '" class="nvu-proc"/>'; });
+    astro += '<circle cx="' + ax + '" cy="' + ay + '" r="22" class="nvu-fill"/>';
+    for (let i = 0; i < 8; i++) { const a0 = (i * 45 + 3) * R, a1 = (i * 45 + 42) * R; astro += '<path d="' + arc(cx, cy, 104, 122, a0, a1) + '" class="nvu-fill"/>'; }
+    s += grp("astro", astro);
+    // pericyte
+    s += grp("peri", '<path d="' + arc(cx, cy, 92, 103, 110 * R, 215 * R) + '" class="nvu-fill"/><ellipse cx="' + (cx + 98 * Math.cos(160 * R)).toFixed(1) + '" cy="' + (cy + 98 * Math.sin(160 * R)).toFixed(1) + '" rx="13" ry="9" transform="rotate(70 ' + (cx + 98 * Math.cos(160 * R)).toFixed(1) + " " + (cy + 98 * Math.sin(160 * R)).toFixed(1) + ')" class="nvu-fill nvu-nuc"/>');
+    // endothelium (5 cells) + tight junctions
+    let endo = ""; for (let i = 0; i < 5; i++) { const a0 = (i * 72 + 2) * R, a1 = (i * 72 + 70) * R; endo += '<path d="' + arc(cx, cy, 64, 88, a0, a1) + '" class="nvu-fill"/>'; const m = (i * 72 + 36) * R; endo += '<ellipse cx="' + (cx + 76 * Math.cos(m)).toFixed(1) + '" cy="' + (cy + 76 * Math.sin(m)).toFixed(1) + '" rx="10" ry="5" transform="rotate(' + (i * 72 + 126) + " " + (cx + 76 * Math.cos(m)).toFixed(1) + " " + (cy + 76 * Math.sin(m)).toFixed(1) + ')" class="nvu-nuc"/>'; const j = (i * 72 + 1) * R; endo += '<line x1="' + (cx + 62 * Math.cos(j)).toFixed(1) + '" y1="' + (cy + 62 * Math.sin(j)).toFixed(1) + '" x2="' + (cx + 90 * Math.cos(j)).toFixed(1) + '" y2="' + (cy + 90 * Math.sin(j)).toFixed(1) + '" class="nvu-tj"/>'; }
+    s += grp("endo", endo);
+    // lumen with red cells
+    s += grp("lumen", '<circle cx="' + cx + '" cy="' + cy + '" r="62" class="nvu-fill"/><ellipse cx="' + (cx - 18) + '" cy="' + (cy - 10) + '" rx="17" ry="11" class="nvu-rbc"/><ellipse cx="' + (cx + 20) + '" cy="' + (cy + 16) + '" rx="15" ry="10" transform="rotate(30 ' + (cx + 20) + " " + (cy + 16) + ')" class="nvu-rbc"/>');
+    // AQP4 at endfeet
+    let aq = ""; for (let i = 0; i < 40; i++) { const a = (i * 9 + 4) * R; if (i % 5 === 4) continue; aq += '<circle cx="' + (cx + 106 * Math.cos(a)).toFixed(1) + '" cy="' + (cy + 106 * Math.sin(a)).toFixed(1) + '" r="2.6" class="nvu-dot"/>'; }
+    s += grp("aqp4", aq);
+    // neuron
+    const nx = 112, ny = 330;
+    s += grp("neuron", '<path d="M' + nx + " " + ny + " L" + (nx + 200) + " " + (ny - 60) + '" class="nvu-proc nvu-axon"/>' + [[-60, -70], [-80, 10], [-20, 70], [30, 60], [-40, -100]].map((v) => '<path d="M' + nx + " " + ny + " q" + v[0] * 0.4 + " " + v[1] * 0.2 + " " + v[0] + " " + v[1] + '" class="nvu-proc"/>').join("") + '<path d="M' + (nx - 18) + " " + (ny + 14) + " L" + nx + " " + (ny - 22) + " L" + (nx + 20) + " " + (ny + 12) + 'Z" class="nvu-fill"/>');
+    // microglia
+    const mx = 500, my = 345; let mg = "";
+    [[50, -20], [30, 40], [-40, 30], [-30, -40], [60, 20]].forEach((v, i) => { mg += '<path d="M' + mx + " " + my + " l" + v[0] + " " + v[1] + " l" + (i % 2 ? 12 : -10) + " " + (i % 2 ? -10 : 12) + '" class="nvu-proc"/>'; });
+    mg += '<ellipse cx="' + mx + '" cy="' + my + '" rx="14" ry="10" class="nvu-fill"/>';
+    s += grp("micro", mg);
+    return '<svg viewBox="0 0 600 430" class="nvu-svg" role="img" aria-label="Cross-section of a brain capillary and the cells around it"><circle cx="' + cx + '" cy="' + cy + '" r="90" class="nvu-bm"/>' + s + "</svg>";
+  }
+  function mountNVU(root) {
+    if (!root) return;
+    root.innerHTML = '<div class="nvu"><div class="nvu-stage">' + nvuSvg() + '</div><div class="nvu-side"><div class="nvu-keys" role="tablist" aria-label="Parts of the neurovascular unit">' +
+      D.nvu.map((p, i) => '<button type="button" role="tab" class="nvu-key" data-k="' + p.key + '" id="nvu-k-' + p.key + '" aria-selected="' + (i === 3) + '"><span class="nvu-sw nvu-sw-' + p.key + '"></span>' + esc(p.name) + "</button>").join("") +
+      '</div><div class="nvu-card" role="tabpanel" aria-live="polite"><h4 class="nvu-name"></h4><p class="nvu-text"></p></div></div></div>';
+    const set = (k) => { const p = D.nvu.find((x) => x.key === k) || D.nvu[0]; $(".nvu-name", root).textContent = p.name; $(".nvu-text", root).textContent = p.text; $$(".nvu-key", root).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.k === k))); $$(".nvu-g", root).forEach((g) => g.classList.toggle("is-on", g.dataset.k === k)); root.dataset.active = k; };
+    root.addEventListener("click", (e) => { const t = e.target.closest("[data-k]"); if (t) set(t.dataset.k); });
+    root.addEventListener("mouseover", (e) => { const t = e.target.closest(".nvu-g"); if (t) set(t.dataset.k); });
+    set("astro");
+  }
+
+  /* ---------- sheets (modal dialogs) ---------- */
+  let overlay = null, openView = null, lastFocus = null;
+  function sheet(title, html, opts) {
+    opts = opts || {};
+    if (!overlay) { overlay = document.createElement("div"); overlay.className = "sl-overlay"; overlay.hidden = true; document.body.appendChild(overlay);
+      overlay.addEventListener("mousedown", (e) => { if (e.target === overlay) closeSheet(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !overlay.hidden) closeSheet(); }); }
+    if (overlay.hidden) lastFocus = document.activeElement;
+    overlay.innerHTML = '<div class="sl-sheet' + (opts.wide ? " sl-sheet--wide" : "") + '" role="dialog" aria-modal="true" aria-labelledby="sl-sheet-title"><div class="sl-sheet__head"><h2 class="sl-sheet__title" id="sl-sheet-title">' + esc(title) + '</h2><button type="button" class="sl-x" aria-label="Close">✕</button></div><div class="sl-sheet__body">' + html + "</div></div>";
+    overlay.hidden = false; document.documentElement.classList.add("sl-lock");
+    $(".sl-x", overlay).onclick = closeSheet;
+    const f = $("[autofocus]", overlay) || $(".sl-x", overlay); try { f.focus({ preventScroll: true }); } catch (e) {}
+    return $(".sl-sheet__body", overlay);
+  }
+  function closeSheet() { if (!overlay) return; overlay.hidden = true; overlay.innerHTML = ""; openView = null; formDirty = false; document.documentElement.classList.remove("sl-lock"); if (location.hash.startsWith("#p~") || location.hash.startsWith("#n~")) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} } try { lastFocus && lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  function refreshOpenSheet() { if (openView && openView.live) openView.render(); }
+  let toastEl = null, toastT = 0;
+  function toast(msg) { if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "sl-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); } toastEl.textContent = msg; toastEl.classList.add("is-on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("is-on"), 2600); }
+
+  /* ---------- reader ---------- */
+  function openReader(key) {
+    const item = findItem(key); if (!item) return false;
+    const body = sheet(item.kind === "post" ? "Lab journal" : "Lab news", readerHtml(item), { wide: true });
+    openView = { name: "reader", key };
+    try { if (location.hash !== "#" + key) history.replaceState(null, "", "#" + key); } catch (e) {}
+    wireShare(body, item);
+    const ed = $("[data-act=edit]", body); if (ed) ed.onclick = () => openEditor({ pid: item.pid, status: "published" });
+    const au = $("[data-act=author]", body); if (au) au.onclick = () => openPerson(au.dataset.key);
+    return true;
+  }
+  function readerHtml(item) {
+    const by = item.kind === "post"
+      ? '<button type="button" class="sl-byline" data-act="author" data-key="' + esc(item.author.key || "") + '">' + avatar(item.author, 36) + '<span><strong>' + esc(item.author.name) + "</strong><small>" + esc(item.author.role || "") + "</small></span></button>"
+      : '<div class="sl-byline">' + avatar(item.author, 36) + "<span><strong>" + esc(D.lab.name) + "</strong><small>Source: " + esc(item.source.name) + "</small></span></div>";
+    return '<article class="sl-read">' + cover(item.seed || item.key, item.category, "sl-read__cover") +
+      '<p class="sl-kicker"><span class="sl-chip">' + esc(item.category) + "</span> " + esc(item.dateLabel) + (item.kind === "post" ? " · " + item.mins + " min read" + (item.edited ? " · edited" : "") : "") + "</p>" +
+      '<h1 class="sl-read__title">' + esc(item.title) + "</h1>" + by +
+      '<div class="sl-prose">' + (item.kind === "post" ? (item.summary ? '<p class="sl-lede">' + esc(item.summary) + "</p>" : "") + md(item.body) : "<p>" + esc(item.summary) + '</p><p><a href="' + esc(safeUrl(item.source.url)) + '" target="_blank" rel="noopener noreferrer">Read the full story at ' + esc(item.source.name) + " ↗</a></p>") + "</div>" +
+      (item.tags && item.tags.length ? '<p class="sl-tags">' + item.tags.map((t) => '<span class="sl-chip sl-chip--soft">#' + esc(t) + "</span>").join(" ") + "</p>" : "") +
+      shareHtml(item) + (item.mine ? '<p class="sl-row"><button type="button" class="sl-btn" data-act="edit">Edit this post</button></p>' : "") + "</article>";
+  }
+  function shareHtml(item) {
+    const url = linkFor(item);
+    return '<section class="sl-share" aria-label="Share"><h3 class="sl-share__h">Share</h3><div class="sl-share__grid">' +
+      shareTargets(item).map((t) => '<a class="sl-btn sl-btn--share" data-net="' + t.id + '" href="' + esc(t.href) + '" target="_blank" rel="noopener noreferrer">' + t.label + "</a>").join("") +
+      '</div><div class="sl-share__grid">' + (url ? '<button type="button" class="sl-btn" data-act="copylink">Copy link</button>' : "") +
+      '<button type="button" class="sl-btn" data-act="caption">Copy caption + hashtags</button>' +
+      (caps.downloads ? '<button type="button" class="sl-btn" data-act="img-sq">Image 1080×1080</button><button type="button" class="sl-btn" data-act="img-ls">Image 1200×630</button>' : "") +
+      "</div>" + (url ? '<p class="sl-fine">Link: <span class="sl-mono">' + esc(url) + "</span></p>" : "") + "</section>";
+  }
+  function wireShare(root, item) {
+    const b = (a, fn) => { const el = $("[data-act=" + a + "]", root); if (el) el.onclick = () => fn(el); };
+    b("copylink", (el) => copy(linkFor(item), el));
+    b("caption", (el) => copy(caption(item), el));
+    b("img-sq", () => shareImage(item, 1080, 1080));
+    b("img-ls", () => shareImage(item, 1200, 630));
+  }
+  function openShare(key) { const item = findItem(key); if (!item) return; const body = sheet("Share “" + plain(item.title, 60) + "”", shareHtml(item)); openView = { name: "share" }; wireShare(body, item); }
+
+  /* ---------- person ---------- */
+  function openPerson(key) {
+    const p = team().find((x) => x.key === key); if (!p || p.vacancy) return;
+    const posts = feed().filter((i) => i.kind === "post" && i.uid && i.uid === p.uid);
+    const links = Object.keys(p.links).map((k) => '<a class="sl-btn sl-btn--ghost" href="' + esc(p.links[k]) + '" target="_blank" rel="noopener noreferrer">' + ({ orcid: "ORCID", scholar: "Google Scholar", linkedin: "LinkedIn", x: "X", bluesky: "Bluesky", website: "Website", profile: "University profile" }[k]) + " ↗</a>").join("");
+    const body = sheet(p.name, '<div class="sl-person">' + avatar(p, 72) + '<div><p class="sl-person__role">' + esc(p.role) + '</p><p class="sl-muted">' + esc(p.focus) + "</p></div></div>" +
+      '<div class="sl-prose">' + p.bio.map((b) => "<p>" + esc(b) + "</p>").join("") + "</div>" +
+      (p.email ? '<p class="sl-row"><span class="sl-mono">' + esc(p.email) + '</span> <button type="button" class="sl-btn sl-btn--ghost" data-act="copymail">Copy email</button></p>' : "") +
+      (links ? '<p class="sl-row">' + links + "</p>" : "") +
+      (posts.length ? '<h3 class="sl-h3">Posts by ' + esc(p.name.split(" ")[0]) + '</h3><ul class="sl-list">' + posts.map((i) => '<li><button type="button" class="sl-link" data-open="' + esc(i.key) + '">' + esc(i.title) + "</button> <small class='sl-muted'>" + esc(i.dateLabel) + "</small></li>").join("") + "</ul>" : ""));
+    openView = { name: "person" };
+    const cm = $("[data-act=copymail]", body); if (cm) cm.onclick = () => copy(p.email, cm);
+    $$("[data-open]", body).forEach((b) => (b.onclick = () => openReader(b.dataset.open)));
+  }
+
+  /* ---------- members area ---------- */
+  let memberTab = "home", formDirty = false, lastPhase = "";
+  function openMembers(tab) { if (tab) memberTab = tab; openView = { name: "members", live: true, render: renderMembers }; renderMembers(true); }
+  function renderMembers(first) {
+    const phaseChanged = lastPhase !== S.phase;
+    // Live updates never wipe a form someone is typing in.
+    if (!first && !phaseChanged && (formDirty || (overlay && $("form", overlay) && overlay.contains(document.activeElement)))) return;
+    if (!first && !phaseChanged && ["write", "profile", "papers"].includes(memberTab)) return;
+    const active = document.activeElement; const keepId = active && overlay && overlay.contains(active) ? active.id : null;
+    lastPhase = S.phase; formDirty = false;
+    const body = sheet(S.phase === "member" ? "Members" : "Member login", membersHtml(), { wide: S.phase === "member" });
+    openView = { name: "members", live: true, render: renderMembers };
+    wireMembers(body);
+    $$("form", body).forEach((f) => f.addEventListener("input", () => { formDirty = true; }));
+    if (keepId) { const el = document.getElementById(keepId); if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function loginNote() {
+    if (S.phase === "loading") return '<p class="sl-muted">Checking your sign-in…</p>';
+    if (S.phase === "nodb") return '<div class="sl-note"><p><strong>Sign-in isn’t available in this view.</strong></p><p>Member login uses your claude.ai account. Open this site from its claude.ai link while signed in, and members will see their posting tools here.</p></div>';
+    if (S.phase === "signedout") return '<div class="sl-note"><p><strong>You’re not signed in.</strong></p><p>Sign in to claude.ai, then open this site again from its link. Lab members get posting access from the site admin.</p></div>';
+    const meName = (S.me && S.me.name) || "your account";
+    return '<div class="sl-note"><div class="sl-row">' + '<img class="sl-av-img" alt="" src="' + esc(S.me && S.me.avatarUrl || "") + '"><p>Signed in as <strong>' + esc(meName) + '</strong>.</p></div><p>This account can read the site but can’t post yet. Ask the site admin to give you <strong>Contributor</strong> access in the Share menu, then reload.</p></div>';
+  }
+  function membersHtml() {
+    if (S.phase !== "member") return loginNote();
+    const mine = teamDocFor(S.uid); const myName = mine ? str(mine.name, 60) : (S.me && S.me.name) || "member";
+    const tabs = [["home", "Overview"], ["write", "Write a post"], ["posts", "My posts"], ["profile", "My profile"], ["board", "Noticeboard"], ["papers", "Add a paper"]];
+    let h = '<div class="sl-meline"><img class="sl-av-img" alt="" src="' + esc(S.me.avatarUrl || "") + '"><div><strong>' + esc(myName) + "</strong><small>" + (S.isAdmin ? "Site admin" : "Lab member") + " · signed in with claude.ai</small></div></div>";
+    h += '<nav class="sl-tabs" role="tablist">' + tabs.map((t) => '<button type="button" role="tab" class="sl-tab" data-tab="' + t[0] + '" aria-selected="' + (memberTab === t[0]) + '">' + t[1] + "</button>").join("") + "</nav>";
+    h += '<div class="sl-tabpanel">' + tabHtml(memberTab, mine) + "</div>";
+    return h;
+  }
+  function tabHtml(tab, mine) {
+    if (!mine && (tab === "write" || tab === "posts")) return '<div class="sl-note"><p><strong>Set up your profile first.</strong> Your name and role appear as the byline on every post and on the Team page.</p><p><button type="button" class="sl-btn sl-btn--primary" data-tab="profile">Create my profile</button></p></div>';
+    if (tab === "home") {
+      const myPosts = (S.postsBy[S.uid] || []); const pub = myPosts.filter((p) => p.status === "published").length;
+      return '<div class="sl-stats"><div><b>' + pub + '</b><span>published posts</span></div><div><b>' + S.drafts.length + '</b><span>drafts</span></div><div><b>' + S.board.length + '</b><span>notices</span></div></div>' +
+        (mine ? "" : '<div class="sl-note"><p><strong>Welcome.</strong> Start by creating your profile so you appear on the Team page.</p><p><button type="button" class="sl-btn sl-btn--primary" data-tab="profile">Create my profile</button></p></div>') +
+        '<div class="sl-row"><button type="button" class="sl-btn sl-btn--primary" data-tab="write">Write a post</button><button type="button" class="sl-btn" data-tab="board">Open noticeboard</button></div>' +
+        '<p class="sl-fine">Published posts appear in News for everyone who can open the site. Drafts stay private to you. The noticeboard is visible to lab members only.</p>';
+    }
+    if (tab === "write") return editorHtml(editing);
+    if (tab === "posts") {
+      const pubd = (S.postsBy[S.uid] || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const row = (d, kind) => '<li class="sl-mine"><span><strong>' + esc(str(d.title, 120) || "Untitled") + '</strong><small class="sl-muted">' + (kind === "draft" ? "Draft · saved " + ago(d.updatedAt || 0) : (d.status === "published" ? "Published " : "Unpublished ") + (d.createdAt ? fmtFull(new Date(d.createdAt)) : "")) + '</small></span><span class="sl-row">' +
+        (kind !== "draft" && d.status === "published" ? '<button type="button" class="sl-btn sl-btn--ghost" data-view="' + esc("p~" + S.uid + "~" + d.id) + '">View</button>' : "") +
+        '<button type="button" class="sl-btn" data-edit="' + esc(d.id) + '" data-kind="' + kind + '">Edit</button><button type="button" class="sl-btn sl-btn--danger" data-del="' + esc(d.id) + '" data-kind="' + kind + '">Delete</button></span></li>';
+      return '<h3 class="sl-h3">Drafts</h3>' + (S.drafts.length ? '<ul class="sl-list">' + S.drafts.map((d) => row(d, "draft")).join("") + "</ul>" : '<p class="sl-muted">No drafts.</p>') +
+        '<h3 class="sl-h3">Published</h3>' + (pubd.length ? '<ul class="sl-list">' + pubd.map((d) => row(d, "post")).join("") + "</ul>" : '<p class="sl-muted">Nothing published yet. <button type="button" class="sl-link" data-tab="write">Write your first post</button></p>');
+    }
+    if (tab === "profile") return profileHtml(mine);
+    if (tab === "board") return boardHtml();
+    if (tab === "papers") return paperHtml();
+    return "";
+  }
+  let editing = null; // {pid, status:'draft'|'published'}
+  function editorHtml(ed) {
+    let d = {};
+    if (ed) d = ed.status === "draft" ? (S.drafts.find((x) => x.id === ed.pid) || {}) : ((S.postsBy[S.uid] || []).find((x) => x.id === ed.pid) || {});
+    const cat = D.categories.includes(d.category) ? d.category : "Research";
+    return '<form class="sl-form" id="sl-post-form" novalidate>' +
+      (ed ? '<p class="sl-fine">Editing ' + (ed.status === "draft" ? "a draft" : "a published post") + ' · <button type="button" class="sl-link" data-act="newpost">start a new post instead</button></p>' : "") +
+      '<div class="sl-field"><label for="sl-f-title">Title</label><input id="sl-f-title" name="title" maxlength="140" required value="' + esc(d.title || "") + '" placeholder="e.g. Our first TEER readings on the triculture chip"></div>' +
+      '<div class="sl-2col"><div class="sl-field"><label for="sl-f-cat">Category</label><select id="sl-f-cat" name="category">' + D.categories.map((c) => "<option" + (c === cat ? " selected" : "") + ">" + c + "</option>").join("") + '</select></div>' +
+      '<div class="sl-field"><label for="sl-f-tags">Tags <small>(comma separated)</small></label><input id="sl-f-tags" name="tags" maxlength="160" value="' + esc((d.tags || []).join(", ")) + '" placeholder="organ-on-chip, AQP4"></div></div>' +
+      '<div class="sl-field"><label for="sl-f-sum">Summary <small>(shown on the card, up to 300 characters)</small></label><textarea id="sl-f-sum" name="summary" rows="2" maxlength="300">' + esc(d.summary || "") + "</textarea></div>" +
+      '<div class="sl-field"><label for="sl-f-body">Article</label><textarea id="sl-f-body" name="body" rows="12" maxlength="20000" placeholder="Write here. Leave a blank line between paragraphs.">' + esc(d.body || "") + '</textarea><small class="sl-fine">Formatting: **bold**, *italic*, ## Heading, - list item, &gt; quote, [link text](https://…)</small></div>' +
+      '<p class="sl-err" id="sl-post-err" hidden></p>' +
+      '<div class="sl-row sl-row--end">' + (ed && ed.status === "published" ? '<button type="button" class="sl-btn" data-act="unpublish">Move to drafts</button>' : '<button type="button" class="sl-btn" data-act="draft">Save draft</button>') +
+      '<button type="submit" class="sl-btn sl-btn--primary">' + (ed && ed.status === "published" ? "Save changes" : "Publish") + "</button></div></form>";
+  }
+  function profileHtml(mine) {
+    const d = mine || {}; const L = d.links || {};
+    const claimed = {}; S.teamDocs.forEach((t) => { if (t.slot && t.id !== S.uid) claimed[t.slot] = true; });
+    const slots = [D.pi].concat(D.members).filter((s) => !claimed[s.slot]);
+    const meName = (S.me && S.me.name) || "";
+    return '<form class="sl-form" id="sl-prof-form" novalidate>' +
+      (slots.length ? '<div class="sl-field"><label for="sl-p-slot">Already listed on the site?</label><select id="sl-p-slot" name="slot"><option value="">No, add me as a new member</option>' + slots.map((s) => '<option value="' + s.slot + '"' + (d.slot === s.slot ? " selected" : "") + ">Yes, I am " + esc(s.name) + "</option>").join("") + '</select><small class="sl-fine">Choosing yourself replaces that placeholder card with your own profile.</small></div>' : "") +
+      '<div class="sl-2col"><div class="sl-field"><label for="sl-p-name">Name as shown on the site</label><input id="sl-p-name" name="name" maxlength="80" required value="' + esc(d.name || meName) + '"></div>' +
+      '<div class="sl-field"><label for="sl-p-role">Role</label><input id="sl-p-role" name="role" maxlength="80" value="' + esc(d.role || "") + '" placeholder="e.g. DPhil student"></div></div>' +
+      '<div class="sl-2col"><div class="sl-field"><label for="sl-p-group">Team section</label><select id="sl-p-group" name="group">' + TEAM_GROUPS.map((g) => "<option" + ((d.group || "Postdoctoral researchers") === g ? " selected" : "") + ">" + g + "</option>").join("") + "</select></div>" +
+      '<div class="sl-field"><label for="sl-p-focus">Research focus <small>(one line)</small></label><input id="sl-p-focus" name="focus" maxlength="140" value="' + esc(d.focus || "") + '" placeholder="e.g. Pericyte signalling under flow"></div></div>' +
+      '<div class="sl-field"><label for="sl-p-bio">Short bio</label><textarea id="sl-p-bio" name="bio" rows="5" maxlength="900">' + esc(d.bio || "") + "</textarea></div>" +
+      '<fieldset class="sl-fieldset"><legend>Links <small>(optional, https only)</small></legend><div class="sl-2col">' +
+      [["orcid", "ORCID"], ["scholar", "Google Scholar"], ["linkedin", "LinkedIn"], ["bluesky", "Bluesky"], ["x", "X"], ["website", "Website"]].map((l) => '<div class="sl-field"><label for="sl-p-' + l[0] + '">' + l[1] + '</label><input id="sl-p-' + l[0] + '" name="l_' + l[0] + '" type="url" maxlength="300" value="' + esc(L[l[0]] || "") + '" placeholder="https://"></div>').join("") + "</div></fieldset>" +
+      '<p class="sl-err" id="sl-prof-err" hidden></p><div class="sl-row sl-row--end">' + (mine ? '<button type="button" class="sl-btn sl-btn--danger" data-act="delprofile">Remove my profile</button>' : "") + '<button type="submit" class="sl-btn sl-btn--primary">' + (mine ? "Save profile" : "Create profile") + "</button></div></form>";
+  }
+  function boardHtml() {
+    const names = {}; S.teamDocs.forEach((t) => (names[t.id] = str(t.name, 60)));
+    const notes = S.board.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+    return '<form class="sl-form" id="sl-note-form" novalidate><div class="sl-field"><label for="sl-n-text">New notice <small>(members only)</small></label><textarea id="sl-n-text" name="text" rows="3" maxlength="1000" placeholder="Journal club Friday 2pm, B54: Sophie presents…"></textarea></div><div class="sl-row sl-row--end">' + (S.isAdmin ? '<label class="sl-check"><input type="checkbox" name="pinned" id="sl-n-pin"> Pin to top</label>' : "") + '<button type="submit" class="sl-btn sl-btn--primary">Post notice</button></div></form>' +
+      (!S.boardReady ? '<p class="sl-muted">Loading notices…</p>' : notes.length ? '<ul class="sl-board">' + notes.map((n) => '<li class="sl-notice' + (n.pinned ? " is-pinned" : "") + '"><p>' + esc(str(n.text, 1000)).replace(/\n/g, "<br>") + '</p><small class="sl-muted">' + (n.pinned ? "Pinned · " : "") + esc(names[n.authorId] || "A member") + " · " + ago(n.createdAt || 0) + "</small>" + (n.authorId === S.uid || S.isAdmin ? ' <button type="button" class="sl-link" data-delnote="' + esc(n.id) + '">Delete</button>' : "") + "</li>").join("") + "</ul>" : '<p class="sl-muted">No notices yet. Use the board for journal clubs, equipment bookings and lab meetings.</p>');
+  }
+  function paperHtml() {
+    const mineP = pubs().filter((p) => p.member);
+    return '<form class="sl-form" id="sl-pub-form" novalidate><p class="sl-fine">Papers you add appear in Publications alongside the core list. Duplicate DOIs are skipped.</p>' +
+      '<div class="sl-field"><label for="sl-u-title">Title</label><input id="sl-u-title" name="title" maxlength="300" required></div>' +
+      '<div class="sl-field"><label for="sl-u-auth">Authors <small>(e.g. Smith J, Salman MM)</small></label><input id="sl-u-auth" name="authors" maxlength="400" required></div>' +
+      '<div class="sl-2col"><div class="sl-field"><label for="sl-u-jour">Journal</label><input id="sl-u-jour" name="journal" maxlength="120" required></div><div class="sl-field"><label for="sl-u-year">Year</label><input id="sl-u-year" name="year" type="number" min="1990" max="2100" value="' + new Date().getFullYear() + '" required></div></div>' +
+      '<div class="sl-2col"><div class="sl-field"><label for="sl-u-doi">DOI</label><input id="sl-u-doi" name="doi" maxlength="120" placeholder="10.xxxx/…"></div><div class="sl-field"><label for="sl-u-det">Volume / pages</label><input id="sl-u-det" name="details" maxlength="60" placeholder="12(3):45–67"></div></div>' +
+      '<fieldset class="sl-fieldset"><legend>Topics</legend><div class="sl-row">' + D.topics.map((t, i) => '<label class="sl-check"><input type="checkbox" name="topics" value="' + esc(t) + '" id="sl-u-t' + i + '"> ' + esc(t) + "</label>").join("") + "</div></fieldset>" +
+      '<div class="sl-field"><label for="sl-u-lay">Plain-language summary <small>(one sentence)</small></label><textarea id="sl-u-lay" name="lay" rows="2" maxlength="300"></textarea></div>' +
+      '<p class="sl-err" id="sl-pub-err" hidden></p><div class="sl-row sl-row--end"><button type="submit" class="sl-btn sl-btn--primary">Add paper</button></div></form>' +
+      (mineP.length ? '<h3 class="sl-h3">Added by members</h3><ul class="sl-list">' + mineP.map((p) => "<li class='sl-mine'><span><strong>" + esc(p.title) + "</strong><small class='sl-muted'>" + esc(p.journal) + " · " + p.year + "</small></span>" + (p.addedBy === S.uid || S.isAdmin ? '<button type="button" class="sl-btn sl-btn--danger" data-delpub="' + esc(p.id) + '">Remove</button>' : "") + "</li>").join("") + "</ul>" : "");
+  }
+  function showErr(id, msg) { const el = document.getElementById(id); if (el) { el.textContent = msg; el.hidden = !msg; } }
+  function writeErr(e) { if (!e) return "Something went wrong. Try again."; if (e.code === "invalid_argument") { S.readOnly = true; return "This account isn’t allowed to save here. Ask the site admin for Contributor access."; } if (e.code === "quota_exceeded") return "The site's storage is full. Delete old drafts or notices, then try again."; if (e.code === "resource_exhausted") return "Too many saves at once. Wait a moment and try again."; return "Couldn’t save right now. Check your connection and try again."; }
+  async function retryOnce(fn) { try { return await fn(); } catch (e) { if (e && e.code === "unavailable") { await new Promise((r) => setTimeout(r, 600 + Math.random() * 600)); return fn(); } throw e; } }
+  function wireMembers(body) {
+    $$("[data-tab]", body).forEach((b) => (b.onclick = () => { memberTab = b.dataset.tab; if (memberTab !== "write") editing = null; renderMembers(true); }));
+    const db = caps.db;
+    // post editor
+    const pf = $("#sl-post-form", body);
+    if (pf) {
+      const np = $("[data-act=newpost]", pf); if (np) np.onclick = () => { editing = null; renderMembers(true); };
+      const collect = () => { const f = new FormData(pf); return { title: str(f.get("title"), 140).trim(), category: str(f.get("category"), 30), tags: str(f.get("tags"), 160).split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean).slice(0, 8), summary: str(f.get("summary"), 300).trim(), body: str(f.get("body"), 20000) }; };
+      const save = async (status, btn) => {
+        const v = collect(); if (!v.title) { showErr("sl-post-err", "Add a title before saving."); $("#sl-f-title", pf).focus(); return; }
+        if (status === "published" && !v.body.trim() && !v.summary) { showErr("sl-post-err", "Write a summary or some article text before publishing."); return; }
+        showErr("sl-post-err", ""); $$("button", pf).forEach((x) => (x.disabled = true));
+        const now = Date.now(); const pid = (editing && editing.pid) || newId("p");
+        try {
+          if (status === "published") {
+            const prev = (S.postsBy[S.uid] || []).find((x) => x.id === pid);
+            const doc = Object.assign({}, v, { status: "published", authorId: S.uid, createdAt: prev && prev.createdAt ? prev.createdAt : now, updatedAt: now });
+            await retryOnce(() => db.doc("posts/" + S.uid + "/items/" + pid).set(doc));
+            if (editing && editing.status === "draft") await db.doc("data/users/" + S.uid + "/" + pid).delete().catch(() => {});
+            editing = null; memberTab = "posts"; toast("Published"); renderMembers(true);
+          } else {
+            await retryOnce(() => db.doc("data/users/" + S.uid + "/" + pid).set(Object.assign({}, v, { kind: "draft", updatedAt: now })));
+            if (editing && editing.status === "published") await db.doc("posts/" + S.uid + "/items/" + pid).delete().catch(() => {});
+            editing = { pid, status: "draft" }; toast("Draft saved"); renderMembers(true);
+          }
+        } catch (e) { showErr("sl-post-err", writeErr(e)); $$("button", pf).forEach((x) => (x.disabled = false)); }
+      };
+      pf.onsubmit = (e) => { e.preventDefault(); save("published"); };
+      const dr = $("[data-act=draft]", pf); if (dr) dr.onclick = () => save("draft");
+      const un = $("[data-act=unpublish]", pf); if (un) un.onclick = () => save("draft");
+    }
+    $$("[data-edit]", body).forEach((b) => (b.onclick = () => { editing = { pid: b.dataset.edit, status: b.dataset.kind === "draft" ? "draft" : "published" }; memberTab = "write"; renderMembers(true); }));
+    $$("[data-view]", body).forEach((b) => (b.onclick = () => openReader(b.dataset.view)));
+    $$("[data-del]", body).forEach((b) => (b.onclick = async () => {
+      if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm delete"; setTimeout(() => { if (b.isConnected) { b.dataset.confirm = ""; b.textContent = "Delete"; } }, 4000); return; }
+      b.disabled = true; const path = b.dataset.kind === "draft" ? "data/users/" + S.uid + "/" + b.dataset.del : "posts/" + S.uid + "/items/" + b.dataset.del;
+      try { await retryOnce(() => db.doc(path).delete()); toast("Deleted"); } catch (e) { toast(writeErr(e)); b.disabled = false; }
+    }));
+    // profile
+    const prf = $("#sl-prof-form", body);
+    if (prf) {
+      prf.onsubmit = async (e) => {
+        e.preventDefault(); const f = new FormData(prf); const name = str(f.get("name"), 80).trim();
+        if (!name) { showErr("sl-prof-err", "Add your name as it should appear on the site."); return; }
+        const links = {}; let bad = ""; ["orcid", "scholar", "linkedin", "bluesky", "x", "website"].forEach((k) => { const v = str(f.get("l_" + k), 300).trim(); if (!v) return; const u = safeUrl(v); if (u) links[k] = u; else bad = k; });
+        if (bad) { showErr("sl-prof-err", "Links must start with https:// (check the " + bad + " link)."); return; }
+        showErr("sl-prof-err", ""); const btn = $("button[type=submit]", prf); btn.disabled = true;
+        const doc = { name, role: str(f.get("role"), 80).trim(), group: str(f.get("group"), 40), focus: str(f.get("focus"), 140).trim(), bio: str(f.get("bio"), 900).trim(), slot: str(f.get("slot"), 20), links, updatedAt: Date.now() };
+        try { await retryOnce(() => db.doc("team/" + S.uid).set(doc)); toast("Profile saved"); memberTab = "home"; renderMembers(true); } catch (er) { showErr("sl-prof-err", writeErr(er)); btn.disabled = false; }
+      };
+      const dp = $("[data-act=delprofile]", prf);
+      if (dp) dp.onclick = async () => { if (dp.dataset.confirm !== "1") { dp.dataset.confirm = "1"; dp.textContent = "Confirm: remove profile"; return; } try { await db.doc("team/" + S.uid).delete(); toast("Profile removed"); renderMembers(true); } catch (e) { toast(writeErr(e)); } };
+    }
+    // noticeboard
+    const nf = $("#sl-note-form", body);
+    if (nf) nf.onsubmit = async (e) => { e.preventDefault(); const text = str($("#sl-n-text", nf).value, 1000).trim(); if (!text) return; const btn = $("button[type=submit]", nf); btn.disabled = true;
+      try { await retryOnce(() => db.collection("board").doc(newId("n")).set({ text, authorId: S.uid, createdAt: Date.now(), pinned: !!(S.isAdmin && $("#sl-n-pin", nf) && $("#sl-n-pin", nf).checked) })); $("#sl-n-text", nf).value = ""; toast("Notice posted"); renderMembers(true); } catch (er) { toast(writeErr(er)); } btn.disabled = false; };
+    $$("[data-delnote]", body).forEach((b) => (b.onclick = async () => { if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm delete"; return; } try { await db.doc("board/" + b.dataset.delnote).delete(); toast("Notice deleted"); } catch (e) { toast(writeErr(e)); } }));
+    // papers
+    const uf = $("#sl-pub-form", body);
+    if (uf) uf.onsubmit = async (e) => {
+      e.preventDefault(); const f = new FormData(uf); const v = { title: str(f.get("title"), 300).trim(), authors: str(f.get("authors"), 400).trim(), journal: str(f.get("journal"), 120).trim(), year: parseInt(f.get("year"), 10), doi: str(f.get("doi"), 120).trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""), details: str(f.get("details"), 60).trim(), topics: f.getAll("topics").map((t) => str(t, 40)), lay: str(f.get("lay"), 300).trim() };
+      if (!v.title || !v.authors || !v.journal || !v.year) { showErr("sl-pub-err", "Title, authors, journal and year are required."); return; }
+      if (v.doi && !/^10\.\S+$/.test(v.doi)) { showErr("sl-pub-err", "A DOI starts with 10. (for example 10.1093/brain/awab311)."); return; }
+      showErr("sl-pub-err", ""); const btn = $("button[type=submit]", uf); btn.disabled = true;
+      try { await retryOnce(() => db.collection("pubs").doc(newId("u")).set(Object.assign(v, { addedBy: S.uid, createdAt: Date.now() }))); toast("Paper added"); renderMembers(true); } catch (er) { showErr("sl-pub-err", writeErr(er)); btn.disabled = false; }
+    };
+    $$("[data-delpub]", body).forEach((b) => (b.onclick = async () => { if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Confirm"; return; } try { await db.doc("pubs/" + b.dataset.delpub).delete(); toast("Paper removed"); } catch (e) { toast(writeErr(e)); } }));
+  }
+  function openEditor(ed) { if (S.phase !== "member") return openMembers(); editing = ed || null; memberTab = "write"; openMembers(); }
+
+  /* ---------- hash routing ---------- */
+  let routedKey = "";
+  function routeHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!/^[pn]~/.test(h) || routedKey === h) return;
+    if (openReader(h)) routedKey = h;
+  }
+  window.addEventListener("hashchange", () => { routedKey = ""; routeHash(); });
+
+  /* ---------- auth labels ---------- */
+  function updateAuthLabels() {
+    const mine = S.uid ? teamDocFor(S.uid) : null;
+    const label = S.phase === "member" ? (mine ? "Members · " + str(mine.name, 40).split(" ")[0] : "Members") : "Login";
+    $$("[data-sl-auth-label]").forEach((el) => { el.textContent = label; });
+    document.documentElement.dataset.slPhase = S.phase;
+  }
+
+  /* ---------- capabilities + subscriptions ---------- */
+  const postSubs = {};
+  function syncPostSubs() {
+    const ids = new Set(S.teamDocs.map((t) => t.id)); if (S.uid && S.phase === "member") ids.add(S.uid);
+    ids.forEach((id) => { if (postSubs[id]) return; try { postSubs[id] = caps.db.collection("posts/" + id + "/items").onSnapshot((snap) => { S.postsBy[id] = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); emit(); }, () => {}); } catch (e) { postSubs[id] = () => {}; } });
+    Object.keys(postSubs).forEach((id) => { if (!ids.has(id)) { postSubs[id](); delete postSubs[id]; delete S.postsBy[id]; } });
+  }
+  async function init() {
+    if (!window.claude || typeof window.claude.use !== "function") { S.phase = "nodb"; emit(); return; }
+    const [user, db, downloads] = await Promise.all([window.claude.use("user").catch(() => null), window.claude.use("db").catch(() => null), window.claude.use("downloads").catch(() => null)]);
+    caps.user = user; caps.db = db; caps.downloads = downloads;
+    if (!db) { S.phase = "nodb"; emit(); return; }
+    db.collection("team").onSnapshot((snap) => { S.teamDocs = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); syncPostSubs(); emit(); }, () => {});
+    db.collection("pubs").onSnapshot((snap) => { S.pubsDocs = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); emit(); }, () => {});
+    if (!user) { S.phase = "signedout"; emit(); return; }
+    S.me = await user.me(); S.uid = S.me.id; S.isAdmin = !!S.me.canEdit;
+    if (!S.uid) { S.phase = "signedout"; emit(); return; }
+    S.canWrite = await user.can("data.write");
+    S.phase = S.canWrite === false && !S.me.isOwner ? "viewer" : "member";
+    if (S.phase === "member") {
+      try { db.collection("data/users/" + S.uid).onSnapshot((snap) => { S.drafts = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((d) => d.kind === "draft").sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); emit(); }, () => {}); } catch (e) {}
+      db.collection("board").onSnapshot((snap) => { S.board = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); S.boardReady = true; emit(); }, () => { S.boardReady = true; emit(); });
+      syncPostSubs();
+    }
+    emit();
+  }
+
+  /* ---------- delegated page actions ---------- */
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-sl]"); if (!t) return;
+    const a = t.dataset.sl;
+    if (a === "login") { e.preventDefault(); openMembers(S.phase === "member" ? "home" : null); }
+    else if (a === "write") { e.preventDefault(); S.phase === "member" ? openEditor(null) : openMembers(); }
+    else if (a === "read") { e.preventDefault(); openReader(t.dataset.key); }
+    else if (a === "share") { e.preventDefault(); openShare(t.dataset.key); }
+    else if (a === "person") { e.preventDefault(); const k = t.dataset.key; if (k && k.startsWith("v~")) openMembers(S.phase === "member" ? "profile" : null); else openPerson(k); }
+    else if (a === "cite") { e.preventDefault(); const p = pubs().find((x) => x.key === t.dataset.key); if (p) copy(cite(p, t.dataset.style || "apa"), t); }
+    else if (a === "copy") { e.preventDefault(); copy(t.dataset.text || "", t); }
+  });
+
+  const SL = window.SL = {
+    data: D, config: CFG, state: S, caps,
+    on(fn) { listeners.push(fn); try { fn(SL); } catch (e) { console.error(e); } },
+    feed, team, pubs, cite, cover, avatar, esc, md, plain, initials, hueOf, parseDate, mountNVU,
+    open: { members: openMembers, reader: openReader, share: openShare, person: openPerson, editor: openEditor },
+    toast, copy, groups: TEAM_GROUPS
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { emit(); init(); }); else { emit(); init(); }
+})();
+
+</script>
+<script>
+(function () {
+  const SL = window.SL, D = SL.data, esc = SL.esc;
+  const $ = (id) => document.getElementById(id);
+  const menu = $("menu"), links = $("links");
+  menu.addEventListener("click", () => { const o = links.classList.toggle("is-open"); menu.setAttribute("aria-expanded", String(o)); menu.textContent = o ? "Close" : "Menu"; });
+  links.addEventListener("click", (e) => { if (e.target.closest("a")) { links.classList.remove("is-open"); menu.setAttribute("aria-expanded", "false"); menu.textContent = "Menu"; } });
+
+  const ICONS = {
+    bbb: '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3"><circle cx="28" cy="28" r="22"/><circle cx="28" cy="28" r="12" stroke-dasharray="4 4"/><circle cx="28" cy="28" r="3" fill="currentColor"/></svg>',
+    aqp4: '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3"><path d="M28 6c9 12 14 20 14 28a14 14 0 0 1-28 0c0-8 5-16 14-28z"/><path d="M21 36c1 4 4 6 7 6"/></svg>',
+    chip: '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3"><rect x="8" y="12" width="40" height="32" rx="6"/><path d="M8 24h40M8 32h40"/><circle cx="16" cy="28" r="2" fill="currentColor"/><circle cx="40" cy="28" r="2" fill="currentColor"/></svg>',
+    drug: '<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3"><g transform="rotate(-40 28 28)"><rect x="6" y="19" width="44" height="18" rx="9"/><path d="M28 19v18"/></g></svg>'
+  };
+  const TONES = ["tile--deep", "tile", "tile--mint", "tile"];
+  $("hero-sub").textContent = D.lab.thesis;
+  $("hero-q").textContent = D.lab.question;
+  $("marquee").innerHTML = D.lab.funders.concat(D.lab.funders).map((f) => "<span>" + esc(f) + "</span>").join("");
+  $("about-lead").textContent = D.lab.aboutLead;
+  $("about-body").innerHTML = D.about.map((p) => '<p class="m">' + esc(p) + "</p>").join("");
+  $("themes").innerHTML = D.pillars.map((p, i) => '<div class="tile ' + TONES[i] + ' s3 theme">' + ICONS[p.key] + "<h3>" + esc(p.title) + "</h3><p>" + esc(p.text) + "</p></div>").join("");
+  $("steps").innerHTML = D.pipeline.map((s, i) => '<li><span class="k">Step ' + (i + 1) + "</span><b>" + esc(s.step) + "</b><p>" + esc(s.text) + "</p></li>").join("");
+  $("awards").innerHTML = D.awards.slice(0, 6).map((a) => '<li><span class="y">' + esc(a.year) + "</span><span>" + esc(a.title) + "<small>" + esc(a.body) + "</small></span></li>").join("");
+  $("alumni").textContent = "Former members: " + D.alumni.join(" · ");
+  $("statement").textContent = D.mission.statement;
+  const dots = ["var(--coral)", "var(--indigo)", "var(--mint)", "var(--sun)"];
+  $("values").innerHTML = D.mission.values.map((v, i) => '<div class="tile s3 value"><div class="dot" style="background:' + dots[i] + '"></div><h4>' + esc(v.title) + "</h4><p>" + esc(v.text) + "</p></div>").join("");
+  $("pub-more").href = D.pubsMoreUrl;
+  SL.mountNVU($("nvu"));
+  $("out").innerHTML = D.outreach.map((o) => '<a class="tile s4 oc" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer"><span class="k" style="color:var(--muted)">' + esc(o.kind) + "</span><h3>" + esc(o.title) + " ↗</h3><p>" + esc(o.text) + "</p></a>").join("");
+  ["out-mail", "foot-mail"].forEach((id) => ($(id).textContent = D.lab.email));
+  ["out-copy", "foot-copy"].forEach((id) => ($(id).dataset.text = D.lab.email));
+  $("give-intro").textContent = D.donate.intro; $("give-note").textContent = D.donate.note;
+  $("give-btn").href = D.donate.giveUrl; $("give-us").href = D.donate.usUrl;
+  $("uses").innerHTML = D.donate.uses.map((u) => "<li><b>" + esc(u.title) + "</b><span>" + esc(u.text) + "</span></li>").join("");
+  $("also-t").textContent = D.donate.alsoHelp.title; $("also-x").textContent = D.donate.alsoHelp.text; $("also-a").href = D.donate.alsoHelp.url;
+  $("addr").innerHTML = D.lab.address.map(esc).join("<br>");
+  $("affs").innerHTML = D.lab.affiliations.map((a) => '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.name) + "</a></li>").join("");
+  $("join").textContent = D.join;
+
+  // publications
+  let topic = "All", q = "";
+  $("pub-pills").innerHTML = ["All"].concat(D.topics).map((t) => '<button type="button" class="pp" data-t="' + esc(t) + '" aria-pressed="' + (t === "All") + '">' + esc(t) + "</button>").join("");
+  $("pub-pills").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (!b) return; topic = b.dataset.t; $("pub-pills").querySelectorAll(".pp").forEach((c) => c.setAttribute("aria-pressed", String(c === b))); renderPubs(); });
+  $("pub-q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); renderPubs(); });
+  function renderPubs() {
+    const list = SL.pubs().filter((p) => (topic === "All" || p.topics.includes(topic)) && (!q || (p.title + " " + p.authors + " " + p.journal).toLowerCase().includes(q)));
+    $("pubs").innerHTML = list.length ? list.map((p) => '<article class="pub"><div class="top"><span class="yr">' + p.year + '</span><span class="jr">' + esc(p.journal) + "</span></div><h3>" + esc(p.title) + '</h3><p class="au">' + esc(p.authors) + (p.details ? " · " + esc(p.details) : "") + "</p>" +
+      (p.lay ? "<details><summary>In plain words</summary><p>" + esc(p.lay) + "</p></details>" : "") +
+      '<div class="act">' + (p.member ? '<span class="badge">Added by a member</span>' : "") + p.topics.map((t) => '<span class="tagdot">' + esc(t) + "</span>").join("") + "</div>" +
+      '<div class="act">' + (p.doi ? '<a class="mini" href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener noreferrer">Read ↗</a>' : '<a class="mini" href="https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(p.title) + '" target="_blank" rel="noopener noreferrer">PubMed ↗</a>') +
+      '<button type="button" class="mini" data-sl="cite" data-style="apa" data-key="' + esc(p.key) + '">Cite</button><button type="button" class="mini" data-sl="cite" data-style="bibtex" data-key="' + esc(p.key) + '">BibTeX</button></div></article>').join("") : '<div class="tile">No papers match.</div>';
+  }
+
+  // news
+  let ncat = "All", nlimit = 7;
+  $("news-pills").innerHTML = ["All", "Lab journal", "Awards", "Events", "Publications", "Outreach"].map((t) => '<button type="button" class="pp" data-c="' + esc(t) + '" aria-pressed="' + (t === "All") + '">' + esc(t) + "</button>").join("");
+  $("news-pills").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; ncat = b.dataset.c; nlimit = 7; $("news-pills").querySelectorAll(".pp").forEach((c) => c.setAttribute("aria-pressed", String(c === b))); renderNews(); });
+  $("news-more").addEventListener("click", () => { nlimit += 6; renderNews(); });
+  function newsCard(i, big) {
+    return '<article class="nc' + (big ? " nc--big" : "") + '">' + SL.cover(i.seed || i.key, i.category) + '<div class="in"><div class="meta"><span class="cat">' + esc(i.category) + "</span><span>" + esc(i.dateLabel) + "</span></div><h3><button type=\"button\" data-sl=\"read\" data-key=\"" + esc(i.key) + '">' + esc(i.title) + "</button></h3><p>" + esc(SL.plain(i.summary, big ? 260 : 140)) + '</p><div class="foot"><span class="by">' + SL.avatar(i.author, 26) + "<span>" + esc(i.kind === "post" ? i.author.name : i.source.name) + '</span></span><button type="button" class="mini" data-sl="share" data-key="' + esc(i.key) + '">Share</button></div></div></article>';
+  }
+  function renderNews() {
+    const all = SL.feed().filter((i) => ncat === "All" || (ncat === "Lab journal" ? i.kind === "post" : i.category === ncat));
+    $("news-grid").innerHTML = all.length ? all.slice(0, nlimit).map((i, n) => newsCard(i, n === 0)).join("") : '<div class="tile">No posts yet. Lab members can log in and write the first one.</div>';
+    $("news-more").hidden = all.length <= nlimit;
+    const l = SL.feed()[0];
+    $("latest").innerHTML = l ? '<div class="latest">' + SL.cover(l.seed || l.key, l.category) + '<div><span class="k" style="color:var(--muted)">Latest · ' + esc(l.category) + " · " + esc(l.dateLabel) + "</span><h3>" + esc(l.title) + "</h3><p>" + esc(SL.plain(l.summary, 180)) + '</p><div class="cta"><button type="button" class="b b--ink" data-sl="read" data-key="' + esc(l.key) + '">Read</button><button type="button" class="mini" data-sl="share" data-key="' + esc(l.key) + '">Share</button></div></div></div>' : "";
+  }
+
+  // team
+  function renderTeam() {
+    const t = SL.team(); const pi = t.find((p) => p.isPI);
+    $("pi").innerHTML = pi ? SL.avatar(pi, 120) + '<div><span class="k" style="color:var(--deep-muted)">Principal Investigator</span><h3>' + esc(pi.name) + '</h3><p class="role">' + esc(pi.role) + '</p><p class="bio">' + esc(pi.bio[0] || "") + '</p><button type="button" class="b b--light" data-sl="person" data-key="' + esc(pi.key) + '">Full profile</button></div>' : "";
+    const vac = t.filter((p) => p.vacancy);
+    $("people").innerHTML = t.filter((p) => !p.isPI && !p.vacancy).map((p) => '<button type="button" class="pc" data-sl="person" data-key="' + esc(p.key) + '"><span class="face" style="--h:' + p.hue + '">' + esc(p.initials) + "</span><span><b>" + esc(p.name) + "</b><small>" + esc(p.role) + "</small>" + (p.focus ? "<small>" + esc(p.focus) + "</small>" : "") + "</span></button>").join("") +
+      (vac.length ? '<button type="button" class="pc pc--vac pc--more" data-sl="person" data-key="' + esc(vac[0].key) + '"><span class="plus">+' + vac.length + '</span><span><b>' + vac.length + ' more profiles coming soon</b><small>Lab members: log in to add your own profile</small></span></button>' : "");
+    $("stack").innerHTML = t.filter((p) => !p.vacancy).slice(0, 5).map((p) => SL.avatar(p, 44)).join("") + (t.some((p) => p.vacancy) ? '<span class="sl-av" style="--h:230;width:44px;height:44px;font-size:14px;border:3px solid var(--tile);margin-left:-10px">+' + t.filter((p) => p.vacancy).length + "</span>" : "");
+    $("team-n").textContent = D.lab.teamSize;
+  }
+  SL.on(() => { renderTeam(); renderNews(); renderPubs(); });
+})();
+</script>
+
+</body></html>
