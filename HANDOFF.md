@@ -1,9 +1,9 @@
 # Handoff: portfolio start page and game
 
 Written 24 December 2026. Work stopped partway because Melinda wants to continue with Claude on her own computer.
-Branch: `claude/serene-cray-dbutcs`, one commit on top of `main` (`ca96718`). No pull request, nothing merged, the live site is unchanged.
+Branch: `claude/serene-cray-dbutcs`, on top of `main` (`ca96718`). No pull request, nothing merged, the live site is unchanged.
 
-GitHub refused the push from the cloud session on 24 December (403: the Claude GitHub App has no access to this repository), so the branch was handed over as a git bundle, `portfolio-handoff.bundle`. Check whether it is on GitHub yet with `git ls-remote origin`.
+The branch is on GitHub. If you also have `portfolio-handoff.bundle`, you don't need it: it holds the same work with an older version of this file.
 
 ## The request, word for word
 
