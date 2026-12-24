@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=6">
+<link rel="stylesheet" href="game.css?v=9">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
@@ -25,6 +25,7 @@
     <button data-open="help" class="ico" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M9 9.2a3 3 0 1 1 4.3 2.7c-.8.4-1.3 1-1.3 1.9v.4M12 17.6v.01"/></svg></button>
     <button id="sound" class="ico" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M5 10v4h3l4 3.5v-11L8 10H5z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 7a7 7 0 0 1 0 10"/><path class="off" d="m16 10 4 4m0-4-4 4"/></svg></button>
   </nav>
+  <div id="fates" role="group" aria-label="Which cell you are turning into" hidden></div>
   <div id="me">
     <button id="face" data-open="cells" aria-label="Choose a cell type"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="p" cx="50" cy="50" r="46" pathLength="100"/></svg><img src="assets/cells/ipsc.webp" alt="" width="76" height="76"></button>
     <div><strong id="who">Stem cell</strong><span id="sub"></span></div>
@@ -52,13 +53,13 @@
     <div><dt><kbd>Shift</kbd></dt><dd>Swim faster</dd></div>
     <div><dt><kbd>Space</kbd></dt><dd>Use your cell's ability</dd></div>
     <div><dt><kbd>R</kbd></dt><dd>Back to stem cell</dd></div>
-    <div><dt>Molecules</dt><dd>Pick them up to become another cell</dd></div>
+    <div><dt>Molecules</dt><dd>Pick them up to become another cell. The bars show which one</dd></div>
     <div><dt>The membrane</dt><dd>Swim through it to land at a random project</dd></div>
   </dl>
 </dialog>
 <dialog id="papers"><header><h2>Papers</h2><button data-close aria-label="Close"></button></header><p class="lead">The molecules come from published work. In the lab this takes weeks.</p><div class="body"></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=17"></script>
+<script type="module" src="game.js?v=21"></script>
 </body>
 </html>

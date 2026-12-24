@@ -48,6 +48,29 @@ function note(title, text = '', ms = 3600) {
   const n = $('#note'); n.innerHTML = `<b>${esc(title)}</b>${esc(text)}`; n.classList.add('on');
   clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('on'), ms);
 }
+// the bars: how far each molecule has pushed you towards every cell you can become from here
+const inLine = (k) => (/^[TB] /.test(CELLS[k].name) ? CELLS[k].name : CELLS[k].name.toLowerCase()), aCell = (k) => (/^[AEIOU]/.test(CELLS[k].name) ? 'an ' : 'a ') + inLine(k);
+let barsFor = '', cueT = 0;
+function renderFates(open, top) {
+  const box = $('#fates'); box.hidden = !open; if (!open) { barsFor = ''; return; }
+  const ids = IDS.filter((k) => k !== 'ipsc' && (CELLS[k].from || 'ipsc') === fate.cur), next = step();
+  if (barsFor !== fate.cur) {
+    barsFor = fate.cur; cueT = 0;
+    box.innerHTML = ids.map((k) => `<div class="bar" data-k="${k}" style="--b:${CELLS[k].color}"><span>${esc(CELLS[k].name)}</span><i><u></u></i><b></b></div>`).join('') + '<p></p>';
+  }
+  const best = ids.filter((k) => fate.s[k] >= 0.5).sort((a, b) => fate.s[b] - fate.s[a]).slice(0, 3);
+  for (const el of box.querySelectorAll('.bar')) {
+    const k = el.dataset.k, v = Math.round(fate.s[k]);
+    el.querySelector('u').style.width = v + '%'; el.querySelector('b').textContent = v ? v + '%' : '';
+    el.classList.toggle('on', v > 0 || k === next); el.classList.toggle('best', v > 0 && k === top); el.classList.toggle('low', !best.includes(k));
+  }
+  box.classList.toggle('empty', !best.length);
+  if (!best.length) cueT = 0;
+  if (performance.now() < cueT) return;
+  const k = next || (best.length ? top : null);
+  box.querySelector('p').textContent = k ? `For ${aCell(k)}: ${CELLS[k].recipe}.` : fate.cur === 'hsc' ? 'Collect cytokines. Each one pushes you towards an immune cell.' : 'Collect molecules. Each one pushes you towards a cell.';
+}
+function cue(text) { const p = $('#fates p'); if (!p || $('#fates').hidden) return; p.textContent = text; cueT = performance.now() + 3200; setTimeout(() => { if (performance.now() >= cueT) renderMe(); }, 3300); }
 const leader = () => IDS.reduce((a, k) => (fate.s[k] > fate.s[a] ? k : a), 'ipsc');
 function renderMe() {
   const C = CELLS[fate.cur], open = fate.cur === 'ipsc' || fate.cur === 'hsc', top = leader(), pct = open ? fate.s[top] : 0;
@@ -55,9 +78,10 @@ function renderMe() {
   document.documentElement.style.setProperty('--c', pct ? CELLS[top].color : C.color);
   $('#face .p').style.strokeDasharray = `${open ? pct : 100} 100`;
   const goal = fate.goal && fate.goal !== fate.cur ? CELLS[fate.goal].name : '';
-  $('#sub').textContent = goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${CELLS[top].name.toLowerCase()}` : C.prey ? `${fate.done[fate.cur] || 0} ${C.did}` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : `${visited.size} of ${PROJECTS.length} found`;
+  $('#sub').textContent = goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${inLine(top)}` : C.prey ? `${fate.done[fate.cur] || 0} ${C.did}` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : `${visited.size} of ${PROJECTS.length} found`;
   $('#reset').hidden = fate.cur === 'ipsc' && !pct;
   $('#act').hidden = false; $('#act span').textContent = C.act;
+  renderFates(open, top);
 }
 const linksHTML = (l) => (l?.length ? `<div class="links">${l.map((x) => `<a href="${esc(x.url)}"${x.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(x.label)}</a>`).join('')}</div>` : '');
 const linksOf = (p) => (p.profile ? (p.id === 'contact' ? [...PROFILE.links].reverse() : PROFILE.links) : p.links);
@@ -334,7 +358,8 @@ function collect(m) {
   m.on = false; m.wait = R(6, 12); const c = CELLS[m.k].color;
   burst(m.x, 1.6, m.z, c, 12, 7); pop(m.f.name, c); flash = Math.max(flash, 0.3); sqv += 4;
   const n = PENTA[IDS.indexOf(m.k) % PENTA.length]; Sound.tone(n, 0.22, 'sine', 0.15); Sound.tone(n * 2, 0.18, 'sine', 0.05, 0.04);
-  if (fate.cur === stock) { const was = fate.cur; if (!fate.goal) for (const k of IDS) if (!m.f.fx[k]) fate.s[k] = Math.max(0, fate.s[k] - 4); for (const [k, v] of Object.entries(m.f.fx).sort((a, b) => b[1] - a[1])) { push(k, v); if (fate.cur !== was) break; } }
+  if (fate.cur === stock) { const was = fate.cur; if (!fate.goal) for (const k of IDS) if (!m.f.fx[k]) fate.s[k] = Math.max(0, fate.s[k] - 4); for (const [k, v] of Object.entries(m.f.fx).sort((a, b) => b[1] - a[1])) { push(k, v); if (fate.cur !== was) break; }
+    const to = Object.keys(m.f.fx).filter((k) => !step() || k === step()); if (fate.cur === was && to.length) cue(`${m.f.name} pushes you towards ${to.map(aCell).join(' and ')}.`); }
   renderMe();
 }
 function reset(quiet) {
