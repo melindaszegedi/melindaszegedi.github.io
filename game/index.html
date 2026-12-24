@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#3A2A66">
 <link rel="icon" href="assets/cells/ipsc.webp" type="image/webp">
 <link rel="modulepreload" href="vendor/three.module.min.js">
-<link rel="stylesheet" href="game.css?v=1">
+<link rel="stylesheet" href="game.css?v=2">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
@@ -42,7 +42,7 @@
 <div id="iris"></div>
 
 <dialog id="projects"><header><h2>Projects</h2><button data-close aria-label="Close"></button></header><div class="body"></div></dialog>
-<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="papers">The papers behind it</button></footer></dialog>
+<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="papers">The papers behind it</button><button data-open="help">How to play</button></footer></dialog>
 <dialog id="help"><header><h2>How to play</h2><button data-close aria-label="Close"></button></header>
   <dl>
     <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Swim, or hold and drag</dd></div>
@@ -56,6 +56,6 @@
 <dialog id="papers"><header><h2>Papers</h2><button data-close aria-label="Close"></button></header><p class="lead">Every pickup comes from published work. Real protocols take weeks and exact doses.</p><div class="body"></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=1"></script>
+<script type="module" src="game.js?v=4"></script>
 </body>
 </html>

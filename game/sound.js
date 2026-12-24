@@ -12,7 +12,7 @@ export const Sound = {
   ],
   PATTERN: [0, 2, 1, 3, 2, 4, 3, 1, 0, 2, 4, 3, 1, 3, 2, 4],
   init() {
-    if (this.ctx) return;
+    if (this.ctx) { if (this.on && this.ctx.state !== 'running') this.ctx.resume(); return; }
     try {
       const C = window.AudioContext || window.webkitAudioContext, c = (this.ctx = new C());
       const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3.5; comp.connect(c.destination);

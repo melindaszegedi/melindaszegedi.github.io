@@ -8,7 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=1';
-import { Sound, PENTA } from './sound.js?v=1';
+import { Sound, PENTA } from './sound.js?v=2';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);
@@ -86,13 +86,16 @@ function renderCells() {
 $('#papers .body').innerHTML = SCIENCE.map((s) => `<section class="paper"><b>${esc(CELLS[s.cell].name)}</b> ${esc(s.why)}<ul>${s.refs.map((r) => `<li>${esc(r.authors)} (${r.year}). <a href="${esc(r.url || 'https://doi.org/' + r.doi)}" target="_blank" rel="noopener">${esc(r.title)}</a>. ${esc(r.journal)}.</li>`).join('')}</ul></section>`).join('');
 
 const anyDialog = () => !!document.querySelector('dialog[open]');
+const outside = (e) => { const r = e.target.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
 function openDialog(id) { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); if (id === 'cells') renderCells(); keys.clear(); $('#' + id).showModal(); }
 document.addEventListener('click', (e) => {
   const o = e.target.closest('[data-open]'); if (o) return openDialog(o.dataset.open);
-  if (e.target.closest('[data-close]') || e.target.tagName === 'DIALOG') return e.target.closest('dialog').close();
+  if (e.target.closest('[data-close]') || (e.target.tagName === 'DIALOG' && outside(e))) return e.target.closest('dialog').close();
   const go = e.target.closest('[data-go]'); if (go) { go.closest('dialog').close(); if (ready) { start(); swimTo(PROJECTS.find((p) => p.id === go.dataset.go)); } return; }
   const c = e.target.closest('[data-cell]'); if (c) { c.closest('dialog').close(); if (ready) { start(); setGoal(c.dataset.cell); } }
 });
+document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => started && !anyDialog() && $('#scene').focus()));
+$('#hud').addEventListener('click', (e) => { if (e.detail && started && !anyDialog()) $('#scene').focus(); });
 $('#sound').onclick = () => { const on = !Sound.on; if (on) Sound.init(); Sound.set(on); $('#sound').setAttribute('aria-pressed', on); };
 
 // ───────────────────────── renderer
@@ -167,7 +170,7 @@ function tune(mesh) {
   if (!mats.has(n)) {
     const src = mesh.material; let m = src;
     if (kind === 'jelly') m = jelly(src.color);
-    else if (kind === 'halo') m = jelly(src.color, { thin: 0.1, wob: 0.1 });
+    else if (kind === 'halo') { m = jelly(src.color, { thin: 0.1, wob: 0.1 }); m.depthWrite = false; }
     else if (kind === 'glass') { m = new THREE.MeshStandardMaterial({ color: src.color, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false }); }
     mats.set(n, m);
   }
@@ -357,7 +360,7 @@ const P = { x: 0, z: 9, vx: 0, vz: 0, heading: -Math.PI / 2, speed: 0, radius: 1
 const player = new THREE.Group(), body = new THREE.Group(); player.add(body); scene.add(player);
 const rig = {};
 {
-  const dark = new THREE.MeshStandardMaterial({ color: '#1B1230', roughness: 0.08 }), white = new THREE.MeshBasicMaterial({ color: '#fff' }), ball = new THREE.SphereGeometry(1, 20, 14), ray = new THREE.Raycaster();
+  const dark = new THREE.MeshStandardMaterial({ color: '#1B1230', roughness: 0.08, transparent: true }), white = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true }), ball = new THREE.SphereGeometry(1, 20, 14), ray = new THREE.Raycaster();
   for (const id of IDS) {
     const g = cellsG.scene.getObjectByName('cell_' + id); g.removeFromParent(); g.position.set(0, 0, 0); g.updateMatrixWorld(true);
     const mem = g.getObjectByName(id + '_membrane'), skin = []; mem.traverse((o) => { if (o.isMesh) skin.push(o); });
@@ -365,7 +368,7 @@ const rig = {};
     for (const s of [1, -1]) { // eyes sit wherever the membrane is
       const d = V(Math.cos(0.62) * Math.cos(0.36 * s), Math.sin(0.62), -Math.cos(0.62) * Math.sin(0.36 * s)); ray.set(d.clone().multiplyScalar(6), d.clone().negate());
       const h = ray.intersectObjects(skin)[0], n = h.face.normal.clone().lerp(d, 0.5).normalize(), e = new THREE.Group(); e.position.copy(h.point); e.quaternion.setFromUnitVectors(V(1, 0, 0), n);
-      const b = new THREE.Mesh(ball, dark); b.scale.set(0.08, 0.185, 0.135); const w = new THREE.Mesh(ball, white); w.scale.setScalar(0.042); w.position.set(0.075, 0.075, 0.03); e.add(b, w); g.add(e); eyes.push(e);
+      const b = new THREE.Mesh(ball, dark); b.scale.set(0.08, 0.185, 0.135); const w = new THREE.Mesh(ball, white); w.scale.setScalar(0.042); w.position.set(0.075, 0.075, 0.03); b.renderOrder = 5; w.renderOrder = 6; e.add(b, w); g.add(e); eyes.push(e);
     }
     const low = new THREE.Box3().setFromObject(g).min.y; g.visible = id === 'ipsc'; body.add(g); rig[id] = { g, eyes, low, skin: skin[0].material };
   }
@@ -375,7 +378,7 @@ function setMorph(id) { morphTo = id; morph = 0; }
 
 // ───────────────────────── becoming something
 function commit(k) {
-  const C = CELLS[k], first = !found.has(k); fate.cur = k; clearScores(); found.add(k); persist(); setMorph(k); if (fate.goal === k) fate.goal = null;
+  const C = CELLS[k], first = !found.has(k); fate.cur = k; clearScores(); found.add(k); persist(); setMorph(k); if (!(k === 'hsc' && CELLS[fate.goal]?.from)) fate.goal = null;
   burst(P.x, 2.5, P.z, C.color, 44, 13); ring(P.x, P.z, C.color, 13); flash = 0.7;
   [0, 2, 4, 6].forEach((n, i) => Sound.tone(PENTA[n] * 0.5, 0.9, 'triangle', 0.12, i * 0.09));
   note(C.name, C.fact, first ? 4600 : 3000);
@@ -383,12 +386,12 @@ function commit(k) {
   if (first && found.size === IDS.length) setTimeout(() => note('All 14 cells found', 'Waddington would be proud.', 6000), 5000);
   renderMe();
 }
-function push(k, v) { if (!(k in fate.s) || (CELLS[k].from || 'ipsc') !== fate.cur) return; fate.s[k] = clamp(fate.s[k] + v, 0, 100); if (fate.s[k] >= 100) commit(k); }
+function push(k, v) { const to = step(); if (to && k !== to) return; if (!(k in fate.s) || (CELLS[k].from || 'ipsc') !== fate.cur) return; fate.s[k] = clamp(fate.s[k] + v, 0, 100); if (fate.s[k] >= 100) commit(k); }
 function collect(m) {
   m.on = false; m.wait = R(6, 12); const c = CELLS[m.k].color;
   burst(m.x, 1.6, m.z, c, 12, 7); pop(m.f.name, c); flash = Math.max(flash, 0.3); sqv += 4;
   const n = PENTA[IDS.indexOf(m.k) % PENTA.length]; Sound.tone(n, 0.22, 'sine', 0.15); Sound.tone(n * 2, 0.18, 'sine', 0.05, 0.04);
-  if (fate.cur === stock) { const was = fate.cur; for (const k of IDS) if (!m.f.fx[k]) fate.s[k] = Math.max(0, fate.s[k] - 4); for (const [k, v] of Object.entries(m.f.fx).sort((a, b) => b[1] - a[1])) { push(k, v); if (fate.cur !== was) break; } }
+  if (fate.cur === stock) { const was = fate.cur; if (!fate.goal) for (const k of IDS) if (!m.f.fx[k]) fate.s[k] = Math.max(0, fate.s[k] - 4); for (const [k, v] of Object.entries(m.f.fx).sort((a, b) => b[1] - a[1])) { push(k, v); if (fate.cur !== was) break; } }
   renderMe();
 }
 function reset(quiet) {
@@ -438,7 +441,7 @@ const iris = $('#iris');
 function escape() {
   if (warp) return;
   const pick = stations.filter((s) => s !== lastWarp), to = pick[Math.floor(Math.random() * pick.length)]; lastWarp = to;
-  warp = { t: 0, to, moved: false }; autopilot = null; steer = null; closeCard(); fate.goal = fate.goal;
+  warp = { t: 0, to, moved: false }; autopilot = null; steer = null; closeCard();
   Sound.tone(700, 0.7, 'sine', 0.16, 0, 0.18); burst(P.x, 2, P.z, '#ffffff', 20, 9);
 }
 function updateWarp(dt) {
@@ -591,6 +594,8 @@ function update(dt) {
     if (!m.on) { m.wait -= dt; if (m.wait <= 0) { [m.x, m.z] = molSpot(false); m.on = true; m.s = 0; } molI.set(m.i, _m.makeScale(0, 0, 0)); continue; }
     m.s = Math.min(1, m.s + dt * 1.8); m.vx = (m.vx + (Math.random() - 0.5) * 3 * dt) * 0.985; m.vz = (m.vz + (Math.random() - 0.5) * 3 * dt) * 0.985; m.x += m.vx * dt; m.z += m.vz * dt;
     if (Math.hypot(m.x, m.z) > WORLD_R - 8) { m.x *= 0.998; m.z *= 0.998; }
+    for (const s of stations) { const ax = m.x - s.p.x, az = m.z - s.p.z, q = Math.hypot(ax, az) || 0.01; if (q < 8.8) { m.x += (ax / q) * (8.8 - q); m.z += (az / q) * (8.8 - q); } }
+    if (!started) { const ax = m.x - P.x, az = m.z - P.z, q = Math.hypot(ax, az) || 0.01; if (q < 8) { m.x += (ax / q) * (8 - q); m.z += (az / q) * (8 - q); } }
     const d = Math.hypot(m.x - P.x, m.z - P.z); if (started && !warp && m.s > 0.5 && d < P.radius + 1) { collect(m); molI.set(m.i, _m.makeScale(0, 0, 0)); continue; }
     if (d < nd) { nd = d; near = m; } if (g && m.f.fx[g] && d < wd) { wd = d; want = m; }
     molI.set(m.i, place(m.x, 1.55 + Math.sin(t * 1.8 + m.ph) * 0.22, m.z, t * 0.8 + m.ph, m.s * 1.12, 0.3));
@@ -638,7 +643,7 @@ function update(dt) {
   // camera: a low title shot of the name, then above and behind you
   const titleD = Math.max(58, 74 / Math.max(0.55, camera.aspect)), k = ease(started ? 2.6 : 1.5, dt);
   cam.d = lerp(cam.d, started ? cam.zoom : titleD, k); cam.el = lerp(cam.el, started ? 0.9 : 0.72, k); cam.sway = lerp(cam.sway, started || reduced ? 0 : Math.sin(t * 0.25) * 0.16, k);
-  dummy.set(started ? P.x + P.vx * 0.22 : 0, 0.8, started ? P.z + P.vz * 0.22 : portrait() ? -6 : -5); cam.look.lerp(dummy, ease(started ? 5 : 2, dt));
+  dummy.set(started ? P.x + P.vx * 0.22 : 0, 0.8, started ? P.z + P.vz * 0.22 + (cardFor && innerWidth <= 640 ? cam.d * 0.14 : 0) : portrait() ? -6 : -5); cam.look.lerp(dummy, ease(started ? 5 : 2, dt));
   camera.position.set(cam.look.x + Math.sin(cam.sway) * Math.cos(cam.el) * cam.d, cam.look.y + Math.sin(cam.el) * cam.d, cam.look.z + Math.cos(cam.sway) * Math.cos(cam.el) * cam.d); camera.lookAt(cam.look);
   const q = 88 / sun.shadow.mapSize.x; sun.target.position.set(Math.round(cam.look.x / q) * q, 0, Math.round(cam.look.z / q) * q); sun.position.copy(sun.target.position).add(SUN);
   updateWarp(dt);
@@ -648,7 +653,7 @@ const drawFrame = () => (fancy ? composer.render() : renderer.render(scene, came
 let last = 0, slowN = 0, slowT = 0;
 function frame(now) {
   const raw = (now - last) / 1000; last = now; frameN++;
-  if (started && slowN >= 0 && raw < 0.5) { slowN++; slowT += raw; if (slowN === 120) { if (slowT / slowN > 0.03 && fancy) { fancy = false; sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; resize(); } slowN = -1; } }
+  if (started && slowN >= 0 && raw < 0.5) { slowN++; slowT += raw; if (slowN === 120) { if (slowT / slowN > 0.021 && fancy) { fancy = false; sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; resize(); } slowN = -1; } }
   update(Math.min(0.05, raw)); if (frameN % 2) drawMap(); drawFrame(); requestAnimationFrame(frame);
 }
 function start() {
@@ -662,4 +667,4 @@ $('#play').textContent = 'Play'; $('#play').disabled = false; $('#play').onclick
 requestAnimationFrame((n) => { last = n; frame(n); });
 
 // for automated checks
-window.game = { P, fate, cam, stations, bugs, sick, neighbours, commit, setGoal, reset, act, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < s * 30; i++) update(1 / 30); drawFrame(); }, state: () => ({ warp: !!warp, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, kills: fate.kills, stock }), info: () => renderer.info.render };
+window.game = { P, fate, cam, stations, bugs, sick, neighbours, mols, shots, keys, arrow, step, visited, found, pops, lipids, Sound, sun, escape, commit, setGoal, reset, act, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, state: () => ({ warp: !!warp, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, kills: fate.kills, stock }), info: () => renderer.info.render };
