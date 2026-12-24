@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=2';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=5';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=6';
 import { Sound, PENTA } from './sound.js?v=2';
 
 // ───────────────────────── helpers

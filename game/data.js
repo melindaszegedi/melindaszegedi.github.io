@@ -32,7 +32,7 @@ export const PROJECTS = [
     summary: 'I measured how strongly skin cells hold on to a surface, by pulling them off with FluidFM.' },
   { id: 'semmelweis', zone: 'research', angle: -24, model: 'plate', label: 'Semmelweis', title: 'Blood cancer samples', when: 'Lab intern, Semmelweis University, 2023',
     summary: 'I processed blood samples from lymphoma patients and ran qPCR.' },
-  { id: 'tudelft', zone: 'research', angle: 0, model: 'hydrogel', label: 'TU Delft', title: 'A hydrogel that feels like cartilage', when: "Master's thesis, TU Delft, 2026",
+  { id: 'tudelft', zone: 'research', angle: 0, model: 'hydrogel', label: 'TU Delft', title: 'A hydrogel that feels like cartilage', when: 'MSc research internship, TU Delft, 2026',
     summary: 'Gels that copy the matrix around cartilage cells, so I could study stiffness and viscosity separately.',
     more: ['HA-furan / PEG-maleimide gels from about 1 to 10 kPa.', 'A 2-arm crosslinker raises viscosity and keeps stiffness the same.', 'Cartilage cells stayed alive and round in the gels.', 'Pipette tips cut into funnels saved about 80% of the wasted PEG-maleimide.'] },
   { id: 'oxford', zone: 'research', angle: 24, model: 'vessel', label: 'Oxford', title: 'Blood-brain barrier models', when: 'Visiting MSc student, Oxford, 2026',
@@ -50,7 +50,7 @@ export const PROJECTS = [
     links: [{ label: 'Website demo', url: '/demos/gradient-neuro/' }] },
   { id: 'efasli', zone: 'ventures', angle: 120, model: 'bandage', label: 'e-Fásli', title: 'e-Fásli', when: 'Founder, 2016 to 2022',
     summary: 'A smart bandage that warms or cools an injury. I started it in 9th grade.',
-    more: ['Reached clinical trials.', 'Two patents.', '€1.5M raised.'] },
+    more: ['Reached clinical trials.', 'A patent and a utility model.', '€1.5M raised.'] },
   { id: 'hydrobot', zone: 'ventures', angle: 144, model: 'robot', label: 'Hydrobot', title: 'Hydrobot', when: 'Founder',
     summary: 'An underwater robot that does inspections on its own.' },
 
@@ -68,7 +68,7 @@ export const PROJECTS = [
   { id: 'awards', zone: 'beyond', angle: 240, model: 'trophy', label: 'Awards', title: 'Awards',
     summary: 'Forbes 30 Under 30 Hungary in 2020, Intel ISEF finalist in 2018.', links: [{ label: 'All awards', url: '/portfolio.html#awards' }] },
   { id: 'making', zone: 'beyond', angle: 264, model: 'book', label: 'Writing', title: 'Writing and making',
-    summary: 'I write fiction in Hungarian and make small games like this one.' },
+    summary: 'I write short stories in Hungarian and make small games like this one.' },
   { id: 'contact', zone: 'beyond', angle: 288, model: 'golgi', label: 'Say hello', title: 'Say hello',
     summary: 'Write to me about research, startups or this game.', profile: true },
 ];
