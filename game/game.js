@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=2';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=6';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=8';
 import { Sound, PENTA } from './sound.js?v=2';
 
 // ───────────────────────── helpers
@@ -61,11 +61,12 @@ function renderMe() {
 }
 const linksHTML = (l) => (l?.length ? `<div class="links">${l.map((x) => `<a href="${esc(x.url)}"${x.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(x.label)}</a>`).join('')}</div>` : '');
 const linksOf = (p) => (p.profile ? (p.id === 'contact' ? [...PROFILE.links].reverse() : PROFILE.links) : p.links);
+const moreHTML = (p) => (p.more ? `<details><summary>Details</summary><div class="long">${p.more.map((m) => `<p>${esc(m)}</p>`).join('')}</div></details>` : '');
 const card = $('#card');
 function openCard(p) {
   if (cardFor === p) return;
   cardFor = p;
-  card.innerHTML = `<button class="x" aria-label="Close"></button><h2>${esc(p.title)}</h2>${p.when ? `<p class="when">${esc(p.when)}</p>` : ''}<p class="sum">${esc(p.summary)}</p>${p.more ? `<details><summary>Details</summary><ul>${p.more.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></details>` : ''}${linksHTML(linksOf(p))}`;
+  card.innerHTML = `<button class="x" aria-label="Close"></button><h2>${esc(p.title)}</h2>${p.when ? `<p class="when">${esc(p.when)}</p>` : ''}<p class="sum">${esc(p.summary)}</p>${moreHTML(p)}${linksHTML(linksOf(p))}`;
   card.classList.add('on'); card.inert = false; card.scrollTop = 0;
   if (!visited.has(p.id)) {
     visited.add(p.id); persist(); renderMe();
@@ -76,7 +77,7 @@ function openCard(p) {
 function closeCard() { if (cardFor) { card.classList.remove('on'); card.inert = true; cardFor = null; } }
 card.addEventListener('click', (e) => { if (e.target.closest('.x')) { dismissed = cardFor; closeCard(); $('#scene').focus(); } });
 
-$('#projects .body').innerHTML = Object.entries(ZONES).map(([k, z]) => `<h3 style="--c:${z.color}">${esc(z.name)}</h3>` + PROJECTS.filter((p) => p.zone === k).map((p) => `<article class="row"><h4>${esc(p.id === 'about' ? p.label : p.title)}</h4><p>${esc(p.summary)}</p><button class="go" data-go="${p.id}">Visit</button>${linksHTML(linksOf(p))}</article>`).join('')).join('');
+$('#projects .body').innerHTML = Object.entries(ZONES).map(([k, z]) => `<h3 style="--c:${z.color}">${esc(z.name)}</h3>` + PROJECTS.filter((p) => p.zone === k).map((p) => `<article class="row"><h4>${esc(p.id === 'about' ? p.label : p.title)}</h4><p>${esc(p.summary)}</p><button class="go" data-go="${p.id}">Visit</button>${moreHTML(p)}${linksHTML(linksOf(p))}</article>`).join('')).join('');
 function renderCells() {
   const grid = (ids) => `<div class="cellgrid">${ids.map((k) => `<button data-cell="${k}" class="${found.has(k) ? '' : 'new'}${k === fate.cur ? ' cur' : ''}"><img src="assets/cells/${k}.webp" alt="" loading="lazy"><b>${esc(CELLS[k].name)}</b>${esc(CELLS[k].recipe)}</button>`).join('')}</div>`;
   $('#cells .body').innerHTML = grid(IDS.filter((k) => !CELLS[k].from)) + `<h3 style="--c:#fff">Immune cells, from a blood stem cell</h3>` + grid(IMMUNE);
