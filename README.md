@@ -1,5 +1,16 @@
 # melindaszegedi.github.io
 
-My project portfolio: **https://melindaszegedi.github.io/**
+My website: **https://melindaszegedi.github.io/**
 
-It is a single hand-written `index.html` with no build step, with light and dark themes and project cards that expand when you hover over them. `demos/` holds live copies of the browser-based projects, `assets/` holds the screenshots, and `demos/vendor/three/` holds a local copy of three.js r128 (MIT licence) for the 3D demos.
+Plain HTML, CSS and JavaScript, no build step.
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | Start page |
+| `portfolio.html` | Projects, awards, press and CV |
+| `contact/` | Contact form |
+| `game/` | The game, made with three.js. All its text is in `game/data.js`, its look in `game/neon.js`. |
+| `demos/` | Live copies of my browser projects |
+| `assets/` | Screenshots, styles and scripts |
+
+`game/vendor/` and `demos/vendor/` hold copies of three.js (MIT licence).

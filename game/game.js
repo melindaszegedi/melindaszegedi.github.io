@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=2';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=3';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=5';
 import { Sound, PENTA } from './sound.js?v=2';
 
 // ───────────────────────── helpers
@@ -70,7 +70,7 @@ function openCard(p) {
   if (!visited.has(p.id)) {
     visited.add(p.id); persist(); renderMe();
     Sound.tone(PENTA[3], 0.35, 'triangle', 0.1); Sound.tone(PENTA[5], 0.4, 'triangle', 0.08, 0.08);
-    if (visited.size === PROJECTS.length) setTimeout(() => note('You found everything', 'Thanks for swimming by.', 6000), 900);
+    if (visited.size === PROJECTS.length) setTimeout(() => note('You found everything', `All ${PROJECTS.length} landmarks.`, 6000), 900);
   }
 }
 function closeCard() { if (cardFor) { card.classList.remove('on'); card.inert = true; cardFor = null; } }
@@ -325,7 +325,7 @@ function commit(k) {
   [0, 2, 4, 6].forEach((n, i) => Sound.tone(PENTA[n] * 0.5, 0.9, 'triangle', 0.12, i * 0.09));
   note(C.name, C.fact, first ? 4600 : 3000);
   if (k === 'hsc') restock('hsc');
-  if (first && found.size === IDS.length) setTimeout(() => note('All 14 cells found', 'Waddington would be proud.', 6000), 5000);
+  if (first && found.size === IDS.length) setTimeout(() => note('You found all 14 cells', '', 6000), 5000);
   renderMe();
 }
 function push(k, v) { const to = step(); if (to && k !== to) return; if (!(k in fate.s) || (CELLS[k].from || 'ipsc') !== fate.cur) return; fate.s[k] = clamp(fate.s[k] + v, 0, 100); if (fate.s[k] >= 100) commit(k); }
@@ -595,7 +595,7 @@ function frame(now) {
 }
 function start() {
   if (started) return; started = true; document.body.classList.remove('title'); $('#intro').inert = true; Sound.init(); canvas.focus(); sqv = 9;
-  setTimeout(() => { if (!autopilot && !fate.goal) note(coarse ? 'Hold and drag to swim' : 'WASD or drag to swim', 'Molecules change what you are.', 4500); }, 900);
+  setTimeout(() => { if (!autopilot && !fate.goal) note(coarse ? 'Hold and drag to swim' : 'WASD or drag to swim', 'Pick up molecules to become another cell.', 4500); }, 900);
 }
 
 neighbours.forEach((_, i) => { putNeighbour(i); tintNeighbour(i); }); nbI.dirty(true); nuI.dirty(true); targets.forEach(fallIll);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Melinda Szegedi, the game</title>
-<meta name="description" content="Play as a stem cell inside living tissue, turn into any of 13 cell types and find Melinda Szegedi's projects.">
+<meta name="description" content="Swim through tissue as a stem cell, become 13 other cell types and find Melinda Szegedi's projects.">
 <meta name="theme-color" content="#020309">
 <link rel="icon" href="assets/cells/ipsc.webp" type="image/webp">
 <link rel="modulepreload" href="vendor/three.module.min.js">
@@ -37,28 +37,28 @@
 </div>
 
 <main id="intro">
-  <p>Start as a stem cell. Become anything.</p>
+  <p>Swim through my projects as a stem cell.</p>
   <button id="play" disabled>Loading</button>
-  <nav><button data-open="projects">Just show me the projects</button></nav>
+  <nav><button data-open="projects">Skip to the projects</button></nav>
 </main>
 
 <div id="iris"></div>
 
 <dialog id="projects"><header><h2>Projects</h2><button data-close aria-label="Close"></button></header><div class="body"></div></dialog>
-<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="papers">The papers behind it</button><button data-open="help">How to play</button></footer></dialog>
+<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="papers">Papers</button><button data-open="help">How to play</button></footer></dialog>
 <dialog id="help"><header><h2>How to play</h2><button data-close aria-label="Close"></button></header>
   <dl>
     <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Swim, or hold and drag</dd></div>
     <div><dt><kbd>Shift</kbd></dt><dd>Swim faster</dd></div>
     <div><dt><kbd>Space</kbd></dt><dd>Use your cell's ability</dd></div>
     <div><dt><kbd>R</kbd></dt><dd>Back to stem cell</dd></div>
-    <div><dt>Molecules</dt><dd>Pick them up to change into another cell</dd></div>
-    <div><dt>The membrane</dt><dd>Push through it and you land somewhere random</dd></div>
+    <div><dt>Molecules</dt><dd>Pick them up to become another cell</dd></div>
+    <div><dt>The membrane</dt><dd>Swim through it to land at a random project</dd></div>
   </dl>
 </dialog>
-<dialog id="papers"><header><h2>Papers</h2><button data-close aria-label="Close"></button></header><p class="lead">Every pickup comes from published work. Real protocols take weeks and exact doses.</p><div class="body"></div></dialog>
+<dialog id="papers"><header><h2>Papers</h2><button data-close aria-label="Close"></button></header><p class="lead">The molecules come from published work. In the lab this takes weeks.</p><div class="body"></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=12"></script>
+<script type="module" src="game.js?v=14"></script>
 </body>
 </html>
