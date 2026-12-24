@@ -5,6 +5,7 @@
 
 export const PROFILE = {
   name: 'Melinda Szegedi',
+  role: 'Biomedical Sciences MSc student and founder',
   links: [
     { label: 'Official portfolio', url: '/portfolio.html' },
     { label: 'GitHub', url: 'https://github.com/melindaszegedi' },
@@ -14,10 +15,10 @@ export const PROFILE = {
 };
 
 export const ZONES = {
-  research: { name: 'Research', color: '#4C8DFF' },
-  ventures: { name: 'Ventures', color: '#F7A600' },
-  code: { name: 'Code and tools', color: '#12B5A6' },
-  beyond: { name: 'Beyond the bench', color: '#E85AA8' },
+  research: { name: 'Research', color: '#58b8ff' },
+  ventures: { name: 'Ventures', color: '#ffe14f' },
+  code: { name: 'Code and tools', color: '#2ff5d0' },
+  beyond: { name: 'Beyond the bench', color: '#ff5ce1' },
 };
 
 // `label` floats above the landmark. `angle` is degrees clockwise from north on the map.
@@ -74,23 +75,24 @@ export const PROJECTS = [
 
 // ── cells ────────────────────────────────────────────────────
 // `from: 'hsc'` marks the immune cells: first become a blood stem cell, then pick up cytokines.
-// `r` collision radius, `speed` relative speed, `act` what Space does.
+// `r` collision radius, `speed` relative speed, `act` what Space does,
+// `prey` which neighbours it looks for and `did` what it does to them.
 export const CELLS = {
-  ipsc: { name: 'Stem cell', color: '#35C98B', r: 1.65, speed: 1, act: 'Squeeze', recipe: 'Where everyone starts' },
-  neuron: { name: 'Neuron', color: '#7B5CFF', r: 1.6, speed: 1.15, act: 'Fire', recipe: 'Noggin, SB431542, retinoic acid', fact: 'Blocking BMP and TGF-β together turns stem cells neural.' },
-  astrocyte: { name: 'Astrocyte', color: '#FF8A3D', r: 1.7, speed: 0.95, act: 'Squeeze', recipe: 'CNTF, BMP4', fact: 'Its end-feet wrap brain capillaries.' },
-  endothelial: { name: 'Brain endothelial cell', color: '#12B5A6', r: 2.1, speed: 1.1, act: 'Squeeze', recipe: 'VEGF-A, retinoic acid, or swim fast', fact: 'Flow tightens its junctions. That is why speed counts.' },
-  cardio: { name: 'Heart muscle cell', color: '#F0445A', r: 2.2, speed: 1, act: 'Beat', recipe: 'CHIR99021, IWP2', fact: 'Wnt on, then Wnt off, and the dish starts beating.' },
-  chondro: { name: 'Cartilage cell', color: '#3D8BFF', r: 2.0, speed: 0.85, act: 'Squeeze', recipe: 'TGF-β3, or squeeze yourself', fact: 'It feels load through the matrix around it.' },
-  hsc: { name: 'Blood stem cell', color: '#F7B731', r: 1.4, speed: 1.25, act: 'Squeeze', recipe: 'SCF, BMP4', fact: 'Now pick up cytokines to become an immune cell.' },
-  entero: { name: 'Gut cell', color: '#86C232', r: 1.35, speed: 1, act: 'Squeeze', recipe: 'Activin A, R-spondin-1', fact: 'Those bristles are microvilli, for soaking up nutrients.' },
+  ipsc: { name: 'Stem cell', color: '#46ff8f', r: 1.65, speed: 1, act: 'Squeeze', recipe: 'Where everyone starts' },
+  neuron: { name: 'Neuron', color: '#ff5ce1', r: 1.6, speed: 1.15, act: 'Fire', recipe: 'Noggin, SB431542, retinoic acid', fact: 'Blocking BMP and TGF-β together turns stem cells neural.' },
+  astrocyte: { name: 'Astrocyte', color: '#ff8f3d', r: 1.7, speed: 0.95, act: 'Squeeze', recipe: 'CNTF, BMP4', fact: 'Its end-feet wrap brain capillaries.' },
+  endothelial: { name: 'Brain endothelial cell', color: '#2ff5d0', r: 2.1, speed: 1.1, act: 'Squeeze', recipe: 'VEGF-A, retinoic acid, or swim fast', fact: 'Flow tightens its junctions. That is why speed counts.' },
+  cardio: { name: 'Heart muscle cell', color: '#ff3d5a', r: 2.2, speed: 1, act: 'Beat', recipe: 'CHIR99021, IWP2', fact: 'Wnt on, then Wnt off, and the dish starts beating.' },
+  chondro: { name: 'Cartilage cell', color: '#58b8ff', r: 2.0, speed: 0.85, act: 'Squeeze', recipe: 'TGF-β3, or squeeze yourself', fact: 'It feels load through the matrix around it.' },
+  hsc: { name: 'Blood stem cell', color: '#ffe14f', r: 1.4, speed: 1.25, act: 'Squeeze', recipe: 'SCF, BMP4', fact: 'Now pick up cytokines to become an immune cell.' },
+  entero: { name: 'Gut cell', color: '#ab8cff', r: 1.35, speed: 1, act: 'Squeeze', recipe: 'Activin A, R-spondin-1', fact: 'Those bristles are microvilli, for soaking up nutrients.' },
 
-  macrophage: { name: 'Macrophage', from: 'hsc', color: '#FF7A59', r: 2.1, speed: 1, act: 'Engulf', prey: 'bacteria', recipe: 'M-CSF, GM-CSF', fact: 'Swim into bacteria to eat them.' },
-  neutrophil: { name: 'Neutrophil', from: 'hsc', color: '#5CC3F2', r: 1.6, speed: 1.45, act: 'Cast a net', prey: 'bacteria', recipe: 'G-CSF', fact: 'Fast, and throws its own DNA as a net to trap bacteria.' },
-  dendritic: { name: 'Dendritic cell', from: 'hsc', color: '#1FA38A', r: 1.8, speed: 1.05, act: 'Sample', prey: 'bacteria', recipe: 'GM-CSF, IL-4', fact: 'Samples microbes and shows the pieces to T cells.' },
-  tcell: { name: 'T cell', from: 'hsc', color: '#4C6FFF', r: 1.5, speed: 1.2, act: 'Strike', prey: 'infected', recipe: 'DLL4, IL-7', fact: 'Touch infected cells to clear them.' },
-  nk: { name: 'Natural killer cell', from: 'hsc', color: '#D6336C', r: 1.6, speed: 1.2, act: 'Strike', prey: 'infected', recipe: 'IL-15', fact: 'Kills infected cells without being introduced first.' },
-  bcell: { name: 'B cell', from: 'hsc', color: '#F59F00', r: 1.5, speed: 1.1, act: 'Antibodies', prey: 'bacteria', recipe: 'IL-7, FLT3L', fact: 'Fires antibodies that home in on bacteria.' },
+  macrophage: { name: 'Macrophage', from: 'hsc', color: '#ff7447', r: 2.1, speed: 1, act: 'Engulf', prey: 'dying', did: 'cleared', recipe: 'M-CSF, GM-CSF', fact: 'Eats dying cells before they spill their contents.' },
+  neutrophil: { name: 'Neutrophil', from: 'hsc', color: '#6fe0ff', r: 1.6, speed: 1.45, act: 'Rush', prey: 'dying', did: 'cleared', recipe: 'G-CSF', fact: 'First to reach damaged tissue, where it clears the wreckage.' },
+  dendritic: { name: 'Dendritic cell', from: 'hsc', color: '#19ffb2', r: 1.8, speed: 1.05, act: 'Sample', prey: 'dying', did: 'sampled', recipe: 'GM-CSF, IL-4', fact: 'Takes up dying cells and shows the pieces to T cells.' },
+  tcell: { name: 'T cell', from: 'hsc', color: '#6f86ff', r: 1.5, speed: 1.2, act: 'Strike', prey: 'infected', did: 'killed', recipe: 'DLL4, IL-7', fact: 'Killer T cells destroy infected cells on contact.' },
+  nk: { name: 'Natural killer cell', from: 'hsc', color: '#ff3d9e', r: 1.6, speed: 1.2, act: 'Strike', prey: 'infected', did: 'killed', recipe: 'IL-15', fact: 'Kills infected cells without having met the virus before.' },
+  bcell: { name: 'B cell', from: 'hsc', color: '#ffb52e', r: 1.5, speed: 1.1, act: 'Antibodies', prey: 'infected', did: 'tagged', recipe: 'IL-7, FLT3L', fact: 'Once activated, it releases antibodies that tag infected cells for others to kill.' },
 };
 
 // Pickups. `fx` is how far each one pushes a cell type; 100 and you are it.
@@ -140,19 +142,23 @@ export const SCIENCE = [
     R("D'Amour KA et al.", 2005, 'Efficient differentiation of human embryonic stem cells to definitive endoderm', 'Nat Biotechnol 23(12):1534–1541', '10.1038/nbt1163'),
     R('Spence JR et al.', 2011, 'Directed differentiation of human pluripotent stem cells into intestinal tissue in vitro', 'Nature 470(7332):105–109', '10.1038/nature09691'),
     R('Sato T et al.', 2009, 'Single Lgr5 stem cells build crypt-villus structures in vitro without a mesenchymal niche', 'Nature 459(7244):262–265', '10.1038/nature07935')] },
-  { cell: 'macrophage', why: 'Stem-cell-derived monocytes mature into phagocytic macrophages with M-CSF.', refs: [
+  { cell: 'macrophage', why: 'Stem-cell-derived monocytes mature into macrophages with M-CSF. Dying cells call them in with a find-me signal.', refs: [
+    R('Elliott MR et al.', 2009, 'Nucleotides released by apoptotic cells act as a find-me signal to promote phagocytic clearance', 'Nature 461(7261):282–286', '10.1038/nature08296'),
     R('van Wilgenburg B et al.', 2013, 'Efficient, long term production of monocyte-derived macrophages from human pluripotent stem cells under partly-defined and fully-defined conditions', 'PLoS ONE 8(8):e71098', '10.1371/journal.pone.0071098')] },
-  { cell: 'neutrophil', why: 'Myeloid progenitors become neutrophils in the presence of G-CSF.', refs: [
+  { cell: 'neutrophil', why: 'Myeloid progenitors become neutrophils in the presence of G-CSF. In sterile injuries they take apart damaged vessels so new ones can grow.', refs: [
+    R('Wang J et al.', 2017, 'Visualizing the function and fate of neutrophils in sterile injury and repair', 'Science 358(6359):111–116', '10.1126/science.aam9690'),
     R('Morishima T et al.', 2011, 'Neutrophil differentiation from human-induced pluripotent stem cells', 'J Cell Physiol 226:1283–1291', '10.1002/jcp.22456'),
     R('Brok-Volchanskaya VS et al.', 2019, 'Effective and rapid generation of functional neutrophils from induced pluripotent stem cells using ETV2-modified mRNA', 'Stem Cell Reports 13(6):1099–1110', '10.1016/j.stemcr.2019.10.007')] },
-  { cell: 'dendritic', why: 'GM-CSF plus IL-4 is the classic recipe for dendritic cells.', refs: [
+  { cell: 'dendritic', why: 'GM-CSF plus IL-4 is the classic recipe for dendritic cells. They pick up antigen from dying cells and present it to T cells.', refs: [
+    R('Albert ML et al.', 1998, 'Dendritic cells acquire antigen from apoptotic cells and induce class I-restricted CTLs', 'Nature 392(6671):86–89', '10.1038/32183'),
     R('Sallusto F, Lanzavecchia A', 1994, 'Efficient presentation of soluble antigen by cultured human dendritic cells is maintained by GM-CSF plus interleukin 4 and downregulated by TNF-α', 'J Exp Med 179(4):1109–1118', '10.1084/jem.179.4.1109')] },
   { cell: 'tcell', why: 'Notch signalling, here from its ligand DLL4, decides for T cells over B cells.', refs: [
     R('Radtke F et al.', 1999, 'Deficient T cell fate specification in mice with an induced inactivation of Notch1', 'Immunity 10(5):547–558', '10.1016/S1074-7613(00)80054-0'),
     R('Montel-Hagen A et al.', 2019, 'Organoid-induced differentiation of conventional T cells from human pluripotent stem cells', 'Cell Stem Cell 24(3)', '10.1016/j.stem.2018.12.011')] },
   { cell: 'nk', why: 'IL-15, with IL-3, IL-7, SCF and FLT3L, takes blood progenitors to natural killer cells.', refs: [
     R('Knorr DA et al.', 2013, 'Clinical-scale derivation of natural killer cells from human pluripotent stem cells for cancer therapy', 'Stem Cells Transl Med 2(4):274–283', '10.5966/sctm.2012-0084')] },
-  { cell: 'bcell', why: 'Human stem cells can make B-lineage cells that express surface IgM. IL-7 and FLT3L stand in for a longer co-culture protocol.', refs: [
+  { cell: 'bcell', why: 'Human stem cells can make B-lineage cells that express surface IgM. IL-7 and FLT3L stand in for a longer co-culture protocol. Antibodies on an infected cell recruit killers and phagocytes.', refs: [
+    R('Lu LL et al.', 2018, 'Beyond binding: antibody effector functions in infectious diseases', 'Nat Rev Immunol 18(1):46–61', '10.1038/nri.2017.106'),
     R('Carpenter L et al.', 2011, 'Human induced pluripotent stem cells are capable of B-cell lymphopoiesis', 'Blood 117(15):4008–4011', '10.1182/blood-2010-08-299941'),
     R('French A et al.', 2015, 'Human induced pluripotent stem cell-derived B lymphocytes express sIgM and can be generated via a hemogenic endothelium intermediate', 'Stem Cells Dev 24:1082–1095', '10.1089/scd.2014.0318')] },
 ];

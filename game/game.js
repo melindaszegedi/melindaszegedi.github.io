@@ -1,13 +1,11 @@
-// The game. Words live in data.js, models are built in blender/, sound in sound.js.
+// The game. Words live in data.js, the look in neon.js, models are built in blender/, sound in sound.js.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=1';
+import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=2';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=3';
 import { Sound, PENTA } from './sound.js?v=2';
 
 // ───────────────────────── helpers
@@ -43,7 +41,7 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ visited
 
 // ───────────────────────── interface
 let started = false, cardFor = null, dismissed = null, noteT = 0;
-const fate = { cur: 'ipsc', s: {}, goal: null, kills: 0 };
+const fate = { cur: 'ipsc', s: {}, goal: null, done: {} };
 const clearScores = () => { for (const k of IDS) fate.s[k] = 0; }; clearScores();
 
 function note(title, text = '', ms = 3600) {
@@ -57,7 +55,7 @@ function renderMe() {
   document.documentElement.style.setProperty('--c', pct ? CELLS[top].color : C.color);
   $('#face .p').style.strokeDasharray = `${open ? pct : 100} 100`;
   const goal = fate.goal && fate.goal !== fate.cur ? CELLS[fate.goal].name : '';
-  $('#sub').textContent = goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${CELLS[top].name.toLowerCase()}` : C.prey ? `${fate.kills} cleared` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : `${visited.size} of ${PROJECTS.length} found`;
+  $('#sub').textContent = goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${CELLS[top].name.toLowerCase()}` : C.prey ? `${fate.done[fate.cur] || 0} ${C.did}` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : `${visited.size} of ${PROJECTS.length} found`;
   $('#reset').hidden = fate.cur === 'ipsc' && !pct;
   $('#act').hidden = false; $('#act span').textContent = C.act;
 }
@@ -78,10 +76,10 @@ function openCard(p) {
 function closeCard() { if (cardFor) { card.classList.remove('on'); card.inert = true; cardFor = null; } }
 card.addEventListener('click', (e) => { if (e.target.closest('.x')) { dismissed = cardFor; closeCard(); $('#scene').focus(); } });
 
-$('#projects .body').innerHTML = Object.entries(ZONES).map(([k, z]) => `<h3 style="--c:color-mix(in srgb,${z.color} 72%,#1d1040)">${esc(z.name)}</h3>` + PROJECTS.filter((p) => p.zone === k).map((p) => `<article class="row"><h4>${esc(p.id === 'about' ? p.label : p.title)}</h4><p>${esc(p.summary)}</p><button class="go" data-go="${p.id}">Visit</button>${linksHTML(linksOf(p))}</article>`).join('')).join('');
+$('#projects .body').innerHTML = Object.entries(ZONES).map(([k, z]) => `<h3 style="--c:${z.color}">${esc(z.name)}</h3>` + PROJECTS.filter((p) => p.zone === k).map((p) => `<article class="row"><h4>${esc(p.id === 'about' ? p.label : p.title)}</h4><p>${esc(p.summary)}</p><button class="go" data-go="${p.id}">Visit</button>${linksHTML(linksOf(p))}</article>`).join('')).join('');
 function renderCells() {
   const grid = (ids) => `<div class="cellgrid">${ids.map((k) => `<button data-cell="${k}" class="${found.has(k) ? '' : 'new'}${k === fate.cur ? ' cur' : ''}"><img src="assets/cells/${k}.webp" alt="" loading="lazy"><b>${esc(CELLS[k].name)}</b>${esc(CELLS[k].recipe)}</button>`).join('')}</div>`;
-  $('#cells .body').innerHTML = grid(IDS.filter((k) => !CELLS[k].from)) + `<h3 style="--c:#1d1d1f">Immune cells, from a blood stem cell</h3>` + grid(IMMUNE);
+  $('#cells .body').innerHTML = grid(IDS.filter((k) => !CELLS[k].from)) + `<h3 style="--c:#fff">Immune cells, from a blood stem cell</h3>` + grid(IMMUNE);
 }
 $('#papers .body').innerHTML = SCIENCE.map((s) => `<section class="paper"><b>${esc(CELLS[s.cell].name)}</b> ${esc(s.why)}<ul>${s.refs.map((r) => `<li>${esc(r.authors)} (${r.year}). <a href="${esc(r.url || 'https://doi.org/' + r.doi)}" target="_blank" rel="noopener">${esc(r.title)}</a>. ${esc(r.journal)}.</li>`).join('')}</ul></section>`).join('');
 
@@ -103,126 +101,58 @@ const canvas = $('#scene');
 let ready = false, renderer;
 const keys = new Set();
 const fail = (msg) => { $('#play').textContent = msg; $('#play').disabled = false; $('#play').onclick = () => openDialog('projects'); };
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
 catch (e) { fail('Show the projects'); throw e; }
-let fancy = !coarse;
-const pixelRatio = () => Math.min(devicePixelRatio || 1, fancy ? 1.75 : 1.25);
-renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-const OUTSIDE = new THREE.Color('#3A2A66');
-const scene = new THREE.Scene(); scene.background = OUTSIDE;
-const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
+let sharp = true;
+const pixelRatio = () => Math.min(devicePixelRatio || 1, sharp ? (coarse ? 1.5 : 1.75) : 1);
+renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(INK);
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 1, 420);
-scene.add(new THREE.HemisphereLight('#ffffff', '#f3c9e6', 1.15));
-const sun = new THREE.DirectionalLight('#fff4e4', 2.5), SUN = V(-16, 34, 15);
-sun.castShadow = true; sun.shadow.mapSize.setScalar(coarse ? 1024 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06; sun.shadow.radius = 5;
-Object.assign(sun.shadow.camera, { left: -44, right: 44, top: 40, bottom: -40, near: 1, far: 110 });
-scene.add(sun, sun.target);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 }));
+composer.addPass(new RenderPass(scene, camera)); composer.addPass(new Bloom());
 
-// a gentle tilt-shift, so the tissue looks like a miniature
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera));
-const tilt = [[1, 0], [0, 1]].map(([x, y]) => {
-  const p = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, d: { value: new THREE.Vector2(x, y) }, px: { value: new THREE.Vector2(1, 1) }, amt: { value: 1 } },
-    vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 d, px; uniform float amt; varying vec2 u;
-      void main(){ float k = smoothstep(.2, .56, abs(u.y - .47)) * 3.2 * amt; vec4 c = texture2D(tDiffuse, u) * .2; 
-      if (k < .05) { gl_FragColor = texture2D(tDiffuse, u); return; }
-      vec2 s = d * px * k; c += (texture2D(tDiffuse, u + s) + texture2D(tDiffuse, u - s)) * .17 + (texture2D(tDiffuse, u + s*2.) + texture2D(tDiffuse, u - s*2.)) * .13 + (texture2D(tDiffuse, u + s*3.) + texture2D(tDiffuse, u - s*3.)) * .1; gl_FragColor = c; }`,
-  }); composer.addPass(p); return p;
-});
-composer.addPass(new OutputPass());
-
-// ───────────────────────── materials
-const TIME = { value: 0 };
-const NOISE = `float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-// see-through in the middle, denser at the rim, wobbling
-function jelly(color, { thin = 0.42, wob = 0.07, rough = 0.16 } = {}) {
-  const m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 0.7, clearcoatRoughness: 0.12, transparent: true });
-  m.userData = { flash: { value: 0 }, thin: { value: thin } };
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: TIME, uFlash: m.userData.flash, uThin: m.userData.thin });
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${NOISE}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        float sd = 0.;
-        #ifdef USE_INSTANCING
-          sd = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z;
-        #endif
-        transformed += objectNormal * (vn(position * 1.5 + vec3(uTime * .7 + sd)) - .5) * ${wob.toFixed(3)} * 2.;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFlash, uThin;')
-      .replace('#include <opaque_fragment>', `float fr = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.4);
-        outgoingLight += diffuseColor.rgb * (fr * .22 + uFlash);
-        diffuseColor.a = clamp(mix(uThin, 1., fr) + uFlash * .4 + dot(outgoingLight, vec3(.33)) * step(1.1, max(outgoingLight.r, outgoingLight.g)) * .3, 0., 1.);
-        #include <opaque_fragment>`);
-  };
-  return m;
-}
-const mats = new Map();
+// ───────────────────────── models
 function tune(mesh) {
   // undo the compression, so one unit is one unit everywhere
   const g = mesh.geometry.clone();
   for (const k of ['position', 'normal']) { const a = g.attributes[k], f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) f.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3); g.setAttribute(k, new THREE.BufferAttribute(f, 3)); }
   mesh.updateMatrix(); g.applyMatrix4(mesh.matrix); mesh.geometry = g; mesh.position.set(0, 0, 0); mesh.quaternion.identity(); mesh.scale.set(1, 1, 1);
-  const n = mesh.material.name, kind = n.split('|')[0];
-  if (!mats.has(n)) {
-    const src = mesh.material; let m = src;
-    if (kind === 'jelly') m = jelly(src.color);
-    else if (kind === 'halo') { m = jelly(src.color, { thin: 0.1, wob: 0.1 }); m.depthWrite = false; }
-    else if (kind === 'glass') { m = new THREE.MeshStandardMaterial({ color: src.color, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false }); }
-    mats.set(n, m);
-  }
-  mesh.material = mats.get(n);
-  mesh.castShadow = kind !== 'halo' && kind !== 'glass'; mesh.receiveShadow = kind === 'solid';
-  if (kind === 'halo') mesh.renderOrder = 3;
+  const [kind, hex] = mesh.material.name.split('|'); Object.assign(mesh.userData, { kind, hex }); // which stain it gets, see neon.js
   return mesh;
 }
 
 // ───────────────────────── load
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-let cellsG, marksG, propsG, tissueTex;
+let cellsG, marksG, propsG;
 try {
-  const tex = new THREE.TextureLoader();
-  [cellsG, marksG, propsG, tissueTex] = await Promise.all([...['cells', 'landmarks', 'props'].map((n) => loader.loadAsync(`assets/${n}.glb`)), tex.loadAsync('assets/tissue.webp')]);
+  [cellsG, marksG, propsG] = await Promise.all(['cells', 'landmarks', 'props'].map((n) => loader.loadAsync(`assets/${n}.glb`)));
+  await Promise.race([document.fonts.load('400 150px Audiowide'), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
 } catch (e) { fail('Show the projects'); throw e; }
 for (const g of [cellsG, marksG, propsG]) { const ms = []; g.scene.traverse((o) => o.isMesh && ms.push(o)); ms.forEach(tune); }
 // several objects of one model: collect geometry and material by name
 const prop = (name) => { const o = propsG.scene.getObjectByName(name); return o.isMesh ? [o] : o.children.filter((c) => c.isMesh); };
-function instanced(name, n, { shadow = true, material = null } = {}) {
-  const parts = prop(name).map((o) => { const m = new THREE.InstancedMesh(o.geometry, material || o.material, n); m.castShadow = shadow; m.receiveShadow = false; m.frustumCulled = false; scene.add(m); return m; });
+function instanced(name, n, look) { // look: a material, or a function from the Blender colour to one
+  const parts = prop(name).map((o) => { const m = new THREE.InstancedMesh(name === 'prop_nucleus' ? new THREE.IcosahedronGeometry(1, 3) : o.geometry, typeof look === 'function' ? look(o.userData.hex) : look, n); m.frustumCulled = false; scene.add(m); return m; });
   return { parts, set(i, m) { for (const p of parts) p.setMatrixAt(i, m); }, color(i, c) { for (const p of parts) p.setColorAt(i, c); }, dirty(c) { for (const p of parts) { p.instanceMatrix.needsUpdate = true; if (c && p.instanceColor) p.instanceColor.needsUpdate = true; } } };
 }
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(), _p = V(), _e = new THREE.Euler(), _c = new THREE.Color(), UP = V(0, 1, 0);
 const place = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), typeof s === 'number' ? _s.setScalar(s) : _s.copy(s));
 
 // ───────────────────────── ground
-{
-  tissueTex.wrapS = tissueTex.wrapT = THREE.RepeatWrapping; tissueTex.repeat.setScalar((WORLD_R * 2) / 30); tissueTex.colorSpace = THREE.SRGBColorSpace; tissueTex.anisotropy = 8;
-  const m = new THREE.MeshStandardMaterial({ map: tissueTex, roughness: 0.75, envMapIntensity: 0.5 });
-  m.onBeforeCompile = (s) => { // each zone tints the tissue around it
-    const z = Object.keys(ZONES).map((k) => { const ps = PROJECTS.filter((p) => p.zone === k && !p.pos); const x = ps.reduce((a, p) => a + p.x, 0) / ps.length, y = ps.reduce((a, p) => a + p.z, 0) / ps.length; return { x, y, c: new THREE.Color(ZONES[k].color) }; });
-    s.uniforms.zP = { value: z.map((a) => new THREE.Vector2(a.x, a.y)) }; s.uniforms.zC = { value: z.map((a) => V(a.c.r, a.c.g, a.c.b)) };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = vec2(position.x, -position.y);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vG; uniform vec2 zP[4]; uniform vec3 zC[4];')
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        for (int i = 0; i < 4; i++) { float k = exp(-pow(distance(vG, zP[i]) / 34., 2.)); diffuseColor.rgb *= mix(vec3(1.), mix(vec3(1.), zC[i], .34), k); }
-        diffuseColor.rgb *= mix(vec3(1.), vec3(.78, .66, .92), smoothstep(${(WORLD_R - 16).toFixed(1)}, ${WORLD_R.toFixed(1)}, length(vG)));`);
-  };
-  const g = new THREE.Mesh(new THREE.CircleGeometry(WORLD_R, 128), m); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g);
-  const o = new THREE.Mesh(new THREE.RingGeometry(WORLD_R - 0.5, WORLD_R + 170, 96, 1), new THREE.MeshStandardMaterial({ color: '#4A3587', roughness: 0.9 })); o.rotation.x = -Math.PI / 2; o.position.y = -0.6; o.receiveShadow = true; scene.add(o);
-}
+const back = backdrop(scene, WORLD_R, { coarse, rand: R });
+const zoneAt = Object.keys(ZONES).map((k) => { const ps = PROJECTS.filter((p) => p.zone === k && !p.pos), a = Math.atan2(ps.reduce((s, p) => s + p.z, 0), ps.reduce((s, p) => s + p.x, 0)); return { ...ZONES[k], x: Math.cos(a) * 36, z: Math.sin(a) * 36 }; });
+zoneAt.forEach((z) => floorText(scene, z.name, z.x, z.z, { color: z.color, opacity: 0.26 }));
+floorText(scene, PROFILE.role, 0, 0.8, { size: 1.15, color: '#c9d0ff', opacity: 0.5 });
 
 // ───────────────────────── the big membrane: a real bilayer, heads out, tails in
 const lipids = (() => {
   const S = 1.5, per = Math.floor((TAU * WORLD_R) / (1.06 * S)), tiers = coarse ? 1 : 2, SECT = 14, list = [], secs = [];
   for (let t = 0; t < tiers; t++) for (const side of [1, -1]) for (let i = 0; i < per; i++) list.push({ a: ((i + (t % 2) * 0.5) / per) * TAU, side, y: 0.75 + t * 1.45, r: WORLD_R + side * 1.65, o: 0, v: 0 });
   list.forEach((l) => { l.sec = Math.floor((l.a / TAU) * SECT) % SECT; });
-  const src = prop('prop_lipid');
+  const src = prop('prop_lipid'), looks = new Map(src.map((o) => [o, o.userData.hex === '#8B6BE8' ? stain('#9b6bff', { solid: true, fill: 0.16, rim: 1.3, pow: 1.8 }) : stain('#ff5ce1', { solid: true, fill: 0.1, rim: 0.5, pow: 1.4 })]));
   for (let s = 0; s < SECT; s++) {
     const own = list.filter((l) => l.sec === s), a = ((s + 0.5) / SECT) * TAU;
-    const parts = src.map((o) => { const m = new THREE.InstancedMesh(o.geometry, o.material, own.length); m.castShadow = true; m.boundingSphere = new THREE.Sphere(V(Math.cos(a) * WORLD_R, 1, Math.sin(a) * WORLD_R), (WORLD_R * TAU) / SECT / 2 + 6); scene.add(m); return m; });
+    const parts = src.map((o) => { const m = new THREE.InstancedMesh(o.geometry, looks.get(o), own.length); m.boundingSphere = new THREE.Sphere(V(Math.cos(a) * WORLD_R, 1, Math.sin(a) * WORLD_R), (WORLD_R * TAU) / SECT / 2 + 6); scene.add(m); return m; });
     own.forEach((l, i) => { l.i = i; l.parts = parts; }); secs.push({ own, parts });
   }
   const put = (l) => { // l.o parts the lipids along the membrane when something pushes through
@@ -243,16 +173,16 @@ function updateLipids(dt) {
   dirty.forEach((p) => (p.instanceMatrix.needsUpdate = true));
 }
 { // channel proteins sit in the membrane, blood cells drift outside
-  const n = 9, ch = instanced('prop_channel', n); for (let i = 0; i < n; i++) { const a = ((i + 0.37) / n) * TAU; place(Math.cos(a) * WORLD_R, 1.7, Math.sin(a) * WORLD_R, -a, 1.35); ch.set(i, _m); }
+  const n = 9, ch = instanced('prop_channel', n, stain('#2ff5d0', { solid: true, fill: 0.1, rim: 1, pow: 2, edge: 0.7 })); for (let i = 0; i < n; i++) { const a = ((i + 0.37) / n) * TAU; place(Math.cos(a) * WORLD_R, 1.7, Math.sin(a) * WORLD_R, -a, 1.35); ch.set(i, _m); }
 }
 const drift = Array.from({ length: 90 }, () => ({ a: R(0, TAU), r: R(WORLD_R + 7, WORLD_R + 48), y: R(0.6, 3), s: R(1.6, 3), w: R(0.2, 0.7), p: R(0, TAU) }));
-const bloodI = instanced('prop_rbc', drift.length);
+const bloodLook = stain('#ff3d5a', { solid: true, fill: 0.09, rim: 1, pow: 1.8, edge: 0.25 }), bloodI = instanced('prop_rbc', drift.length, bloodLook);
 
 // ───────────────────────── neighbours
 const neighbours = [];
 {
-  const LET = { x: 27, z0: -29, z1: 0 };
-  const clear = (x, z, r) => !PROJECTS.some((p) => Math.hypot(x - p.x, z - p.z) < 9 + r) && !(Math.abs(x) < LET.x && z > LET.z0 && z < LET.z1) && Math.hypot(x, z - 9) > 9 + r;
+  const LET = { x: 27, z0: -24, z1: 2 };
+  const clear = (x, z, r) => !PROJECTS.some((p) => Math.hypot(x - p.x, z - p.z) < 9 + r) && !(Math.abs(x) < LET.x && z > LET.z0 && z < LET.z1) && Math.hypot(x, z - 9) > 9 + r && !zoneAt.some((q) => Math.hypot(x - q.x, z - q.z) < 9 + r);
   const hubs = Array.from({ length: 30 }, () => { const r = Math.sqrt(rng()) * (WORLD_R - 10), a = R(0, TAU); return [r * Math.cos(a), r * Math.sin(a)]; });
   let tries = 0; const want = coarse ? 210 : 300;
   while (neighbours.length < want && tries++ < 40000) {
@@ -260,44 +190,70 @@ const neighbours = [];
     if (rng() < 0.72) { const h = hubs[Math.floor(rng() * hubs.length)]; x = h[0] + R(-1, 1) * R(0, 10); z = h[1] + R(-1, 1) * R(0, 10); }
     else { const q = Math.sqrt(rng()) * (WORLD_R - 7), a = R(0, TAU); x = q * Math.cos(a); z = q * Math.sin(a); }
     if (Math.hypot(x, z) > WORLD_R - 6 - r || !clear(x, z, r) || neighbours.some((c) => Math.hypot(c.hx - x, c.hz - z) < c.r + r + 0.15)) continue;
-    neighbours.push({ hx: x, hz: z, ox: 0, oz: 0, vx: 0, vz: 0, r, rot: R(0, TAU), q: 0, ill: 0, dead: 0 });
+    neighbours.push({ hx: x, hz: z, ox: 0, oz: 0, vx: 0, vz: 0, r, rot: R(0, TAU), q: 0, state: '', tag: 0, into: 0, dead: 0 });
   }
 }
-const nbI = instanced('prop_tissue', neighbours.length, { material: jelly('#ffffff', { thin: 0.4, wob: 0.07, rough: 0.22 }) }), nuI = instanced('prop_nucleus', neighbours.length, { shadow: false });
-const PALE = ['#F59BC4', '#F7A9B8', '#C3A6FF', '#9CCBF7', '#9BDDC3', '#FFC79A'].map((c) => new THREE.Color(c)), ILL = new THREE.Color('#A8C93A'), NUCC = new THREE.Color('#7A57C9'), ILLN = new THREE.Color('#5C6B1E');
-neighbours.forEach((c) => { c.col = PALE[Math.floor(rng() ** 1.5 * PALE.length)]; });
+const nbI = instanced('prop_tissue', neighbours.length, stain('#ffffff', { fill: 0.02, rim: 0.8, pow: 2.5, wob: 0.14 })), nuI = instanced('prop_nucleus', neighbours.length, stain('#ffffff', { fill: 0.6, rim: 0.35, pow: 1.6, marker: '#4a5cff' }));
+const PALE = ['#46ff8f', '#46ff8f', '#ff5ce1', '#2ff5d0', '#ff8f3d', '#ab8cff'].map((c) => new THREE.Color(c)), NUCC = new THREE.Color('#3f6dff'), STAIN = { infected: ['#d4ff1f', '#ff3050'], dying: ['#c9d2ff', '#f2f6ff'], tagged: ['#ffb52e', '#ff3050'] };
+neighbours.forEach((c) => { c.col = PALE[Math.floor(rng() ** 1.5 * PALE.length)].clone().multiplyScalar(R(0.4, 0.75)); });
 function putNeighbour(i) {
-  const c = neighbours[i], k = 1 - c.dead, sq = 1 - Math.min(0.25, Math.hypot(c.ox, c.oz) * 0.09), x = c.hx + c.ox, z = c.hz + c.oz;
+  const c = neighbours[i], sick = c.state === 'dying', k = (1 - c.dead) * (1 - c.into) * (sick ? 0.74 : 1), n = sick ? 0.7 : 1, sq = 1 - Math.min(0.25, Math.hypot(c.ox, c.oz) * 0.09), x = c.hx + c.ox, z = c.hz + c.oz;
   place(x, c.r * 0.62, z, c.rot, _s.set(c.r * sq * k, c.r * 0.78 * k * (2 - sq), c.r * k).clone()); nbI.set(i, _m);
-  place(x, c.r * 0.6, z, c.rot, _s.set(c.r * 0.46 * k, c.r * 0.4 * k, c.r * 0.46 * k).clone()); nuI.set(i, _m);
+  place(x, c.r * 0.6, z, c.rot, _s.set(c.r * 0.46 * k * n, c.r * 0.4 * k * n, c.r * 0.46 * k * n).clone()); nuI.set(i, _m);
 }
-const tintNeighbour = (i) => { const c = neighbours[i]; nbI.color(i, _c.copy(c.col).lerp(ILL, c.ill)); nuI.color(i, _c.copy(NUCC).lerp(ILLN, c.ill)); };
-// infected cells, prey for T and NK cells
-const SPIKES = 5, ILLN_MAX = 10, virI = instanced('prop_virus', SPIKES * ILLN_MAX, { shadow: false });
-for (let i = 0; i < SPIKES * ILLN_MAX; i++) virI.color(i, _c.set('#E5484D'));
-const sick = Array(ILLN_MAX).fill(-1);
-function infect(slot) { for (let k = 0; k < 80; k++) { const i = Math.floor(rng() * neighbours.length), c = neighbours[i]; if (!c.ill && !c.dead && Math.hypot(c.hx - P.x, c.hz - P.z) > 14) { c.ill = 1; sick[slot] = i; tintNeighbour(i); nbI.dirty(true); nuI.dirty(true); return; } } }
+const tintNeighbour = (i) => { const c = neighbours[i], s = STAIN[c.tag ? 'tagged' : c.state]; nbI.color(i, s ? _c.set(s[0]) : c.col); nuI.color(i, s ? _c.set(s[1]) : NUCC); };
+// Work for the immune cells. Infected cells show viral protein; dying cells shrink, bleb and condense their nucleus.
+const targets = Array.from({ length: 20 }, (_, slot) => ({ slot, state: slot % 2 ? 'dying' : 'infected', i: -1, wait: 0 }));
+const BLEBS = 8, blebI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), stain('#aab4e8', { fill: 0.05, rim: 0.9, pow: 2 }), (targets.length / 2) * BLEBS); blebI.frustumCulled = false; scene.add(blebI);
+function fallIll(q) {
+  for (let k = 0; k < 80; k++) { const i = Math.floor(rng() * neighbours.length), c = neighbours[i]; if (c.state || c.dead || Math.hypot(c.hx - P.x, c.hz - P.z) < 14) continue; c.state = q.state; q.i = i; tintNeighbour(i); putNeighbour(i); nbI.dirty(true); nuI.dirty(true); return; }
+}
 
-// ───────────────────────── her name, in letters you can push around
-const letters = [];
-for (const [w, z] of [[0, -19.5], [1, -10]]) {
-  const row = []; for (let i = 0; i < 7; i++) row.push(propsG.scene.getObjectByName(`letter_${w}_${i}`));
-  const widths = row.map((o) => { const b = new THREE.Box3().setFromObject(o); return b.max.x - b.min.x; }), gap = 0.75, total = widths.reduce((a, b) => a + b + gap, -gap);
-  let x = -total / 2;
-  row.forEach((o, i) => { const g = new THREE.Group(); g.add(o); o.position.set(0, 0, 0); x += widths[i] / 2; g.position.set(x, 0, z); scene.add(g); letters.push({ g, hx: x, hz: z, w: widths[i] / 2, ox: 0, oz: 0, oy: 0, vx: 0, vz: 0, vy: 0, ry: 0, wy: 0 }); x += widths[i] / 2 + gap; });
+// ───────────────────────── her name, in tiny cells you can swim through
+const beads = (() => {
+  const pts = [], pal = ['#58b8ff', '#ff5ce1', '#46ff8f', '#ffe14f', '#ff8f3d', '#ab8cff', '#2ff5d0'], H = 200, gap = 9;
+  const c = document.createElement('canvas'), k = c.getContext('2d', { willReadFrequently: true }), font = '400 150px Audiowide, "Arial Black", sans-serif';
+  PROFILE.name.toUpperCase().split(' ').forEach((word, row) => {
+    k.font = font; const w = Math.ceil(k.measureText(word).width); c.width = w + 20; c.height = H; k.font = font; k.fillStyle = '#fff'; k.textBaseline = 'middle'; k.fillText(word, 10, H / 2 + 6);
+    const px = k.getImageData(0, 0, c.width, H).data, S = 44 / w, ends = [...word].map((_, i) => 10 + k.measureText(word.slice(0, i + 1)).width);
+    for (let y = 0; y < H; y += gap) for (let x = (y / gap) % 2 ? gap / 2 : 0; x < c.width; x += gap) {
+      if (px[(y * c.width + Math.floor(x)) * 4 + 3] < 140) continue; const letter = Math.max(0, ends.findIndex((e) => x < e));
+      pts.push({ hx: (x - c.width / 2) * S, hz: -16.5 + row * 10 + (y - H / 2) * S, ox: 0, oy: 0, oz: 0, vx: 0, vy: 0, vz: 0, letter, col: pal[(letter + row * 3) % pal.length] });
+    }
+  });
+  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), stain('#ffffff', { fill: 0.16, rim: 0.95, pow: 1.8 }), pts.length); mesh.frustumCulled = false; scene.add(mesh);
+  const put = (b, i) => mesh.setMatrixAt(i, place(b.hx + b.ox, 0.3 + b.oy, b.hz + b.oz, 0, 0.27));
+  pts.forEach((b, i) => { mesh.setColorAt(i, _c.set(b.col).multiplyScalar(R(0.75, 1.05))); put(b, i); });
+  return { pts, mesh, put, rang: 0 };
+})();
+function updateBeads(dt) {
+  const pr = P.radius + 0.3; let moved = false; beads.rang -= dt;
+  if (Math.abs(P.z + 11.5) < 12 && Math.abs(P.x) < 28) for (const b of beads.pts) {
+    const dx = b.hx + b.ox - P.x, dz = b.hz + b.oz - P.z, d = Math.hypot(dx, dz) || 0.01; if (d > pr) continue;
+    const sp = 4 + P.speed * 0.6; b.vx += (dx / d) * sp + P.vx * 0.4; b.vz += (dz / d) * sp + P.vz * 0.4; b.vy += 2 + P.speed * 0.25; b.ox += (dx / d) * (pr - d); b.oz += (dz / d) * (pr - d);
+    if (beads.rang <= 0) { beads.rang = 0.12; Sound.tone(PENTA[b.letter % PENTA.length], 0.12, 'sine', 0.05); }
+  }
+  beads.pts.forEach((b, i) => {
+    if (!(b.ox || b.oy || b.oz || b.vx || b.vy || b.vz)) return; moved = true;
+    b.vy -= 22 * dt; b.oy += b.vy * dt; if (b.oy < 0) { b.oy = 0; b.vy *= -0.35; if (Math.abs(b.vy) < 0.4) b.vy = 0; }
+    const low = b.oy < 0.05, k = low ? 3.2 : 0.6, damp = low ? 2.6 : 0.4; b.vx += (-k * b.ox - damp * b.vx) * dt; b.vz += (-k * b.oz - damp * b.vz) * dt; b.ox += b.vx * dt; b.oz += b.vz * dt;
+    if (Math.abs(b.ox) + Math.abs(b.oz) + b.oy + Math.abs(b.vx) + Math.abs(b.vz) + Math.abs(b.vy) < 0.004) b.ox = b.oy = b.oz = b.vx = b.vy = b.vz = 0;
+    beads.put(b, i);
+  });
+  if (moved) beads.mesh.instanceMatrix.needsUpdate = true;
 }
 
 // ───────────────────────── landmarks
 const stations = PROJECTS.map((p) => {
   const g = new THREE.Group(); g.position.set(p.x, 0, p.z); scene.add(g);
-  const tint = new THREE.MeshStandardMaterial({ color: new THREE.Color(p.color).lerp(new THREE.Color('#fff'), 0.45), roughness: 0.25 });
-  prop('prop_dish').forEach((d) => { const m = new THREE.Mesh(d.geometry, tint); m.receiveShadow = m.castShadow = true; g.add(m); });
+  const glow = disc(p.color); g.add(glow);
   const o = marksG.scene.getObjectByName('lm_' + p.model); o.removeFromParent(); o.position.set(0, 0.1, 0); g.add(o);
-  // slightly smaller than the dish
+  o.traverse((m) => { if (!m.isMesh) return; const { kind, hex } = m.userData, n = neon(hex, p.color); m.material = kind === 'glass' ? stain(n.color, { fill: 0.03, rim: 0.8, pow: 2 }) : stain(n.color, { solid: true, fill: n.fill, rim: 0.75, pow: 1.9, edge: 0.85 }); });
+  // fits inside its ring
   const b = new THREE.Box3().setFromObject(o), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); if (w > 9.6) o.scale.setScalar(9.6 / w);
   const part = (n) => o.getObjectByName(`${p.model}_${n}`), top = (b.max.y - b.min.y) * o.scale.x;
   const label = document.createElement('div'); label.className = 'lm'; label.textContent = p.label; $('#labels').append(label);
-  return { p, g, o, part, anim: ANIM(p.model, part, o), label, top: top + 1.2, pop: 0, near: 0 };
+  return { p, g, o, glow, part, anim: ANIM(p.model, part, o), label, top: top + 1.2, pop: 0, near: 0 };
 });
 function ANIM(model, part, o) {
   switch (model) {
@@ -313,7 +269,7 @@ function ANIM(model, part, o) {
     case 'book': { const s = part('pen'), x = s.position.x, z = s.position.z; return (t) => { s.position.x = x + Math.sin(t * 2.2) * 0.55; s.position.z = z + Math.sin(t * 6) * 0.08; }; }
     case 'golgi': { const s = part('mail'), y = s.position.y; return (t) => { s.position.y = y + Math.sin(t * 1.8) * 0.3; s.rotation.z = Math.sin(t * 1.3) * 0.08; }; }
     case 'vessel': { // blood running through
-      const n = 14, m = new THREE.InstancedMesh(prop('prop_rbc')[0].geometry, prop('prop_rbc')[0].material, n), f = Array.from({ length: n }, () => [R(0, 1), R(-0.7, 0.7), R(-0.6, 0.6), R(0, TAU)]); m.frustumCulled = false; o.add(m);
+      const n = 14, m = new THREE.InstancedMesh(prop('prop_rbc')[0].geometry, bloodLook, n), f = Array.from({ length: n }, () => [R(0, 1), R(-0.7, 0.7), R(-0.6, 0.6), R(0, TAU)]); m.frustumCulled = false; o.add(m);
       return (t) => { f.forEach(([u, y, z, p], i) => { const k = (u + t * 0.09) % 1; m.setMatrixAt(i, place(-4.3 + k * 8.6, 1.7 + y, z, p, Math.min(1, k * 12, (1 - k) * 12), t + p, p)); }); m.instanceMatrix.needsUpdate = true; };
     }
     default: return null;
@@ -321,13 +277,13 @@ function ANIM(model, part, o) {
 }
 
 // ───────────────────────── pickups
-const MOLN = 64, mols = [], molI = instanced('prop_factor', MOLN);
+const MOLN = 64, mols = [], molI = instanced('prop_factor', MOLN, stain('#ffffff', { fill: 0.1, rim: 1.25, pow: 1.5 }));
 const lead = (f) => Object.entries(f.fx).sort((a, b) => b[1] - a[1])[0][0];
 let stock = 'ipsc';
 function molSpot(near) {
   for (let k = 0; k < 60; k++) {
     const a = R(0, TAU), r = near ? R(9, 22) : Math.sqrt(rng()) * (WORLD_R - 9), x = Math.cos(a) * r, z = (near ? 10 : 0) + Math.sin(a) * r;
-    if (PROJECTS.some((p) => Math.hypot(x - p.x, z - p.z) < 9.5) || (Math.abs(x) < 26 && z > -26 && z < -4)) continue;
+    if (PROJECTS.some((p) => Math.hypot(x - p.x, z - p.z) < 9.5) || (Math.abs(x) < 26 && z > -24 && z < 0)) continue;
     return [x, z];
   }
   return [0, 20];
@@ -336,44 +292,30 @@ for (let i = 0; i < MOLN; i++) { const [x, z] = molSpot(i < 10); mols.push({ i, 
 function restock(kind) { stock = kind; mols.forEach((m) => { m.f = FACTORS[kind][m.i % FACTORS[kind].length]; m.k = lead(m.f); m.s = 0; molI.color(m.i, _c.set(CELLS[m.k].color)); }); molI.dirty(true); }
 restock('ipsc');
 
-// ───────────────────────── microbes, prey for the other immune cells
-const BUGN = 16, bugI = instanced('prop_bacterium', BUGN), bugs = Array.from({ length: BUGN }, () => { const [x, z] = molSpot(false); return { x, z, a: R(0, TAU), t: R(0, 3), s: 1, wait: 0, eaten: 0 }; });
-bugs.forEach((_, i) => bugI.color(i, _c.set(['#8BC34A', '#A4C639', '#6FBF73'][i % 3]))); bugI.dirty(true);
-const SHOTS = 12, shotI = instanced('prop_antibody', SHOTS), shots = Array.from({ length: SHOTS }, () => ({ t: 0 }));
+// ───────────────────────── antibodies
+const SHOTS = 36, shotI = instanced('prop_antibody', SHOTS, stain('#ffd75e', { fill: 0.9, rim: 0.6 })), shots = Array.from({ length: SHOTS }, () => ({ t: 0 }));
 
 // ───────────────────────── blobs and rings for effects
-const FXN = 220, fxI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 1), new THREE.MeshStandardMaterial({ roughness: 0.3 }), FXN), fx = Array.from({ length: FXN }, () => ({ t: 0 })); let fxH = 0;
+const FXN = 220, fxI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 1), stain('#ffffff', { fill: 0.5, rim: 0.9, pow: 1.6 }), FXN), fx = Array.from({ length: FXN }, () => ({ t: 0 })); let fxH = 0;
 fxI.frustumCulled = false; for (let i = 0; i < FXN; i++) { fxI.setColorAt(i, _c.set('#fff')); fxI.setMatrixAt(i, _m.makeScale(0, 0, 0)); } scene.add(fxI);
 function burst(x, y, z, color, n = 16, sp = 8) {
   for (let k = 0; k < n; k++) { const i = fxH; fxH = (fxH + 1) % FXN; const a = Math.random() * TAU, v = sp * (0.35 + Math.random() * 0.75); fx[i] = { x, y, z, vx: Math.cos(a) * v, vy: 3 + Math.random() * sp * 0.8, vz: Math.sin(a) * v, t: 1, d: 0.9 + Math.random() * 0.8, s: 0.6 + Math.random() * 1.2 }; fxI.setColorAt(i, _c.set(k % 4 ? color : '#ffffff')); }
   fxI.instanceColor.needsUpdate = true;
 }
-const rings = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.12; m.userData.t = 1; scene.add(m); return m; }); let ringH = 0;
+const rings = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64), light('#ffffff', 0)); m.rotation.x = -Math.PI / 2; m.position.y = 0.12; m.userData.t = 1; scene.add(m); return m; }); let ringH = 0;
 function ring(x, z, color, size = 6, sp = 1.6) { const r = rings[ringH]; ringH = (ringH + 1) % rings.length; r.position.x = x; r.position.z = z; r.material.color.set(color); r.userData = { t: 0, size, sp }; }
-// the neutrophil's net
-const net = (() => { const pts = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU, b = a + R(1.6, 4.2), r1 = R(0.85, 1), r2 = R(0.7, 1); const p = [V(Math.cos(a) * r1, 0, Math.sin(a) * r1), V(R(-0.3, 0.3), R(0, 0.12), R(-0.3, 0.3)), V(Math.cos(b) * r2, 0, Math.sin(b) * r2)]; pts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 14, 0.012, 5)); } const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3, transparent: true }); pts.forEach((q) => g.add(new THREE.Mesh(q, m))); g.visible = false; g.userData = { t: 1, m }; scene.add(g); return g; })();
-// arrow to the next molecule you need
-const arrow = (() => { const s = new THREE.Shape(); s.moveTo(1.1, 0); s.lineTo(-0.5, 0.75); s.lineTo(-0.15, 0); s.lineTo(-0.5, -0.75); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.18, bevelSize: 0.1, bevelThickness: 0.1, bevelSegments: 3 }), new THREE.MeshStandardMaterial({ color: '#6D3BF5', roughness: 0.3 })); m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); g.visible = false; m.castShadow = true; scene.add(g); return g; })();
+// arrow to the next molecule you need, or to the nearest cell that needs you
+const arrow = (() => { const s = new THREE.Shape(); s.moveTo(1.1, 0); s.lineTo(-0.5, 0.75); s.lineTo(-0.15, 0); s.lineTo(-0.5, -0.75); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.18, bevelSize: 0.1, bevelThickness: 0.1, bevelSegments: 3 }), light('#ffffff', 0.85)); m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); g.visible = false; scene.add(g); return g; })();
 
 // ───────────────────────── you
 const P = { x: 0, z: 9, vx: 0, vz: 0, heading: -Math.PI / 2, speed: 0, radius: 1.6 };
-const player = new THREE.Group(), body = new THREE.Group(); player.add(body); scene.add(player);
+const player = new THREE.Group(), body = new THREE.Group(), halo = pool('#ffffff'); player.add(body, halo); scene.add(player);
 const rig = {};
-{
-  const dark = new THREE.MeshStandardMaterial({ color: '#1B1230', roughness: 0.08, transparent: true }), white = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true }), ball = new THREE.SphereGeometry(1, 20, 14), ray = new THREE.Raycaster();
-  for (const id of IDS) {
-    const g = cellsG.scene.getObjectByName('cell_' + id); g.removeFromParent(); g.position.set(0, 0, 0); g.updateMatrixWorld(true);
-    const mem = g.getObjectByName(id + '_membrane'), skin = []; mem.traverse((o) => { if (o.isMesh) skin.push(o); });
-    const eyes = [];
-    for (const s of [1, -1]) { // eyes sit wherever the membrane is
-      const d = V(Math.cos(0.62) * Math.cos(0.36 * s), Math.sin(0.62), -Math.cos(0.62) * Math.sin(0.36 * s)); ray.set(d.clone().multiplyScalar(6), d.clone().negate());
-      const h = ray.intersectObjects(skin)[0], n = h.face.normal.clone().lerp(d, 0.5).normalize(), e = new THREE.Group(); e.position.copy(h.point); e.quaternion.setFromUnitVectors(V(1, 0, 0), n);
-      const b = new THREE.Mesh(ball, dark); b.scale.set(0.08, 0.185, 0.135); const w = new THREE.Mesh(ball, white); w.scale.setScalar(0.042); w.position.set(0.075, 0.075, 0.03); b.renderOrder = 5; w.renderOrder = 6; e.add(b, w); g.add(e); eyes.push(e);
-    }
-    const low = new THREE.Box3().setFromObject(g).min.y; g.visible = id === 'ipsc'; body.add(g); rig[id] = { g, eyes, low, skin: skin[0].material };
-  }
+for (const id of IDS) {
+  const g = cellsG.scene.getObjectByName('cell_' + id); g.removeFromParent(); g.position.set(0, 0, 0); g.updateMatrixWorld(true);
+  const skin = dressCell(id, CELLS[id].color, g); g.visible = id === 'ipsc'; body.add(g); rig[id] = { g, skin, low: new THREE.Box3().setFromObject(g).min.y };
 }
-let morph = 1, morphTo = 'ipsc', shown = 'ipsc', sq = 0, sqv = 0, flash = 0, blink = 2, grow = 1;
+let morph = 1, morphTo = 'ipsc', shown = 'ipsc', sq = 0, sqv = 0, flash = 0, grow = 1;
 function setMorph(id) { morphTo = id; morph = 0; }
 
 // ───────────────────────── becoming something
@@ -414,10 +356,15 @@ function pop(text, color) { const el = document.createElement('div'); el.classNa
 
 // ───────────────────────── abilities
 let cool = 0;
-function kill(x, z, color) { fate.kills++; burst(x, 1.4, z, color, 14, 8); ring(x, z, '#ffffff', 3); Sound.tone(PENTA[Math.floor(Math.random() * 5)] / 2, 0.16, 'square', 0.05, 0, 1.6); renderMe(); }
-function eat(b) { if (b.eaten || b.wait) return; b.eaten = 0.001; }
-function heal(slot) { const i = sick[slot], c = neighbours[i]; sick[slot] = -1; c.ill = 0; c.dead = 0.99; tintNeighbour(i); nbI.dirty(true); nuI.dirty(true); kill(c.hx + c.ox, c.hz + c.oz, '#A8C93A'); setTimeout(() => infect(slot), 7000); }
-const nearBugs = (r) => bugs.filter((b) => !b.wait && !b.eaten && Math.hypot(b.x - P.x, b.z - P.z) < r).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
+function score(c, color) { fate.done[fate.cur] = (fate.done[fate.cur] || 0) + 1; burst(c.hx + c.ox, 1.4, c.hz + c.oz, color, 14, 8); ring(c.hx + c.ox, c.hz + c.oz, color, 3); Sound.tone(PENTA[Math.floor(Math.random() * 5)] / 2, 0.16, 'square', 0.05, 0, 1.6); renderMe(); }
+const slotOf = (c) => targets.find((q) => neighbours[q.i] === c);
+// gone: a neighbour divides and fills the gap, and later another cell falls ill
+function clear(c) { const q = slotOf(c), i = neighbours.indexOf(c); q.i = -1; Object.assign(c, { state: '', tag: 0, into: 0, dead: 0.99, ox: 0, oz: 0, vx: 0, vz: 0 }); tintNeighbour(i); putNeighbour(i); nbI.dirty(true); nuI.dirty(true); q.wait = 7; }
+function meet(c) { // you touch a target
+  if (c.into || c.tag || c.state !== CELLS[fate.cur].prey || fate.cur === 'bcell') return;
+  if (c.state === 'dying') c.into = 0.001; else { score(c, STAIN.infected[0]); clear(c); }
+}
+const closest = (state, range) => targets.map((q) => neighbours[q.i]).filter((c) => c && c.state === state && !c.into && !c.tag).map((c) => [Math.hypot(c.hx + c.ox - P.x, c.hz + c.oz - P.z), c]).filter((a) => a[0] < range).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
 function act() {
   if (cool > 0 || !started || warp) return;
   sqv -= 9; flash = 0.35; cool = 0.35; const c = CELLS[fate.cur].color;
@@ -426,10 +373,11 @@ function act() {
     case 'ipsc': ring(P.x, P.z, '#ffffff', 5); push('chondro', 9); renderMe(); break;
     case 'neuron': cool = 0.6; ring(P.x, P.z, c, 9, 2.4); Sound.tone(880, 0.12, 'square', 0.04); break;
     case 'cardio': ring(P.x, P.z, c, 7); Sound.tone(70, 0.25, 'sine', 0.3); Sound.tone(60, 0.25, 'sine', 0.25, 0.18); break;
-    case 'macrophage': case 'dendritic': cool = 1.2; ring(P.x, P.z, c, 9); nearBugs(9 + P.radius).forEach(eat); break;
-    case 'neutrophil': cool = 2.4; net.position.set(P.x, 0.9, P.z); net.userData.t = 0; net.visible = true; nearBugs(13).forEach((b, i) => setTimeout(() => { if (b.wait) return; kill(b.x, b.z, '#8BC34A'); b.wait = 7; b.s = 0; }, 260 + i * 90)); break;
-    case 'bcell': { cool = 0.9; const t = nearBugs(46).slice(0, 3); for (let i = 0; i < 3; i++) { const s = shots.find((q) => q.t <= 0); if (s) Object.assign(s, { t: 3, x: P.x, z: P.z, a: P.heading + (i - 1) * 0.7, to: t[i % (t.length || 1)] || null }); } break; }
-    case 'tcell': case 'nk': { cool = 0.8; let best = null, bd = 26; for (const i of sick) { if (i < 0) continue; const n = neighbours[i], d = Math.hypot(n.hx - P.x, n.hz - P.z); if (d < bd) { bd = d; best = n; } } const a = best ? Math.atan2(best.hz - P.z, best.hx - P.x) : Math.atan2(-Math.sin(P.heading), Math.cos(P.heading)); P.vx += Math.cos(a) * 46; P.vz += Math.sin(a) * 46; ring(P.x, P.z, c, 5); break; }
+    case 'macrophage': case 'dendritic': cool = 1.2; ring(P.x, P.z, c, 9); closest('dying', 9 + P.radius).forEach(meet); break; // arms reach out and pull dying cells in
+    case 'neutrophil': case 'tcell': case 'nk': { // crawl fast toward the nearest target
+      cool = 0.8; const b = closest(CELLS[fate.cur].prey, 34)[0], a = b ? Math.atan2(b.hz - P.z, b.hx - P.x) : -P.heading; P.vx += Math.cos(a) * 56; P.vz += Math.sin(a) * 56; ring(P.x, P.z, c, 5); break;
+    }
+    case 'bcell': cool = 1; for (let n = 0; n < 12; n++) { const s = shots.find((q) => q.t <= 0); if (s) Object.assign(s, { t: 4.5, x: P.x, z: P.z, a: (n / 12) * TAU + Math.random() * 0.4, v: 16 + Math.random() * 8, on: null, spin: Math.random() * TAU }); } break; // they only drift, no homing
     default: ring(P.x, P.z, c, 5);
   }
 }
@@ -456,7 +404,7 @@ function updateWarp(dt) {
   }
   if (t > OUT + HOLD + IN) { warp = null; grow = 1; sqv = 7; iris.style.visibility = 'hidden'; burst(P.x, 2, P.z, lastWarp.p.color, 24, 10); return; }
   _p.set(P.x, 1.6, P.z).project(camera); const R0 = Math.hypot(innerWidth, innerHeight) * 0.75 * k * k, x = (_p.x * 0.5 + 0.5) * innerWidth, y = (-_p.y * 0.5 + 0.5) * innerHeight;
-  iris.style.visibility = 'visible'; iris.style.background = `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, transparent ${R0.toFixed(1)}px, #2B1D50 ${(R0 + 1.5).toFixed(1)}px)`;
+  iris.style.visibility = 'visible'; iris.style.background = `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, transparent ${R0.toFixed(1)}px, #9b6bff ${(R0 + 2).toFixed(1)}px, ${INK} ${(R0 + 5).toFixed(1)}px)`;
 }
 
 // ───────────────────────── input
@@ -494,13 +442,13 @@ const map = $('#map'), mx = map.getContext('2d');
 function sizeMap() { const d = Math.min(2, devicePixelRatio || 1); map.width = map.clientWidth * d; map.height = map.clientHeight * d; }
 function drawMap() {
   const w = map.width, c = w / 2, s = (c - w * 0.05) / WORLD_R, u = w / 150, dot = (x, z, r, col) => { mx.fillStyle = col; mx.beginPath(); mx.arc(c + x * s, c + z * s, r * u, 0, TAU); mx.fill(); };
-  mx.clearRect(0, 0, w, w); mx.fillStyle = 'rgba(255,255,255,.94)'; mx.beginPath(); mx.arc(c, c, c, 0, TAU); mx.fill();
-  mx.strokeStyle = '#B9A2FF'; mx.lineWidth = 3 * u; mx.beginPath(); mx.arc(c, c, WORLD_R * s, 0, TAU); mx.stroke();
-  for (const st of stations) { dot(st.p.x, st.p.z, 4.6, st.p.color); if (!visited.has(st.p.id)) dot(st.p.x, st.p.z, 2.6, '#fff'); }
+  mx.clearRect(0, 0, w, w); mx.fillStyle = 'rgba(6,8,18,.82)'; mx.beginPath(); mx.arc(c, c, c, 0, TAU); mx.fill();
+  mx.strokeStyle = '#9b6bff'; mx.lineWidth = 2 * u; mx.beginPath(); mx.arc(c, c, WORLD_R * s, 0, TAU); mx.stroke();
+  for (const st of stations) { dot(st.p.x, st.p.z, 4.6, st.p.color); if (!visited.has(st.p.id)) dot(st.p.x, st.p.z, 3, '#080a16'); }
   const g = step(); if (g) for (const m of mols) if (m.on && m.f.fx[g]) dot(m.x, m.z, 1.8, CELLS[g].color);
-  const prey = CELLS[fate.cur].prey; if (prey === 'bacteria') bugs.forEach((b) => b.wait || dot(b.x, b.z, 1.8, '#7CB342')); if (prey === 'infected') sick.forEach((i) => i >= 0 && dot(neighbours[i].hx, neighbours[i].hz, 2, '#7CB342'));
+  const prey = CELLS[fate.cur].prey; if (prey) for (const c of closest(prey, 1e9)) dot(c.hx, c.hz, 2, prey === 'dying' ? '#fff' : STAIN.infected[0]);
   const q = Math.min(1, (WORLD_R + 6) / Math.max(1, Math.hypot(P.x, P.z)));
-  mx.save(); mx.translate(c + P.x * q * s, c + P.z * q * s); mx.rotate(-P.heading); mx.fillStyle = '#1d1d1f'; mx.beginPath(); mx.moveTo(8 * u, 0); mx.lineTo(-5 * u, 5 * u); mx.lineTo(-2.5 * u, 0); mx.lineTo(-5 * u, -5 * u); mx.fill(); mx.restore();
+  mx.save(); mx.translate(c + P.x * q * s, c + P.z * q * s); mx.rotate(-P.heading); mx.fillStyle = '#fff'; mx.beginPath(); mx.moveTo(8 * u, 0); mx.lineTo(-5 * u, 5 * u); mx.lineTo(-2.5 * u, 0); mx.lineTo(-5 * u, -5 * u); mx.fill(); mx.restore();
 }
 map.addEventListener('click', (e) => {
   const r = map.getBoundingClientRect(), s = (r.width * 0.45) / WORLD_R, x = (e.clientX - r.left - r.width / 2) / s, z = (e.clientY - r.top - r.height / 2) / s;
@@ -509,11 +457,10 @@ map.addEventListener('click', (e) => {
 
 // ───────────────────────── camera
 const portrait = () => innerWidth / innerHeight < 0.8;
-const cam = { zoom: portrait() ? 58 : 46, d: 60, el: 0.62, look: V(0, 1, -8), sway: 0 };
+const cam = { zoom: portrait() ? 58 : 46, d: 60, el: 0.62, look: V(0, 1, -4), sway: 0 };
 function resize() {
   renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
-  const p = renderer.getPixelRatio(); tilt.forEach((t) => { t.uniforms.px.value.set(1 / (innerWidth * p), 1 / (innerHeight * p)); t.uniforms.amt.value = p; });
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); sizeMap();
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); back.resize(innerHeight * renderer.getPixelRatio(), camera.fov); sizeMap();
 }
 addEventListener('resize', resize);
 
@@ -553,16 +500,20 @@ function update(dt) {
   const me = rig[shown], beat = shown === 'cardio' ? Math.max(0, Math.sin(t * 7)) ** 6 * 0.12 : 0, mk = (morph < 0.4 ? 1 - morph * 1.4 : 0.44 + (morph - 0.4) * 0.94) * grow, st = clamp(P.speed / 30, 0, 1) * 0.16, br = Math.sin(t * 2.2) * 0.015;
   player.position.set(P.x, 0, P.z); body.rotation.y = P.heading; body.scale.set(PS * mk * (1 - sq * 0.4 + st - beat), PS * mk * (1 + sq * 0.7 - st * 0.4 + br), PS * mk * (1 - sq * 0.4 - st * 0.5 + beat));
   body.position.y = -me.low * body.scale.y + 0.12 + Math.sin(t * 1.8) * 0.06; body.rotation.z = Math.sin(t * 9) * Math.min(0.05, P.speed * 0.002);
-  me.skin.userData.flash.value = flash; blink -= dt; if (blink < 0) blink = 2 + Math.random() * 3.5; const bl = blink < 0.13 ? 0.12 : 1; me.eyes.forEach((e) => (e.scale.y = bl));
+  me.skin.uniforms.uFlash.value = flash * 0.5; halo.material.uniforms.uC.value.lerp(_c.set(C.color), ease(6, dt)); halo.scale.setScalar(grow * (1 + flash * 0.5));
 
   // neighbours make room
   let moved = false;
   neighbours.forEach((c, i) => {
     const dx = c.hx + c.ox - P.x, dz = c.hz + c.oz - P.z, min = P.radius + c.r * 0.88, d2 = dx * dx + dz * dz;
+    if (c.into) { // swallowed
+      c.into = Math.min(1, c.into + dt * 1.9); c.ox = lerp(c.ox, P.x - c.hx, ease(7, dt)); c.oz = lerp(c.oz, P.z - c.hz, ease(7, dt)); putNeighbour(i); moved = true;
+      if (c.into === 1) { score(c, C.color); sqv += 5; clear(c); } return;
+    }
     if (d2 < min * min && !c.dead) {
       const d = Math.sqrt(d2) || 0.01, k = min - d; c.ox += (dx / d) * k * 0.7; c.oz += (dz / d) * k * 0.7; c.vx += (dx / d) * k * 3; c.vz += (dz / d) * k * 3; P.x -= (dx / d) * k * 0.22; P.z -= (dz / d) * k * 0.22;
       if (!c.q) Sound.tone(R(280, 360), 0.08, 'sine', 0.025); c.q = 0.5;
-      if (c.ill && C.prey === 'infected') heal(sick.indexOf(i));
+      if (c.state) meet(c);
     }
     if (c.q) c.q = Math.max(0, c.q - dt);
     if (c.dead) { c.dead = Math.max(0, c.dead - dt * 0.35); moved = true; putNeighbour(i); }
@@ -572,21 +523,16 @@ function update(dt) {
     }
   });
   if (moved) { nbI.dirty(); nuI.dirty(); }
-  sick.forEach((i, s) => { for (let k = 0; k < SPIKES; k++) { if (i < 0) { virI.set(s * SPIKES + k, _m.makeScale(0, 0, 0)); continue; } const c = neighbours[i], a = t * 0.6 + (k / SPIKES) * TAU, r = c.r * 1.02; virI.set(s * SPIKES + k, place(c.hx + c.ox + Math.cos(a) * r, c.r * 1.05 + Math.sin(t * 2 + k) * 0.15, c.hz + c.oz + Math.sin(a) * r, a, 0.5)); } }); virI.dirty();
+  targets.forEach((q, s) => { // blebs swell and pinch off a dying cell
+    if (q.i < 0 && (q.wait -= dt) <= 0) fallIll(q);
+    const c = neighbours[q.i]; if (c?.tag && (c.tag -= dt) <= 0) { burst(c.hx, 1.4, c.hz, STAIN.tagged[0], 12, 7); clear(c); }
+    if (q.state !== 'dying') return;
+    for (let k = 0; k < BLEBS; k++) { const n = ((s - 1) / 2) * BLEBS + k; if (!c) { blebI.setMatrixAt(n, _m.makeScale(0, 0, 0)); continue; } const a = k * 2.4 + c.rot, u = (t * 0.22 + k * 0.37) % 1, r = c.r * (0.62 + u * 0.32) * (1 - c.into); blebI.setMatrixAt(n, place(c.hx + c.ox + Math.cos(a) * r, c.r * (0.55 + 0.45 * Math.sin(k * 1.7)), c.hz + c.oz + Math.sin(a) * r, 0, c.r * 0.34 * Math.sin(u * Math.PI) * (1 - c.into))); }
+  }); blebI.instanceMatrix.needsUpdate = true;
   updateLipids(dt);
   drift.forEach((d, i) => { d.a += (d.w / d.r) * dt * 2; bloodI.set(i, place(Math.cos(d.a) * d.r, d.y + Math.sin(t * 0.7 + d.p) * 0.4, Math.sin(d.a) * d.r, d.p + t * 0.2, d.s, Math.sin(t * 0.4 + d.p) * 0.9)); }); bloodI.dirty();
 
-  // letters
-  for (const l of letters) {
-    const dx = l.hx + l.ox - P.x, dz = l.hz + l.oz - P.z, ex = Math.max(0, Math.abs(dx) - l.w), ez = Math.max(0, Math.abs(dz) - 2.7), d = Math.hypot(ex, ez);
-    if (d < P.radius) { const n = Math.hypot(dx, dz) || 1, k = P.radius - d; l.ox += (dx / n) * k; l.oz += (dz / n) * k; l.vx += (dx / n) * (3 + P.speed * 0.25); l.vz += (dz / n) * (3 + P.speed * 0.25); if (l.oy < 0.1) { l.vy = 4 + P.speed * 0.15; Sound.tone(PENTA[letters.indexOf(l) % 7] / 2, 0.2, 'triangle', 0.08); } l.wy += (dx * P.vz - dz * P.vx) * 0.006; }
-    if (l.ox || l.oz || l.oy || l.vy || l.ry) {
-      l.vy -= 24 * dt; l.oy += l.vy * dt; if (l.oy < 0) { l.oy = 0; l.vy *= -0.3; if (Math.abs(l.vy) < 0.6) l.vy = 0; }
-      l.vx += (-5 * l.ox - 3.2 * l.vx) * dt; l.vz += (-5 * l.oz - 3.2 * l.vz) * dt; l.ox += l.vx * dt; l.oz += l.vz * dt; l.wy += (-9 * l.ry - 3 * l.wy) * dt; l.ry += l.wy * dt;
-      if (Math.abs(l.ox) + Math.abs(l.oz) + l.oy + Math.abs(l.vx) + Math.abs(l.vz) + Math.abs(l.ry) + Math.abs(l.wy) < 0.01) l.ox = l.oz = l.oy = l.vx = l.vz = l.vy = l.ry = l.wy = 0;
-      l.g.position.set(l.hx + l.ox, l.oy, l.hz + l.oz); l.g.rotation.y = l.ry;
-    }
-  }
+  updateBeads(dt);
 
   // pickups
   let near = null, nd = 8, want = null, wd = 1e9; const g = step();
@@ -601,35 +547,28 @@ function update(dt) {
     molI.set(m.i, place(m.x, 1.55 + Math.sin(t * 1.8 + m.ph) * 0.22, m.z, t * 0.8 + m.ph, m.s * 1.12, 0.3));
   }
   molI.dirty();
-  if (near && started) { if (molLabel._n !== near.f.name) molLabel.textContent = molLabel._n = near.f.name; screen(molLabel, near.x, 3, near.z, 1.4 - nd / 7); } else screen(molLabel, 0, 0, 0, 0);
-  arrow.visible = !!want && started && !warp; if (want) { const a = Math.atan2(want.z - P.z, want.x - P.x), r = P.radius + 2.6 + Math.sin(t * 5) * 0.25; arrow.position.set(P.x + Math.cos(a) * r, 0.7, P.z + Math.sin(a) * r); arrow.rotation.y = -a; arrow.children[0].material.color.set(CELLS[g].color); }
+  const job = started && !g && C.prey ? closest(C.prey, 1e9)[0] : null, jd = job ? Math.hypot(job.hx - P.x, job.hz - P.z) : 99; // immune cells follow the signal of the nearest target
+  if (job && jd < 13 && jd < nd + 4) { const n = job.state === 'dying' ? 'Dying cell' : 'Infected cell'; if (molLabel._n !== n) molLabel.textContent = molLabel._n = n; screen(molLabel, job.hx + job.ox, job.r * 1.5 + 0.6, job.hz + job.oz, 1); }
+  else if (near && started) { if (molLabel._n !== near.f.name) molLabel.textContent = molLabel._n = near.f.name; screen(molLabel, near.x, 3, near.z, 1.4 - nd / 7); } else screen(molLabel, 0, 0, 0, 0);
+  if (job && jd > 6) want = { x: job.hx, z: job.hz };
+  arrow.visible = !!want && started && !warp; if (want) { const a = Math.atan2(want.z - P.z, want.x - P.x), r = P.radius + 2.6 + Math.sin(t * 5) * 0.25; arrow.position.set(P.x + Math.cos(a) * r, 0.7, P.z + Math.sin(a) * r); arrow.rotation.y = -a; arrow.children[0].material.color.set(CELLS[g || fate.cur].color); }
 
-  // microbes
-  bugs.forEach((b, i) => {
-    if (b.wait > 0) { b.wait -= dt; if (b.wait <= 0) { b.wait = 0; [b.x, b.z] = molSpot(false); b.s = 0; b.eaten = 0; } bugI.set(i, _m.makeScale(0, 0, 0)); return; }
-    b.s = Math.min(1, b.s + dt); const dx = b.x - P.x, dz = b.z - P.z, d = Math.hypot(dx, dz) || 0.01;
-    if (b.eaten) { b.eaten += dt * 2.2; b.x = lerp(b.x, P.x, ease(9, dt)); b.z = lerp(b.z, P.z, ease(9, dt)); if (b.eaten > 1) { kill(P.x, P.z, '#8BC34A'); sqv += 5; b.wait = 7; b.eaten = 0; } }
-    else {
-      if ((b.t -= dt) < 0) { b.t = R(1, 3.5); b.a += R(-1.8, 1.8); } let sp = 3.4;
-      if (C.prey === 'bacteria' && d < 11) { b.a = angLerp(b.a, Math.atan2(dz, dx), ease(4, dt)); sp = 7.5; }
-      if (Math.hypot(b.x, b.z) > WORLD_R - 8) b.a = angLerp(b.a, Math.atan2(-b.z, -b.x), ease(5, dt));
-      for (const s of stations) { const ax = b.x - s.p.x, az = b.z - s.p.z; if (ax * ax + az * az < 64) b.a = angLerp(b.a, Math.atan2(az, ax), ease(6, dt)); }
-      b.x += Math.cos(b.a) * sp * dt; b.z += Math.sin(b.a) * sp * dt;
-      if (d < P.radius + 0.8) { if (C.prey === 'bacteria' && fate.cur !== 'bcell') eat(b); else { b.x += (dx / d) * 0.3; b.z += (dz / d) * 0.3; b.a = Math.atan2(dz, dx); } }
-    }
-    bugI.set(i, place(b.x, 0.95 + (b.eaten ? 0.6 : 0), b.z, -b.a + Math.sin(t * 9 + i) * 0.14, b.s * 1.25 * (1 - b.eaten * 0.7), Math.sin(t * 6 + i) * 0.3));
-  }); bugI.dirty();
+  // antibodies diffuse outward and stick to whatever infected cell they bump into
   shots.forEach((s, i) => {
     if (s.t <= 0) return shotI.set(i, _m.makeScale(0, 0, 0)); s.t -= dt;
-    if (s.to && !s.to.wait) { const a = Math.atan2(-(s.to.z - s.z), s.to.x - s.x); s.a = angLerp(s.a, a, ease(5, dt)); if (Math.hypot(s.to.x - s.x, s.to.z - s.z) < 1.3) { kill(s.to.x, s.to.z, '#8BC34A'); s.to.wait = 7; s.t = 0; } }
-    s.x += Math.cos(s.a) * 24 * dt; s.z -= Math.sin(s.a) * 24 * dt; shotI.set(i, place(s.x, 1.5, s.z, s.a, 1.7));
+    if (s.on) { if (!s.on.tag) { s.t = 0; return shotI.set(i, _m.makeScale(0, 0, 0)); } s.x = s.on.hx + s.on.ox + Math.cos(s.a) * s.on.r * 1.05; s.z = s.on.hz + s.on.oz + Math.sin(s.a) * s.on.r * 1.05; s.t = 1; }
+    else {
+      s.v = lerp(s.v, 4, ease(1.4, dt)); s.a += (Math.random() - 0.5) * 7 * dt; s.x += Math.cos(s.a) * s.v * dt; s.z += Math.sin(s.a) * s.v * dt; s.spin += dt * 2;
+      for (const q of targets) { const c = neighbours[q.i]; if (!c || c.state !== 'infected' || Math.hypot(c.hx + c.ox - s.x, c.hz + c.oz - s.z) > c.r + 0.5) continue; s.on = c; s.a = Math.atan2(s.z - c.hz - c.oz, s.x - c.hx - c.ox); s.spin = -s.a; if (!c.tag) { c.tag = 4; tintNeighbour(q.i); nbI.dirty(true); nuI.dirty(true); score(c, STAIN.tagged[0]); } break; }
+    }
+    shotI.set(i, place(s.x, 1.5, s.z, s.spin, 1.5 * Math.min(1, s.t * 2)));
   }); shotI.dirty();
 
   // landmarks
   let close = null, cd = 1e9;
   for (const s of stations) {
     const d = Math.hypot(P.x - s.p.x, P.z - s.p.z), far = Math.hypot(cam.look.x - s.p.x, cam.look.z - s.p.z); if (d < cd) { cd = d; close = s; }
-    if (s.anim && far < 60) s.anim(t); s.near = lerp(s.near, d < 11 ? 1 : 0, ease(7, dt)); s.o.position.y = 0.1 + s.near * 0.25 * Math.abs(Math.sin(t * 3)) * (d < 11 ? 1 : 0);
+    if (s.anim && far < 60) s.anim(t); s.near = lerp(s.near, d < 11 ? 1 : 0, ease(7, dt)); s.glow.material.uniforms.uHot.value = s.near;
     screen(s.label, s.p.x, s.top, s.p.z, started ? clamp(2.2 - far / 30, 0, 1) : 0);
   }
   if (started && !warp) { if (cd < 10.6) { if (dismissed !== close.p) openCard(close.p); } else if (cd > 13) { closeCard(); dismissed = null; } }
@@ -637,23 +576,21 @@ function update(dt) {
   // effects
   for (let i = 0; i < FXN; i++) { const f = fx[i]; if (f.t <= 0) continue; f.t -= dt / f.d; f.vy -= 16 * dt; f.x += f.vx * dt; f.y = Math.max(0.15, f.y + f.vy * dt); f.z += f.vz * dt; f.vx *= 0.97; f.vz *= 0.97; fxI.setMatrixAt(i, place(f.x, f.y, f.z, 0, Math.max(0, f.s * Math.min(1, f.t * 2)))); } fxI.instanceMatrix.needsUpdate = true;
   for (const r of rings) { const u = r.userData; if (u.t >= 1) { r.visible = false; continue; } r.visible = true; u.t = Math.min(1, u.t + dt * u.sp); r.scale.setScalar(1 + (1 - (1 - u.t) ** 2) * u.size); r.material.opacity = (1 - u.t) * 0.75; }
-  if (net.visible) { const u = net.userData; u.t += dt * 0.8; net.scale.setScalar(12 * (1 - (1 - Math.min(1, u.t * 2.4)) ** 3)); u.m.opacity = clamp(2 - u.t * 1.8, 0, 1); if (u.t > 1.1) net.visible = false; }
   for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t += dt; if (p.t > 1.1) { p.el.remove(); pops.splice(i, 1); } else screen(p.el, p.x, 4 + p.t * 2.4, p.z, Math.min(1, (1.1 - p.t) * 3)); }
 
   // camera: a low title shot of the name, then above and behind you
-  const titleD = Math.max(58, 74 / Math.max(0.55, camera.aspect)), k = ease(started ? 2.6 : 1.5, dt);
-  cam.d = lerp(cam.d, started ? cam.zoom : titleD, k); cam.el = lerp(cam.el, started ? 0.9 : 0.72, k); cam.sway = lerp(cam.sway, started || reduced ? 0 : Math.sin(t * 0.25) * 0.16, k);
-  dummy.set(started ? P.x + P.vx * 0.22 : 0, 0.8, started ? P.z + P.vz * 0.22 + (cardFor && innerWidth <= 640 ? cam.d * 0.14 : 0) : portrait() ? -6 : -5); cam.look.lerp(dummy, ease(started ? 5 : 2, dt));
+  const titleD = Math.max(58, 74 / Math.max(0.42, camera.aspect)), k = ease(started ? 2.6 : 1.5, dt);
+  cam.d = lerp(cam.d, started ? cam.zoom : titleD, k); cam.el = lerp(cam.el, started ? 0.9 : 0.72, k); cam.sway = lerp(cam.sway, started || reduced ? 0 : Math.sin(t * 0.25) * 0.05, k);
+  dummy.set(started ? P.x + P.vx * 0.22 : 0, 0.8, started ? P.z + P.vz * 0.22 + (cardFor && innerWidth <= 640 ? cam.d * 0.14 : 0) : portrait() ? 2 : 0.5); cam.look.lerp(dummy, ease(started ? 5 : 2, dt));
   camera.position.set(cam.look.x + Math.sin(cam.sway) * Math.cos(cam.el) * cam.d, cam.look.y + Math.sin(cam.el) * cam.d, cam.look.z + Math.cos(cam.sway) * Math.cos(cam.el) * cam.d); camera.lookAt(cam.look);
-  const q = 88 / sun.shadow.mapSize.x; sun.target.position.set(Math.round(cam.look.x / q) * q, 0, Math.round(cam.look.z / q) * q); sun.position.copy(sun.target.position).add(SUN);
   updateWarp(dt);
 }
 
-const drawFrame = () => (fancy ? composer.render() : renderer.render(scene, camera));
+const drawFrame = () => composer.render();
 let last = 0, slowN = 0, slowT = 0;
 function frame(now) {
   const raw = (now - last) / 1000; last = now; frameN++;
-  if (started && slowN >= 0 && raw < 0.5) { slowN++; slowT += raw; if (slowN === 120) { if (slowT / slowN > 0.021 && fancy) { fancy = false; sun.shadow.mapSize.setScalar(1024); sun.shadow.map?.dispose(); sun.shadow.map = null; resize(); } slowN = -1; } }
+  if (started && slowN >= 0 && raw < 0.5) { slowN++; slowT += raw; if (slowN === 120) { if (slowT / slowN > 0.021 && sharp) { sharp = false; resize(); } slowN = -1; } }
   update(Math.min(0.05, raw)); if (frameN % 2) drawMap(); drawFrame(); requestAnimationFrame(frame);
 }
 function start() {
@@ -661,10 +598,10 @@ function start() {
   setTimeout(() => { if (!autopilot && !fate.goal) note(coarse ? 'Hold and drag to swim' : 'WASD or drag to swim', 'Molecules change what you are.', 4500); }, 900);
 }
 
-neighbours.forEach((_, i) => { putNeighbour(i); tintNeighbour(i); }); nbI.dirty(true); nuI.dirty(true); sick.forEach((_, i) => infect(i));
+neighbours.forEach((_, i) => { putNeighbour(i); tintNeighbour(i); }); nbI.dirty(true); nuI.dirty(true); targets.forEach(fallIll);
 resize(); renderMe(); ready = true;
 $('#play').textContent = 'Play'; $('#play').disabled = false; $('#play').onclick = start;
 requestAnimationFrame((n) => { last = n; frame(n); });
 
 // for automated checks
-window.game = { P, fate, cam, stations, bugs, sick, neighbours, mols, shots, keys, arrow, step, visited, found, pops, lipids, Sound, sun, escape, commit, setGoal, reset, act, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, state: () => ({ warp: !!warp, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, kills: fate.kills, stock }), info: () => renderer.info.render };
+window.game = { P, fate, cam, stations, targets, closest, neighbours, mols, shots, keys, arrow, step, visited, found, pops, lipids, beads, Sound, rig, renderer, scene, composer, escape, commit, setGoal, reset, act, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, state: () => ({ warp: !!warp, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, done: { ...fate.done }, stock }), info: () => renderer.info.render };

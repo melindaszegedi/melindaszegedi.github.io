@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Melinda Szegedi, the game</title>
 <meta name="description" content="Play as a stem cell inside living tissue, turn into any of 13 cell types and find Melinda Szegedi's projects.">
-<meta name="theme-color" content="#3A2A66">
+<meta name="theme-color" content="#020309">
 <link rel="icon" href="assets/cells/ipsc.webp" type="image/webp">
 <link rel="modulepreload" href="vendor/three.module.min.js">
-<link rel="stylesheet" href="game.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css?v=5">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
@@ -56,6 +59,6 @@
 <dialog id="papers"><header><h2>Papers</h2><button data-close aria-label="Close"></button></header><p class="lead">Every pickup comes from published work. Real protocols take weeks and exact doses.</p><div class="body"></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=4"></script>
+<script type="module" src="game.js?v=12"></script>
 </body>
 </html>
