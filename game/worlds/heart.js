@@ -1,6 +1,6 @@
 // The heart: a beating heart, its cells, you, one heartbeat inside you, the rate and the beat of the tissue, then the bad rhythms.
 import * as THREE from 'three';
-import { heart, grow } from '../shapes.js?v=3';
+import { heart, grow } from '../shapes.js?v=4';
 
 export default function (w, K, S) {
   const { P, Sound, R, TAU, clamp, lerp, ease, stain, place } = K, { panel, tell, hint, verb, buzz, scored, pick, motes } = S;

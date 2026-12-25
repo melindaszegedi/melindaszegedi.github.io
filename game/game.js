@@ -5,10 +5,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, WORDS } from './data.js?v=23';
-import { REFS, RECIPES, CITE } from './sources.js?v=8';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS } from './data.js?v=24';
+import { REFS, RECIPES, CITE } from './sources.js?v=9';
 import { Sound, PENTA } from './sound.js?v=3';
-import { makeWorlds } from './worlds.js?v=22';
+import { makeWorlds } from './worlds.js?v=23';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);
@@ -125,9 +125,9 @@ function renderSources() {
   const cells = Object.keys(CELLS).map((k) => {
     const w = WORLDS[k], c = CITE.worlds[k], rows = [['Recipe', ...RECIPES[k]]]; if (CELLS[k].fact) rows.push(['', CELLS[k].fact, CITE.fact[k]]);
     if (w) {
-      rows.push([w.parts[0], w.organ, c.organ], ...w.who.map(([key, name, text]) => [name, text, c.who[key]]), ...w.you.map(([key, name, text]) => [name, text, c.you[key]]), ...w.job.map(([key, name, text]) => [name, text, c.job[key]]), ...Object.entries(c.steps).map(([key, keys]) => ['In the game', w.told[key], keys]));
-      if (k === 'neuron') rows.push(...WORDS.map(([word, clue]) => [word === 'GABA' ? word : word[0] + word.slice(1).toLowerCase(), clue + '.', CITE.words[word]]));
-      rows.push(...w.cases.flatMap(([key, name, text, , after]) => [[name, text, c.cases[key]], ...(after ? [[name, after, c.after[key]]] : [])]), [w.win[0], w.win[1], c.win]);
+      const list = (part) => w[part].flatMap(([key, name, text, , after]) => [[name, text, c[part][key]], ...(after ? [[name, after, c.after[key]]] : []), ...(w.more?.[part]?.[key] ? [[name, w.more[part][key], c.more[part][key]]] : [])]); // the caption, what follows a button, and the details
+      rows.push([w.parts[0], w.organ, c.organ], ...(w.more?.organ ? [[w.parts[0], w.more.organ, c.more.organ]] : []), ...list('who'), ...list('you'), ...list('job'), ...Object.entries(c.steps).map(([key, keys]) => ['In the game', w.told[key], keys]));
+      rows.push(...list('cases'), [w.win[0], w.win[1], c.win]);
     }
     return part(k, CELLS[k].color, w ? `${CELLS[k].name} and its world` : CELLS[k].name, rows);
   });
@@ -391,7 +391,7 @@ for (const id of IDS) {
   const skin = dressCell(id, CELLS[id].color, g); g.visible = id === 'ipsc'; body.add(g); rig[id] = { g, skin, low: new THREE.Box3().setFromObject(g).min.y };
 }
 const cloneCell = (id) => { const g = rig[id].g.clone(true), mats = []; g.visible = true; dressCell(id, CELLS[id].color, g); g.traverse((o) => o.isMesh && mats.push(o.material)); return { g, mats, low: rig[id].low }; };
-let morph = 1, morphTo = 'ipsc', shown = 'ipsc', sq = 0, sqv = 0, flash = 0, grow = 1;
+let morph = 1, morphTo = 'ipsc', shown = 'ipsc', sq = 0, sqv = 0, flash = 0, grow = 1, here = 1; // here: 0 when a disease leaves you out
 function setMorph(id) { morphTo = id; morph = 0; }
 
 // ───────────────────────── becoming something
@@ -546,7 +546,7 @@ addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'escape') { if (world) leave(); else if (cardFor) { dismissed = cardFor; closeCard(); } return; }
   if (e.target.closest?.('button,a,summary') && (k === ' ' || k === 'enter') && !(world && k === ' ' && e.target.id === 'act')) return;
-  if (world && !warp && world.key?.(k)) return e.preventDefault(); // letters of a word, or the heart rate
+  if (world && !warp && world.key?.(k)) return e.preventDefault(); // the number of a signal, or the heart rate
   if (k === ' ') { e.preventDefault(); if (!e.repeat) world ? press(true) : act(); return; }
   if (k === 'r') { fate.goal = null; return reset(); }
   if (k.startsWith('arrow')) e.preventDefault();
@@ -558,7 +558,7 @@ const floorAt = (x, y) => { ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight)
 canvas.addEventListener('pointerdown', (e) => {
   if (!started) return; canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); Sound.init();
   if (world?.shot) { cam.grab = [e.clientX, e.clientY, 0]; return; } // in the story you turn the model
-  if (world?.hold) return press(true); // anywhere on the picture works
+  if (world?.hold) { world.tap?.(e.clientX, e.clientY); return press(true); } // anywhere on the picture works, and some games look at what you hit
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.zoom }; steer = null; return; }
   const f = floorAt(e.clientX, e.clientY); if (f && Math.hypot(f.x - P.x, f.z - P.z + 1) < P.radius + 0.9) return act();
   steer = [e.clientX, e.clientY]; autopilot = null;
@@ -651,11 +651,11 @@ function swim(dt, t) {
 }
 function drawMe(dt, t) { // your body
   const C = CELLS[fate.cur]; if (morph < 1) { morph = Math.min(1, morph + dt * 3.2); if (morph > 0.4 && shown !== morphTo) { rig[shown].g.visible = false; shown = morphTo; rig[shown].g.visible = true; sqv = 13; flash = 0.8; } }
-  sqv += (-170 * sq - 11 * sqv) * dt; sq = clamp(sq + sqv * dt, -0.5, 0.6); flash *= Math.exp(-5 * dt);
-  const me = rig[shown], beat = shown === 'cardio' ? (world ? world.beat || 0 : Math.max(0, Math.sin(t * 7)) ** 6) * 0.12 : 0, mk = (morph < 0.4 ? 1 - morph * 1.4 : 0.44 + (morph - 0.4) * 0.94) * grow, st = clamp(P.speed / 30, 0, 1) * 0.16, br = Math.sin(t * 2.2) * 0.015;
+  here = Math.max(0.001, lerp(here, world?.away ? 0 : 1, ease(4, dt))); sqv += (-170 * sq - 11 * sqv) * dt; sq = clamp(sq + sqv * dt, -0.5, 0.6); flash *= Math.exp(-5 * dt);
+  const me = rig[shown], beat = shown === 'cardio' ? (world ? world.beat || 0 : Math.max(0, Math.sin(t * 7)) ** 6) * 0.12 : 0, mk = (morph < 0.4 ? 1 - morph * 1.4 : 0.44 + (morph - 0.4) * 0.94) * grow * here, st = clamp(P.speed / 30, 0, 1) * 0.16, br = Math.sin(t * 2.2) * 0.015;
   player.position.set(P.x, 0, P.z); body.rotation.y = P.heading; body.scale.set(PS * mk * (1 - sq * 0.4 + st - beat), PS * mk * (1 + sq * 0.7 - st * 0.4 + br), PS * mk * (1 - sq * 0.4 - st * 0.5 + beat));
   body.position.y = -me.low * body.scale.y + 0.12 + Math.sin(t * 1.8) * 0.06; body.rotation.z = Math.sin(t * 9) * Math.min(0.05, P.speed * 0.002);
-  me.skin.uniforms.uFlash.value = flash * 0.5; halo.material.uniforms.uC.value.lerp(_c.set(C.color), ease(6, dt)); halo.scale.setScalar(grow * (1 + flash * 0.5));
+  me.skin.uniforms.uFlash.value = flash * 0.5; halo.material.uniforms.uC.value.lerp(_c.set(C.color), ease(6, dt)); halo.scale.setScalar(grow * here * (1 + flash * 0.5));
 
 }
 function tissue(dt, t) {
@@ -743,7 +743,7 @@ function effects(dt, t) {
 }
 // the part of the screen that is free between the goal on top and the panel below, as fractions of the height
 const room = { mid: 0.4, size: 0.5, wait: 0 };
-function measure() { const H = innerHeight, a = $('#goal').getBoundingClientRect().bottom + 6, low = ['#tale', '#panel'].map($).find((e) => !e.hidden), small = innerWidth <= 830 && low?.id === 'tale', top = low?.getBoundingClientRect().top; if (small) $('#next').style.setProperty('--tale', H - top + 'px'); const b = low ? top - (small ? 74 : 6) : H - 120; room.mid = (a + b) / 2 / H; room.size = Math.max(0.2, (b - a) / H); }
+function measure() { const H = innerHeight, a = $('#goal').getBoundingClientRect().bottom + 6, low = ['#tale', '#panel'].map($).find((e) => !e.hidden), small = innerWidth <= 830 && low?.id === 'tale', top = low?.getBoundingClientRect().top; if (small) ['#next', '#prev'].forEach((q) => $(q).style.setProperty('--tale', H - top + 'px')); const b = low ? top - (small ? 74 : 6) : H - 120; room.mid = (a + b) / 2 / H; room.size = Math.max(0.2, (b - a) / H); }
 function film(dt, t) { // the camera: a low title shot of the name, then above and behind you; in a world it can frame a scene
   const f = world?.focus, s = world?.shot || (f?.el ? f : null); if (world && (room.wait -= dt) <= 0) { room.wait = 0.25; measure(); }
   if (s) { // a scene of the story: s.w by s.h around a point, in the free part of the screen
@@ -761,7 +761,7 @@ function film(dt, t) { // the camera: a low title shot of the name, then above a
 }
 
 // ───────────────────────── the cells' own worlds
-const worlds = makeWorlds({ WORLDS, WORDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R, V, TAU, clamp, lerp, ease, coarse, reduced, esc, $, cite: citeHTML, CITE, stain, light, disc, pool, backdrop, place, prop, bloodLook, cloneCell, burst, ring, screen, renderMe, scene: setScene, busy: () => !!warp || !!cut, cut: (fn) => { if (!cut) cut = { t: 0, fn }; }, measure: () => { room.wait = 0; },
+const worlds = makeWorlds({ WORLDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R, V, TAU, clamp, lerp, ease, coarse, reduced, esc, $, cite: citeHTML, CITE, stain, light, disc, pool, backdrop, place, prop, bloodLook, cloneCell, burst, ring, screen, renderMe, scene: setScene, busy: () => !!warp || !!cut, cut: (fn) => { if (!cut) cut = { t: 0, fn }; }, measure: () => { room.wait = 0; },
   kick: (v) => { sqv += v; }, flash: (v) => { flash = Math.max(flash, v); }, floor: floorAt, focus: () => canvas.focus(), leave: () => leave(),
   visit: (id) => swimTo(PROJECTS.find((p) => p.id === id)), win: (id) => { const first = !won.has(id); won.add(id); persist(); return first; } });
 

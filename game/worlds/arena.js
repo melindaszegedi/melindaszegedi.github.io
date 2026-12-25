@@ -23,7 +23,7 @@ const PINS = {
   ab: ['#ffffff', 14, null],
 };
 export const PIN = Object.fromEntries(Object.entries(PINS).map(([k, v]) => [k, v[0]]));
-let yGeo; // the antibody from the models, standing on one of its two arms' ends
+let yGeo; // the antibody from the models: it lies flat, with its two arms towards +x. On a cell it stands on those arms
 export const antibody = (K) => (yGeo ??= (() => { const g = K.prop('prop_antibody')[0].geometry.clone(); g.computeBoundingBox(); const b = g.boundingBox, s = 1 / Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z); g.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2).scale(s, s, s); return g; })());
 
 export function crowd(w, K, max, kinds, scene = w.scene) {
@@ -32,7 +32,7 @@ export function crowd(w, K, max, kinds, scene = w.scene) {
   const round = new THREE.IcosahedronGeometry(1, 4), body = mesh(round, stain('#ffffff', white), max), nuc = mesh(round, stain('#ffffff', { fill: 0.6, rim: 0.4, pow: 1.5, marker: '#6f8dff' }), max), bleb = mesh(new THREE.IcosahedronGeometry(1, 2), stain('#ffffff', { ...white, fill: 0.12 }), max * 7);
   const LOOK = { well: [null, '#3f6dff', 1], sick: ['#d4ff1f', '#ff3050', 1.02], dying: ['#7d88c8', '#c3ccff', 0.88], tumour: ['#ff5cc8', '#ff8f3d', 1.08], beta: ['#ffd98a', '#3f6dff', 1] }; for (const k in LOOK) LOOK[k] = LOOK[k].map((c) => (typeof c === 'string' ? new THREE.Color(c) : c));
   const pins = kinds.map((k, j) => {
-    const [color, per, geo] = PINS[k], m = mesh(geo ? geo() : antibody(K).clone().translate(0, 0.42, 0), stain(color, { fill: 0.62, rim: 0.7 }), max * per), on = { self: 'mhc', viral: 'mhc' }[k] || k, turn = on === 'mhc' ? 0 : kinds.indexOf(on) * 1.13; // peptides sit on their MHC molecule
+    const [color, per, geo] = PINS[k], m = mesh(geo ? geo() : antibody(K).clone().rotateZ(-PI / 2).translate(0, 0.5, 0), stain(color, { fill: 0.62, rim: 0.7 }), max * per), on = { self: 'mhc', viral: 'mhc' }[k] || k, turn = on === 'mhc' ? 0 : kinds.indexOf(on) * 1.13; // peptides sit on their MHC molecule
     const at = Array.from({ length: per }, (_, i) => { const y = 0.12 + 0.82 * ((i + 0.5) / per), a = i * 2.39996 + turn, r = sqrt(1 - y * y), n = new THREE.Vector3(cos(a) * r, y, sin(a) * r); return [n, new THREE.Quaternion().setFromUnitVectors(UP, n)]; }); return { k, m, per, at };
   });
   const c1 = new THREE.Color(), p1 = new THREE.Vector3(), s1 = new THREE.Vector3(), m1 = new THREE.Matrix4(), DARK = new THREE.Color('#ff2a4a');

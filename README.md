@@ -9,7 +9,7 @@ Plain HTML, CSS and JavaScript, no build step.
 | `index.html` | Start page |
 | `portfolio.html` | Projects, awards, press and CV |
 | `contact/` | Contact form |
-| `game/` | The game, made with three.js. All its text is in `game/data.js`, the source of every scientific statement in `game/sources.js`, its look in `game/neon.js`, the cells' own worlds in `game/worlds/` (`game/worlds.js` runs them, `game/shapes.js` builds the organs and extra cells, `game/worlds/arena.js` and `game/worlds/bits.js` hold what several games share). |
+| `game/` | The game, made with three.js. All its text is in `game/data.js`, the source of every scientific statement in `game/sources.js`, its look in `game/neon.js`, the cells' own worlds in `game/worlds/` (`game/worlds.js` runs them, `game/shapes.js` builds the organs and extra cells, `game/worlds/arena.js` and `game/worlds/bits.js` hold what several games share, `game/worlds/cast.js` the cells that several worlds show, `game/worlds/rules.js` makes the puzzles of the neuron game). After a change in the texts, run `node game/dev/check.mjs`: it checks that every statement has a source and that no cell is left out. `node game/dev/rules.mjs` checks that the puzzles are fair. |
 | `demos/` | Live copies of my browser projects |
 | `assets/` | Screenshots, styles and scripts |
 

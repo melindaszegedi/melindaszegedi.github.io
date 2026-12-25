@@ -1,6 +1,6 @@
 // The knee: a joint that walks, its cells, you and your matrix, one step from load to repair, the game, then what happens without load or with too much.
 import * as THREE from 'three';
-import { knee, grow } from '../shapes.js?v=3';
+import { knee, grow } from '../shapes.js?v=4';
 
 export default function (w, K, S) {
   const { P, Sound, PENTA, R, TAU, clamp, lerp, ease, stain, place } = K, { panel, tell, hint, verb, buzz, scored, motes, gauge } = S;

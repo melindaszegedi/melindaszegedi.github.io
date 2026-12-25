@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=23">
+<link rel="stylesheet" href="game.css?v=24">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
@@ -37,8 +37,9 @@
   <div id="note" role="status"></div>
   <div id="goal" hidden><strong></strong><span class="pips" aria-hidden="true"></span><p role="status"></p><div class="cites"></div></div>
   <div id="panel" hidden></div>
-  <section id="tale" hidden><div class="extra"></div><div aria-live="polite"><h2></h2><p></p></div><div class="cites"></div><div class="foot"><button class="do" hidden></button><div class="dots"></div><button class="skip"></button></div></section>
+  <section id="tale" hidden><div class="extra"></div><div aria-live="polite"><b class="grp" hidden></b><h2></h2><p></p></div><div class="refrow"><div class="cites"></div><button class="dig" aria-expanded="false" hidden>Details</button></div><div class="deep" tabindex="0" role="region" aria-label="Details" hidden><p></p><div class="cites"></div></div><div class="foot"><button class="do" hidden></button><div class="dots"></div><button class="skip"></button></div></section>
   <button id="next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg><span></span></button>
+  <button id="prev" aria-label="Back to the card before" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg><span>Back</span></button>
   <section id="win" aria-labelledby="wonh" hidden></section>
   <aside id="card" aria-live="polite" inert></aside>
 </div>
@@ -70,6 +71,6 @@
 <dialog id="sources"><header><h2>Sources</h2><button data-close aria-label="Close"></button></header><p class="lead">Where every scientific statement in the game comes from. The recipes are real too, but in the lab they take weeks.</p><div class="body"></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=46"></script>
+<script type="module" src="game.js?v=47"></script>
 </body>
 </html>

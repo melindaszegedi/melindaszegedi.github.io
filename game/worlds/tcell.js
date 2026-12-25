@@ -1,7 +1,9 @@
 // The infected airway: the thymus, the T cell family, you, one kill step by step, the game "stop the spread", then what happens when T cells tire, err or see nothing.
 import * as THREE from 'three';
-import { thymus, heart, grow } from '../shapes.js?v=3';
-import { crowd, hex, step, stream, bar, gifts, chase, tinted, PIN } from './arena.js?v=1';
+import { thymus, heart, grow } from '../shapes.js?v=4';
+import { crowd, hex, step, stream, bar, gifts, chase, PIN } from './arena.js?v=2';
+import { swarm } from './bits.js?v=2';
+import { bodyCast, tricks, troupe } from './cast.js?v=1';
 
 export default function (w, K, S) {
   const { P, Sound, PENTA, R, TAU, clamp, lerp, ease, stain } = K, { tell, hint, verb, buzz, scored, motes, pick } = S, { hypot, sin, cos, PI } = Math;
@@ -15,10 +17,12 @@ export default function (w, K, S) {
   } };
 
   // ───────────────────────── the family, and the cell that schools it
-  const ring = (color, n, out, size = 0.17) => (o, s) => motes(s, n, color, (i, t, q) => { const v = (t * 0.24 + i / n) % 1, a = i * 2.4, r = out ? 1.4 + v * 3 : 4.4 - v * 3; q.x = o.x + cos(a) * r; q.z = o.z + sin(a) * r * 0.85; q.y = 1.2 + sin(v * PI) * 0.7; q.s = sin(v * PI); }, size);
+  const { made, hue, ring, draw, both, split, glow } = tricks(w, K, S), body = bodyCast(w, K, S), ALL = ['#ff8f6b', '#5ce8ff', '#ffe14f', '#5dffa0', '#ff9ad5', '#c58bff']; // pieces from all over the body
+  const pieces = (n, r) => (o, s) => { const l = ALL.map((c, j) => motes(s, n, c, (i, t, q) => { const a = ((i * ALL.length + j) / (n * ALL.length)) * TAU + t * 0.1; q.x = o.x + cos(a) * r; q.z = o.z + sin(a) * r * 0.85; q.y = 1.5; q.s = 1 + 0.25 * sin(t * 3 + i + j); }, 0.24)); return (t) => l.forEach((f) => f(t)); };
   const cells = S.lineup(w, {
+    ...body, thymocyte: [hue('tcell', '#a9b6ff'), 1.35, 0, both(split('#a9b6ff'), ring('#dfe5ff', 10, 1.8))],
     tcell: ['tcell', 1.75, 0, (o, s) => motes(s, 16, '#ff5cc8', (i, t, q) => { const v = (t * 0.7 + i / 16) % 1; q.x = o.x + 1.4 + v * 2.8; q.z = o.z + sin(i * 2.4) * (0.3 + v * 0.5); q.y = 1.3; q.s = sin(v * PI); }, 0.15)],
-    helper: [tinted(K, 'tcell', '#46d9ff'), 1.75, 0, ring('#5dffa0', 22, true)], regulatory: [tinted(K, 'tcell', '#ffb52e'), 1.75, 0, ring('#ffe9a8', 14, true, 0.14)], epithelial: [() => grow(K, 'epithelial', '#ff8f6b'), 1.6, 0, ring('#8fa0ff', 14, false, 0.2)],
+    cortical: [made('epithelial', '#ffcf5c'), 1.6, 0.5, draw('#8fa0ff', 12, 3.4, 1.2, 0.26)], epithelial: [made('epithelial', '#ff8f6b'), 1.6, 0, pieces(3, 3)], mimetic: [made('tuft', '#ff9ad5'), 1.5, 0, both(pieces(2, 2.6), glow('#ffffff', 8, (i, t, q) => { q.x += sin(t + i * 2.4) * 1.4; q.z += cos(t * 0.8 + i) - 0.4; q.y = 2.2; q.s = 0.7; }, 0.14))],
   });
 
   // ───────────────────────── the airway: a sheet of cells
@@ -35,14 +39,52 @@ export default function (w, K, S) {
   Object.assign(you.items[0], { at: () => [3.3, 1.5, -1.6] }); Object.assign(you.items[1], { at: () => [-3.6, 1.4, -0.9] }); Object.assign(you.items[2], { at: () => [0.6, 1.4, 3.6] });
 
   // ───────────────────────── one kill, step by step
-  let key = '', clock = 0, A = null, B = null; const near = { x: 0.6, y: 1, z: 0, w: 24, h: 14, el: 0.84, drift: 0.02 }, close = { ...near, x: 3, w: 17, h: 10 }, wide = { x: 0, y: 1, z: -1, w: 46, h: 30, el: 0.95, drift: 0.02 };
+  let key = '', clock = 0, A = null, B = null; const near = { x: 0.6, y: 1, z: 0, w: 24, h: 14, el: 0.84, drift: 0.02 }, close = { ...near, x: 3, w: 17, h: 10 }, wide = { x: 0, y: 1, z: -1, w: 46, h: 30, el: 0.95, drift: 0.02 }, mid = { ...near, x: 0, w: 28, h: 16 };
+  const F = Object.fromEntries(Object.entries({ s1p: ['#ffe9a8', 40, { wide: 3, spread: 2.4 }], show: ['#d4ff1f', 26, { wide: 1.2 }], il2: ['#5dffa0', 44, { speed: 0.3, r0: 1.4, r1: 7 }], call: ['#ffb52e', 60, { speed: 0.24, wide: 6, spread: 4 }], ifn: ['#46d9ff', 90, { speed: 0.2, r0: 1.6, r1: 19, size: 0.24 }], one: ['#8fa0ff', 22, { wide: 1.2 }], two: ['#ffe14f', 22, { wide: 1.2 }], three: ['#ff8f5c', 22, { wide: 1.2 }], four: ['#5dffa0', 22, { wide: 1.2 }] }).map(([k, [c, n, more]]) => [k, stream(K, S, w.scene, n, c, { speed: 0.36, ...more })]));
+  const X = troupe(w, K, S, { cortical: [made('epithelial', '#ffcf5c'), 1.6], medullary: [made('epithelial', '#ff8f6b'), 1.7], young: [hue('tcell', '#a9b6ff'), 1.15], treg: [hue('tcell', '#ffb52e'), 1.3], pericyte: [made('pericyte', '#ffcf5c'), 1.4], dendritic: ['dendritic', 1.5], mate: ['tcell', 1.35], wall: ['endothelial', 1], th1: [hue('tcell', '#46d9ff'), 1.4], macrophage: ['macrophage', 1.2], eosinophil: [made('granulocyte', '#ff6fb0'), 1.4], neutrophil: ['neutrophil', 1.4], bcell: ['bcell', 1.4] }), at = X.at, glide = (o, x, z, k, dt) => { if (o) { o.x = lerp(o.x, x, ease(k, dt)); o.z = lerp(o.z, z, ease(k, dt)); } }, lap = () => clock % 8;
   const job = S.job(w, near, {
+    origin: { shot: { ...near, x: 0 }, tags: [['Pieces of the receptor gene', '#ffe14f', () => [0, 2.4, -4.6]], ['Your new receptor', '#8fa0ff', () => (lap() > 5 ? [4.4, 2, 1] : null)]] },
+    hold: { shot: mid, tags: [['Cortical epithelial cell', '#ffcf5c', at('cortical')], ['No grip: it dies', '#a9b6ff', () => [-9, 2.4, 4.4]]] },
+    danger: { shot: mid, tags: [['Medullary epithelial cell', '#ff8f6b', at('medullary', 3.4, -3.4)], ['Too tight: it dies', '#ff5c5c', () => [9.4, 2.4, -5.4]], ['Regulatory T cell', '#ffb52e', () => (lap() > 4 ? [9.4, 2.4, 5.6] : null)]] },
+    leave: { shot: { ...mid, x: 2 }, tags: [['Pericyte', '#ffcf5c', at('pericyte')], ['S1P', '#ffe9a8', () => [4, 2.2, 3]], ['Blood', '#ff5c5c', () => [13.4, 2, -5.6]]] },
+    wake: { shot: { ...mid, w: 32, h: 18 }, tags: [['Dendritic cell', '#46ff8f', at('dendritic')], ['IL-2', '#5dffa0', () => [-4.6, 2.4, 3.6]]] },
+    travel: { shot: { ...mid, w: 34, h: 19 }, tags: [['Blood', '#ff5c5c', () => [-10, 2, -6]], ['CXCL9 and CXCL10', '#ffb52e', () => [5, 2.4, 5.4]], ['Infected lung', '#d4ff1f', () => [13, 2.4, -7]]] },
+    fas: { shot: close, tags: [['Fas ligand on Fas', '#ff9ad5', () => [4.4, 2.8, -3]]] },
+    alarm: { shot: { ...wide, w: 40, h: 26 }, tags: [['Interferon gamma', '#46d9ff', () => [0, 2.4, -6.4]], ['More MHC', '#ffffff', () => (clock > 4 ? [12, 2.4, 3] : null)]] },
+    family: { shot: { ...mid, z: -2, w: 32, h: 18 }, tags: [['Th1', '#46d9ff', at('th1')], ['Th2', '#ffe14f', at('th11')], ['Th17', '#ff8f5c', at('th12')], ['Tfh', '#5dffa0', at('th13')]] },
+    end: { shot: { ...mid, w: 32, h: 18 }, tags: [['Memory T cell', '#9dffcf', () => (clock > 5 ? [7, 3, -2.4] : null)]] },
     scan: { tags: [['Own peptide', PIN.self, () => [-7, 3, -4]], ['MHC molecule', PIN.mhc, () => [-7, 2, 4.4]]] }, match: { tags: [['Viral peptide', PIN.viral, () => [7, 3, -4]]] }, dock: { shot: close, tags: [['Synapse', '#ffffff', () => [2.6, 2.4, -3]]] }, shoot: { shot: close, tags: [['Perforin and granzymes', '#ff5cc8', () => [3, 2.4, -3.2]]] }, next: { shot: wide, tags: [['Tumour cell', '#ff5cc8', () => [0, 2, -4.4]]] }, why: { shot: wide },
   });
-  job.items.forEach((it) => (it.on = () => { key = it.key; clock = 0; dead.length = 0; w.hold = { x: 0, z: 0, h: 0 }; w.reveal(key === 'next' || key === 'why'); mates.forEach((m) => { m.x = m.x0; m.z = m.z0; }); C.clear(); if (key === 'why') { lay(5); C.list.filter((c) => c.x > 8 || c.x < -12).slice(0, 7).forEach(infect); } else if (key === 'next') { A = C.add({ x: 0, z: 0, r: 3.1, look: 'tumour', pins: { ...ILL } }); A.hits = 0; w.hold = { x: -6, z: 4, h: 0.5 }; } else { A = C.add({ x: 7, z: 0, r: 2.5, look: 'sick', pins: { ...ILL } }); B = C.add({ x: -7, z: 0, r: 2.5, pins: { ...OWN } }); } }));
-  job.enter = () => { w.reveal(false); }; job.leave = () => { key = ''; shots.on = seeds.on = 0; dead.length = 0; C.clear(); w.home = [0, 0, 0]; mates.forEach((m) => { m.x = m.x0; m.z = m.z0; m.lit = 0; }); };
+  job.items.forEach((it) => (it.on = () => { key = it.key; clock = 0; dead.length = 0; w.hold = { x: 0, z: 0, h: 0 }; w.reveal(key === 'next' || key === 'why'); still(); X.send(true); w.away = key === 'family'; A = B = null; mates.forEach((m) => { m.x = m.x0; m.z = m.z0; }); C.clear(); if (BEGIN[key]) BEGIN[key](); else if (key === 'why') { lay(5); C.list.filter((c) => c.x > 8 || c.x < -12).slice(0, 7).forEach(infect); } else if (key === 'next') { A = C.add({ x: 0, z: 0, r: 3.1, look: 'tumour', pins: { ...ILL } }); A.hits = 0; w.hold = { x: -6, z: 4, h: 0.5 }; } else { A = C.add({ x: 7, z: 0, r: 2.5, look: 'sick', pins: { ...ILL } }); B = C.add({ x: -7, z: 0, r: 2.5, pins: { ...OWN } }); } }));
+  job.enter = () => { w.reveal(false); }; job.leave = () => { key = ''; still(); X.send(true); w.away = false; shots.on = seeds.on = 0; dead.length = 0; C.clear(); w.home = [0, 0, 0]; mates.forEach((m) => { m.x = m.x0; m.z = m.z0; m.lit = 0; }); };
+  const amt = {}, still = () => { for (const k in F) F[k].on = 0; }, YOUNG = [[-12.4, -2.4], [-12, 3], [-5.6, 3.6]];
+  const BEGIN = {
+    origin() {}, hold() { X.bring('cortical', 6.8, 0, 0.4); X.bring('cortical', -9, 0, 2, 1); YOUNG.forEach(([x, z], i) => X.bring('young', x, z, i, i)); }, danger() { w.hold = { x: -7, z: 0, h: 0 }; X.bring('medullary', 2, 0, 0.4); X.bring('young', 7, -3); X.bring('young', 7, 3.4, 1, 1); X.bring('treg', 7, 3.4).seen = false; },
+    leave() { w.hold = { x: -6, z: 0, h: 0 }; X.bring('pericyte', 10.4, 0, PI / 2); }, wake() { w.hold = { x: -4, z: 0, h: 0 }; X.bring('dendritic', 6.4, 0, 1); }, travel() { w.hold = { x: -10, z: 0, h: 0 }; [-7.5, -2.5, 2.5, 7.5].forEach((z, i) => X.bring('wall', -2.4, z, PI / 2, i)); [[13, -4], [15, 2.4], [11.4, 6]].forEach(([x, z]) => C.add({ x, z, r: 2.4, look: 'sick', pins: { ...ILL } })); },
+    fas() { A = C.add({ x: 7, z: 0, r: 2.5, look: 'sick', pins: { ...ILL } }); }, alarm() { lay(5); C.list.forEach((c) => (c.pins = { mhc: 0.35, self: 0.35 })); infect(C.list.slice().sort((a, b) => hypot(a.x, a.z) - hypot(b.x, b.z))[0]); },
+    family() { w.hold = { x: 0, z: 12, h: 0 }; ['#46d9ff', '#ffe14f', '#ff8f5c', '#5dffa0'].forEach((c, i) => { const x = -10.8 + i * 7.2, o = X.bring('th1', x, -5.6, 0, i); o.mats[o.mats.length - 1].uniforms.uColor.value.set(c); X.bring(['macrophage', 'eosinophil', 'neutrophil', 'bcell'][i], x, 1.2); }); },
+    end() { w.hold = { x: -3, z: 0, h: 0 }; [[13, -4], [14.4, 1.6], [12.4, 6.4]].forEach(([x, z]) => C.add({ x, z, r: 2.4, pins: { ...OWN } })); for (let i = 0; i < 12; i++) { const a = i * 2.4, r = 3.4 + Math.sqrt(i) * 1.7; X.bring('mate', -3 + cos(a) * r, sin(a) * r * 0.8, i, i); } },
+  };
+  const GENE = Array.from({ length: 12 }, (_, i) => i), KEEP = [2, 6, 10], props = { // the pieces that stay, and the ones in between that are cut out
+    origin: ['#8f98c8', '#ff9ad5', '#ffe14f', '#5dffa0'].map((color, m) => swarm(K, w.scene, new THREE.CapsuleGeometry(0.42, 0.7, 4, 8).rotateZ(PI / 2), 12, color, (i, t, q) => { const c = lap(), n = KEEP.indexOf(i); if (n + 1 !== m) { q.s = 0; return; } const join = step(2.6, 4.2, c); q.x = lerp(-8.8 + i * 1.6, n < 0 ? -8.8 + i * 1.6 : (n - 1) * 1.6, join); q.z = -3.2 + (n < 0 ? -join * 2.4 : 0); q.y = 1.6; q.s = (amt.origin || 0) * step(0, 0.6, c) * (n < 0 ? 1 - join : 1) * (1 - step(7.4, 8, c)); }, { fill: 0.5 })),
+    danger: ALL.map((color, j) => swarm(K, w.scene, 'ball', 3, color, (i, t, q) => { const a = ((i * ALL.length + j) / 18) * TAU + t * 0.1; q.x = 2 + cos(a) * 3.1; q.z = sin(a) * 2.7; q.y = 1.7; q.s = (amt.danger || 0) * 0.8; }, { fill: 0.7 })),
+    leave: [swarm(K, w.scene, 'ball', 22, '#ff3a5c', (i, t, q) => { const v = (t * 0.18 + i / 22) % 1; q.x = 14.4 + sin(i * 2.4) * 1.3; q.z = lerp(-13, 13, v); q.y = 1.2 + cos(i * 1.7) * 0.5; q.s = (amt.leave || 0) * 1.7 * sin(v * PI) ** 0.4; }, { fill: 0.35 })],
+    travel: [swarm(K, w.scene, 'ball', 30, '#ff3a5c', (i, t, q) => { const v = (t * 0.14 + i / 30) % 1; q.x = -10 + sin(i * 2.4) * 4.6; q.z = lerp(-14, 14, v); q.y = 0.7 + cos(i * 1.7) * 0.4; q.s = (amt.travel || 0) * 1.7 * sin(v * PI) ** 0.4; }, { fill: 0.3 })],
+    fas: [swarm(K, w.scene, 'ball', 5, '#ff9ad5', (i, t, q) => { q.x = 4.5; q.z = (i - 2) * 0.62; q.y = 1.8; q.s = (amt.fas || 0) * 0.8 * step(0.4, 1.4, lap()); }, { fill: 0.8 })],
+  };
+  const DAILY = {
+    origin() { reach.on = 0; if (lap() > 4.2 && lap() < 7.6) { K.flash(0.35); F.il2.on = 0; } w.hold.h = sin(clock * 0.8) * 0.3; }, hold(dt) { const c = lap(); w.hold.x = lerp(w.hold.x, c > 0.8 && c < 6.6 ? 2.7 : 0, ease(3, dt)); if (c > 2 && c < 6.6) K.flash(0.25); YOUNG.forEach(([x, z], i) => { const o = X.all['young' + i], d = step(2 + i * 0.7, 4 + i * 0.7, c) * (1 - step(7.4, 8, c)); o.dim = d * 0.7; o.s = o.size * (1 - 0.9 * d); o.x = x + sin(clock * 1.4 + i * 2) * 0.6; }); },
+    danger(dt) { const c = lap(), a = X.all.young0, b = X.all.young1, g = X.all.treg0; a.hot = 0; a.lit = 0.5 * step(0.6, 1.4, c); a.s = a.size * (1 - 0.95 * step(2, 3.6, c) * (1 - step(7.4, 8, c))); glide(a, c > 0.4 && c < 7 ? 5.4 : 7, -2.6, 2, dt); glide(b, c > 0.4 ? 5.6 : 7, 2.8, 2, dt); b.seen = c < 4; g.seen = c >= 4; g.x = b.x; g.z = b.z; },
+    leave(dt) { F.s1p.on = 1; F.s1p.from = [10, 1.6, 0]; F.s1p.to = [-4, 1.6, 0]; w.hold.x = lerp(w.hold.x, lap() < 6.6 ? 5 : -6, ease(lap() < 6.6 ? 0.8 : 4, dt)); },
+    wake() { F.show.on = clock < 3 ? 1 : 0; F.show.from = [4.4, 1.8, 0]; F.show.to = [-1.4, 1.8, 0]; F.il2.on = clock > 2 ? 1 : 0; F.il2.from = [-4, 1.6, 0]; if (clock > 1.4 && clock < 3) K.flash(0.35); const n = clock < 2.6 ? 0 : clock < 3.6 ? 1 : clock < 4.8 ? 3 : clock < 6 ? 7 : 13; for (let i = 0; i < n; i++) if (!X.all['mate' + i]?.seen) { const a = i * 2.4 + 1.8, r = 3.2 + Math.sqrt(i) * 1.6, o = X.bring('mate', -4 + cos(a) * r, sin(a) * r * 0.85, i, i); if (hypot(o.x - 6.4, o.z) < 4.4) o.x -= 6; o.flash = 0.8; } },
+    travel(dt) { F.call.on = 1; F.call.from = [13, 1.6, 0]; F.call.to = [-5, 1.6, 0]; const c = clock % 9; w.hold.x = c < 1.6 ? -10 : c < 3.4 ? lerp(w.hold.x, -5, ease(2, dt)) : c < 8.2 ? lerp(w.hold.x, 7.6, ease(1, dt)) : lerp(w.hold.x, -10, ease(5, dt)); w.hold.z = c < 1.6 ? sin(clock) : 0; if (c > 3.4 && c < 4.6) K.kick(dt * 6); },
+    fas(dt) { w.hold = { x: 2.7, z: 0, h: 0 }; const c = lap(); if (c > 2.6 && c < 7 && A.look !== 'dying') { A.look = 'dying'; A.pins = {}; A.flash = 1.2; } if (c > 2.6 && c < 7) A.s = lerp(A.s, 0.55, ease(0.8, dt)); else if (A.look === 'dying') Object.assign(A, { look: 'sick', pins: { ...ILL }, s: 1 }); },
+    alarm(dt) { F.ifn.on = 1; F.ifn.from = [0, 1.7, 0]; C.list.forEach((c) => { if (c.look !== 'well') return; const v = step(1, 3, clock - hypot(c.x, c.z) * 0.16); c.pins.mhc = c.pins.self = 0.35 + v * 0.75; c.lit = v * 0.12; }); },
+    family() { ['one', 'two', 'three', 'four'].forEach((f, i) => { const x = -10.8 + i * 7.2; F[f].on = 1; F[f].from = [x, 1.8, -4]; F[f].to = [x, 1.8, -0.4]; const o = X.all[['macrophage0', 'eosinophil0', 'neutrophil0', 'bcell0'][i]]; o.lit = 0.18 + 0.14 * sin(clock * 3 + i * 1.6); }); },
+    end(dt) { for (let i = 0; i < 12; i++) { const o = X.all['mate' + i]; if (i < 2) { glide(o, clock > 4 ? [9.6, 9.8][i] : o.x0, clock > 4 ? [0, 4.6][i] : o.z0, 0.9, dt); o.lit = 0.3 * step(4, 6, clock) * (0.7 + 0.3 * sin(clock * 3)); } else { const d = step(1.4 + i * 0.22, 2.8 + i * 0.22, clock); o.dim = d * 0.7; o.s = o.size * (1 - 0.98 * d); } } },
+  };
   function lesson(dt, t) {
-    clock += dt; const c2 = (clock * 0.34) % 1; shots.on = 0;
+    clock += dt; DAILY[key]?.(dt, t); const c2 = (clock * 0.34) % 1; shots.on = 0;
     if (key === 'scan') { w.hold = { x: -2.4 + sin(clock) * 0.5, z: sin(clock * 0.7), h: PI }; A.dim = 0.6; B.lit = 0.15; } if (key === 'match') { A.dim = 0; B.dim = 0.6; w.hold = { x: 2.4, z: 0, h: 0 }; if (clock > 0.8 && clock < 0.9) K.flash(1); A.lit = 0.1 + 0.1 * sin(t * 5); }
     if (key === 'dock' || key === 'shoot') { w.hold = { x: 2.7, z: 0, h: 0 }; B.dim = 0.6; grains.on = key === 'dock' ? 1 : 0; K.flash(0.12); }
     if (key === 'shoot') { shots.on = c2 > 0.08 && c2 < 0.55 ? 1 : 0; shots.from = [3.2, 1.5, 0]; shots.to = [6.4, 1.5, 0]; if (c2 > 0.4 && c2 < 0.9) { if (A.look !== 'dying') { A.look = 'dying'; A.pins = {}; A.flash = 1.2; } A.s = lerp(A.s, 0.6, ease(1.4, dt)); } else if (c2 >= 0.9 && A.look === 'dying') Object.assign(A, { look: 'sick', pins: { ...ILL }, s: 1 }); } else if (A && key !== 'next') A.s = 1;
@@ -82,11 +124,12 @@ export default function (w, K, S) {
 
   // ───────────────────────── health and disease
   let mode = '', age = 0, open = false, tick = 0; const drops = motes(w.scene, 60, '#7fe0ff', (i, t, q) => { const c = C.list[i % Math.max(1, C.list.length)], v = (t * 0.35 + i * 0.7549) % 1, a = i * 2.4; if (!c || c.look !== 'beta' || mode !== 't1d') { q.s = 0; return; } q.x = c.x + cos(a) * (1 + v * 4); q.z = c.z + sin(a) * (1 + v * 4); q.y = 1.7; q.s = sin(v * PI); }, 0.17);
-  const cases = { name: w.parts[5], steps: true, flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; tick = 1; open = false; setup(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; dead.length = 0; C.clear(); mates.forEach((m) => { m.dim = m.lit = 0; m.slow = 1; m.x = m.x0; m.z = m.z0; }); } };
-  cases.items[1].press = () => { open = true; age = 0; mates.forEach((m, i) => { m.awake = i < 2; if (m.awake) m.flash = 1.2; }); C.list.forEach((c) => { if (c.pins.pdl1) c.pins = { ...ILL, ab: 1 }; }); K.ring(0, 0, '#ffffff', 26, 0.8); };
+  const cases = { name: w.parts[5], steps: true, flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; tick = 1; open = false; setup(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; still(); dead.length = 0; C.clear(); mates.forEach((m) => { m.dim = m.lit = 0; m.slow = 1; m.x = m.x0; m.z = m.z0; }); } };
+  const press = (k, fn) => (cases.items.find((q) => q.key === k).press = () => { open = true; age = 0; fn(); }); press('aps1', () => { mates.forEach((m) => { m.awake = false; m.t = null; }); K.ring(0, 0, '#ffffff', 26, 0.8); }); press('exhaustion', () => { mates.forEach((m, i) => { m.awake = i < 2; if (m.awake) m.flash = 1.2; }); C.list.forEach((c) => { if (c.pins.pdl1) c.pins = { ...ILL, ab: 1 }; }); K.ring(0, 0, '#ffffff', 26, 0.8); });
+  const names = { aps1: [['T cells that slipped through', '#8fa0ff', () => [mates[0].x, 3, mates[0].z - 2.6]], ['Interferon gamma', '#46d9ff', () => (open ? null : [mates[1].x, 2.6, mates[1].z + 3])]] }; cases.items.forEach((it) => (it.tags = names[it.key]));
   function setup() {
-    dead.length = 0; mates.forEach((m) => { m.x = m.x0; m.z = m.z0; m.t = null; m.awake = true; m.wait = 0; }); lay(5); const tum = (n, pins) => C.list.slice().sort((a, b) => hypot(a.x - 6, a.z) - hypot(b.x - 6, b.z)).slice(0, n).forEach((c) => Object.assign(c, { look: 'tumour', pins, r: 2.7 }));
-    if (mode === 'healthy') C.list.filter((_, i) => i % 5 === 2).forEach(infect); if (mode === 'exhaustion') { tum(12, { ...ILL, pdl1: 1 }); mates.forEach((m) => (m.awake = false)); } if (mode === 'hide') tum(12, {}); if (mode === 't1d') C.list.slice(0, 13).forEach((c) => Object.assign(c, { look: 'beta', pins: { ...OWN } }));
+    still(); dead.length = 0; mates.forEach((m) => { m.x = m.x0; m.z = m.z0; m.t = null; m.awake = true; m.wait = 0; }); lay(5); const tum = (n, pins) => C.list.slice().sort((a, b) => hypot(a.x - 6, a.z) - hypot(b.x - 6, b.z)).slice(0, n).forEach((c) => Object.assign(c, { look: 'tumour', pins, r: 2.7 }));
+    if (mode === 'healthy') C.list.filter((_, i) => i % 5 === 2).forEach(infect); if (mode === 'exhaustion') { tum(12, { ...ILL, pdl1: 1 }); mates.forEach((m) => (m.awake = false)); } if (mode === 'hide') tum(12, {}); if (mode === 't1d' || mode === 'aps1') C.list.slice(0, 13).forEach((c) => Object.assign(c, { look: 'beta', pins: { ...OWN } }));
   }
   function sick(dt, t) {
     age += dt; tick -= dt; mates.forEach((m) => (m.dim = lerp(m.dim, m.awake ? 0 : 0.6, ease(2, dt))));
@@ -94,12 +137,13 @@ export default function (w, K, S) {
     const go = (look, v, hit) => chase(K, mates, C, dt, v, (c) => c.look === look, hit); mates.forEach((m) => (m.slow = m.awake ? 1 : 0.25));
     if (mode === 'exhaustion') go('tumour', 7, (m, c) => { if (m.awake && m.wait > 0.9) { m.wait = 0; c.hits = (c.hits || 0) + 1; c.hot = c.flash = 1; m.flash = 0.8; if (c.hits > 2) { kill(c, false); m.t = null; } } });
     if (mode === 't1d') go('beta', 5, (m, c) => { if (m.wait > 1.4) { m.flash = 1; K.burst(c.x, 1.8, c.z, '#ff3a5c', 14, 7); kill(c, false); m.t = null; } });
+    if (mode === 'aps1') { F.ifn.on = open ? 0 : 1; F.ifn.from = [mates[1].x, 1.7, mates[1].z]; if (!open) go('beta', 5, (m, c) => { if (m.wait > 1.8) { m.flash = 1; K.burst(c.x, 1.8, c.z, '#ff3a5c', 14, 7); kill(c, false); m.t = null; } }); else if (tick < 0) { tick = 1.2; const n = C.list.filter((c) => c.look === 'beta').length; if (n < 13) { const c = pick(C.list.filter((q) => q.look === 'well' && !q.ghost)); if (c) Object.assign(c, { look: 'beta', flash: 1 }); } } }
     if (mode === 'hide') go('tumour', 7, (m, c) => { if (m.wait > 0.8) m.t = pick(C.list.filter((q) => q.look === 'tumour' && q !== c)) || null; });
   }
 
-  w.quiet = () => { shots.on = seeds.on = 0; };
+  w.quiet = () => { shots.on = seeds.on = 0; still(); };
   w.update = (dt, t) => {
-    const item = w.act === you ? w.you[w.item][0] : ''; if (w.act === job && !w.done) lesson(dt, t); reach.on = item === 'tcr' ? 1 : 0; stop.on = item === 'brake' ? 1 : 0; grains.on = item === 'granules' || (key === 'dock' && w.act === job) ? 1 : 0; grains.from = [P.x + (key === 'dock' ? 0.8 : 0), 1.7, P.z]; if (item) K.flash(0.12);
+    const item = w.act === you ? w.you[w.item][0] : ''; if (w.act === job && !w.done) lesson(dt, t); reach.on = item === 'tcr' || (key === 'origin' && w.act === job && lap() > 4.4 && lap() < 7.6) ? 1 : 0; for (const k in props) { amt[k] = lerp(amt[k] || 0, +(k === key && w.act === job), ease(4, dt)); const see = amt[k] > 0.01; props[k].forEach((f) => { f.m.visible = see; if (see) f(t); }); } X.run(dt, t); for (const k in F) F[k].run(dt, t); stop.on = item === 'brake' ? 1 : 0; grains.on = item === 'granules' || (key === 'dock' && w.act === job) ? 1 : 0; grains.from = [P.x + (key === 'dock' ? 0.8 : 0), 1.7, P.z]; if (item) K.flash(0.12);
     if (w.act.play) play(dt, t); else { if (mode) sick(dt, t); bag.clear(); } fade(dt); C.reach = w.act.play ? 5 : 99; C.update(dt, t); [seeds, shots, reach, grains, stop].forEach((s) => s.run(dt, t)); drops.m.visible = mode === 't1d'; if (drops.m.visible) drops(t); bag.update(dt, t);
   };
   w.peek = () => ({ stage, free, bad: bad().map((c) => ({ x: c.x, z: c.z, r: c.r, look: c.look, load: c.load, hits: c.hits })), gifts: bag.list.filter((g) => g.on).map((g) => ({ x: g.x, z: g.z })) }); // for automated checks

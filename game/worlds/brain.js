@@ -1,6 +1,9 @@
-// The brain: its cells, you, one signal step by step, the game from the first glutamate to the next neuron, then what breaks it.
+// The brain: its cells, you, one signal step by step, the game of the hidden rule, then what breaks it.
 import * as THREE from 'three';
-import { brain, grow } from '../shapes.js?v=3';
+import { brain, grow } from '../shapes.js?v=4';
+import { brainCast } from './cast.js?v=1';
+import { puzzle, name as ruleName, say } from './rules.js?v=1';
+import { tag } from './bits.js?v=2';
 
 export const cortex = (w, K, S, veins) => { // the organ, also used by the capillary world
   const scene = S.stage(w, { floor: false }), g = new THREE.Group(), m = brain(), { stain } = K; scene.add(g); g.position.y = -0.3;
@@ -11,7 +14,7 @@ export const cortex = (w, K, S, veins) => { // the organ, also used by the capil
 };
 
 export default function (w, K, S) {
-  const { P, PS, Sound, PENTA, WORDS, R, V, TAU, clamp, lerp, ease, stain, place, esc } = K, { goal, cite, panel, tell, hint, verb, buzz, chime, scored, pick, motes, gauge, ROUNDS } = S;
+  const { P, PS, Sound, PENTA, R, V, TAU, clamp, lerp, ease, stain, place, esc } = K, { cite, panel, tell, hint, buzz, chime, scored, motes, gauge, ROUNDS } = S;
 
   // ───────────────────────── the organ, with sparks running over the folds
   let organ; const first = { name: w.parts[0], text: w.organ, build() {
@@ -20,21 +23,11 @@ export default function (w, K, S) {
   } };
 
   // ───────────────────────── the cells of the brain
-  const sheath = stain('#fff3dc', { fill: 0.24, rim: 0.9, pow: 1.7 });
-  const cells = S.lineup(w, {
-    neuron: ['neuron', 1.15, 0, (o, s) => { const f = motes(s, 5, '#ffffff', (i, t, q) => { const u = (t * 0.55) % 1.6; q.x = o.x - 0.5 - u * 5.6 - i * 0.12; q.y = 1.1; q.z = o.z; q.s = u > 0.03 && u < 1 ? 1.5 - i * 0.25 : 0; }, 0.2); let was = 0; return (t) => { const u = (t * 0.55) % 1.6; if (u < was) o.flash = 1; was = u; f(t); }; }],
-    astrocyte: ['astrocyte', 1.45, 0, (o, s) => motes(s, 22, '#c9b3ff', (i, t, q) => { const u = (t * 0.3 + i / 22) % 1, a = i * 2.4, r = 4.6 * (1 - u) + 0.4; q.x = o.x + Math.cos(a) * r; q.z = o.z + Math.sin(a) * r; q.y = 1.1; q.s = Math.min(1, u * 5) * Math.min(1, (1 - u) * 5) * 0.8; })],
-    oligodendrocyte: [() => grow(K, 'oligodendrocyte', '#58b8ff'), 1.5, 0, (o, s) => { // two axons, wrapped by its arms
-      const cap = new THREE.CapsuleGeometry(0.34, 1.35, 4, 12); cap.rotateZ(Math.PI / 2); const line = new THREE.CylinderGeometry(0.11, 0.11, 8.2, 8); line.rotateZ(Math.PI / 2);
-      for (const z of [-2.75, 2.75]) { const l = new THREE.Mesh(line, stain('#ff5ce1', { fill: 0.4, rim: 0.7 })); l.position.set(o.x, 0.75, o.z + z); s.add(l); for (const x of [-3.05, -1.05, 0.95, 2.95]) { const m = new THREE.Mesh(cap, sheath); m.position.set(o.x + x, 0.75, o.z + z); s.add(m); } }
-      return motes(s, 2, '#ffffff', (i, t, q) => { const u = (t * 0.7 + i * 0.5) % 1, n = u * 5, k = Math.floor(n), f = Math.min(1, (n - k) * 3); q.x = o.x - 4.05 + (k + f) * 1.65; q.y = 0.75; q.z = o.z + (i ? 2.75 : -2.75); q.s = 1.6; }, 0.24); }, 3.2], // it hops from gap to gap
-    microglia: [() => grow(K, 'microglia', '#d4ff5c'), 1.7, 0, S.eat],
-    endothelial: ['endothelial', 1.1, 0, S.vessel(w, '#2ff5d0', 2.35), 4.6],
-  });
+  const cells = S.lineup(w, brainCast(w, K, S));
 
   // ───────────────────────── the network: six neurons around you, your axon branches to three of them
-  const N = 11, places = [18, 80, 128, 198, 250, 322].map((d, i) => { const a = (d * Math.PI) / 180, r = i % 2 ? 21 : 18; return w.cell('neuron', Math.cos(a) * r, -Math.sin(a) * r, 0, 1.15); });
-  places.forEach((o) => { o.g.rotation.y = Math.atan2(o.z, -o.x); w.solids.push(Object.assign(o, { r: 1.6 })); }); // dendrites towards the middle, axon out
+  const N = 8, places = [18, 80, 128, 198, 250, 322].map((d, i) => { const a = (d * Math.PI) / 180, r = i % 2 ? 21 : 18; return w.cell('neuron', Math.cos(a) * r, -Math.sin(a) * r, 0, 1.15); });
+  places.forEach((o) => { o.home = [o.x, o.z, o.s]; o.g.rotation.y = Math.atan2(o.z, -o.x); w.solids.push(Object.assign(o, { r: 1.6 })); }); // dendrites towards the middle, axon out
   const cap = new THREE.CapsuleGeometry(0.34, 1, 4, 10); cap.rotateZ(Math.PI / 2);
   const myelin = stain('#ffffff', { fill: 0.2, rim: 0.9, pow: 1.7 }), hot = new THREE.Color('#ffffff'), cold = new THREE.Color(w.color).multiplyScalar(0.42), col = new THREE.Color();
   const bead = () => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 3), stain('#ffffff', { fill: 1.1, rim: 0.8 })); s.visible = false; w.scene.add(s); return s; };
@@ -48,78 +41,122 @@ export default function (w, K, S) {
   const link = (o) => Object.assign(lines[links().length], { to: o, u: 0, grow: 0, bend: R(-3, 3) });
 
   // ───────────────────────── you, up close: signals run in through the dendrites, add up, and leave through the axon
-  let show = 0; const inn = motes(w.scene, 21, '#ffe14f', (i, t, q) => { const a = ((i % 7) / 7) * 4.6 - 2.3, u = (t * 0.5 + i * 0.37) % 1, r = 4.8 * (1 - u) + 0.8; q.x = Math.cos(a) * r * 0.85; q.z = -Math.sin(a) * r * 0.85; q.y = 1.4; q.s = show * Math.sin(u * Math.PI) * 0.8; });
+  let show = 0, key = ''; const inn = motes(w.scene, 21, '#ffe14f', (i, t, q) => { const a = ((i % 7) / 7) * 4.6 - 2.3, u = (t * 0.5 + i * 0.37) % 1, r = 4.8 * (1 - u) + 0.8; q.x = Math.cos(a) * r * 0.85; q.z = -Math.sin(a) * r * 0.85; q.y = 1.4; q.s = show * Math.sin(u * Math.PI) * 0.8; });
+  const calmers = motes(w.scene, 12, '#8fa0ff', (i, t, q) => { const a = (i % 2 ? 1 : -1) * (1.9 + (i % 3) * 0.22), u = (t * 0.4 + i * 0.41) % 1, r = 5 * (1 - u) + 1.5; q.x = Math.cos(a) * r; q.z = -Math.sin(a) * r; q.y = 1.4; q.s = key === 'sum' ? show * Math.sin(u * Math.PI) * 0.9 : 0; }); // GABA, close to the cell body
   const outs = motes(w.scene, 4, '#ffffff', (i, t, q) => { const u = (t * 0.5) % 1, k = Math.floor(u * 5), f = Math.min(1, (u * 5 - k) * 2.4); q.x = -1.6 - (k + f) * 1.32 - i * 0.14; q.z = 0; q.y = 1.3; q.s = run * (1.5 - i * 0.3); }, 0.24); let run = 0;
   const you = { name: w.parts[2], steps: true, shot: { x: -2.6, y: 1, z: 0, w: 18, h: 9.5, el: 0.9 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { clean(); w.reveal(false); w.hold = { x: 0, z: 0, h: 0 }; P.heading = P.z = 0; } };
   Object.assign(you.items[0], { at: () => [2.6, 1.5, -3] }); Object.assign(you.items[1], { at: () => [-0.6, 0.5, 4] }); Object.assign(you.items[2], { at: () => [-5.6, 1.5, -1.2] });
 
   // ───────────────────────── one signal, step by step: charged, firing, along the myelin, over the synapse, and what it leaves behind
-  const step = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, END = -8.3, GAP = -10.3;
-  let key = '', u = 0, amp = 0, gap = 0, use = 1; const near = { x: -11.5, y: 1, z: 0, w: 15, h: 8.5, el: 0.9 }, wide = { x: 0, y: 1, z: -5, w: 46, h: 26, el: 0.98, drift: 0.02 };
+  const step = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, END = -8.3, GAP = -11.6;
+  let u = 0, amp = 0, gap = 0, use = 1; const near = { x: -11.5, y: 1, z: 0, w: 15, h: 8.5, el: 0.9 }, wide = { x: 0, y: 1, z: -5, w: 46, h: 26, el: 0.98, drift: 0.02 };
   const next = S.cell(w.scene, K.cloneCell('neuron'), -15.4, 0, 0, 1.15); next.seen = false; next.show = 0;
   const pumps = motes(w.scene, 40, '#ffb03a', (i, t, q) => { // sodium: pumped out at rest, rushing in when you fire
     const a = i * 2.4, d = (i * 0.7549) % 1; if (key === 'fire') { const r = lerp(3.6 + (i % 4) * 0.4, 0.25 + (i % 3) * 0.25, step(0.12 + d * 0.12, 0.4 + d * 0.12, u)); q.x = -1.1 + Math.cos(a) * r * 1.1; q.z = Math.sin(a) * r; q.s = amp * step(0, 0.06, u) * (1 - step(0.85, 1, u)); } else { const v = (t * 0.22 + d) % 1, r = 0.9 + v * 3.2; q.x = -0.2 + Math.cos(a) * r; q.z = Math.sin(a) * r; q.s = key === 'rest' ? amp * Math.sin(v * Math.PI) : 0; } q.y = 1.7; }, 0.15);
-  const potash = motes(w.scene, 28, '#c9b3ff', (i, t, q) => { const a = i * 2.4 + 1.1, v = (t * 0.22 + i * 0.7549) % 1, r = 0.9 + (1 - v) * 3.2; q.x = -0.2 + Math.cos(a) * r; q.z = Math.sin(a) * r; q.y = 1.7; q.s = key === 'rest' ? amp * Math.sin(v * Math.PI) : 0; }, 0.15);
+  const potash = motes(w.scene, 28, '#c9b3ff', (i, t, q) => { // potassium: pumped in at rest, streaming out to reset you
+    const a = i * 2.4 + 1.1, d = (i * 0.7549) % 1; q.y = 1.7; if (key === 'reset') { const r = lerp(0.5 + (i % 3) * 0.25, 4.4 + (i % 4) * 0.4, step(0.2 + d * 0.2, 0.7 + d * 0.2, u)); q.x = -0.8 + Math.cos(a) * r; q.z = Math.sin(a) * r; q.s = amp * step(0.05, 0.2, u) * (1 - step(0.7, 0.95, u)); return; }
+    const v = (t * 0.22 + d) % 1, r = 0.9 + (1 - v) * 3.2; q.x = -0.2 + Math.cos(a) * r; q.z = Math.sin(a) * r; q.s = key === 'rest' ? amp * Math.sin(v * Math.PI) : 0; }, 0.15);
   const calcium = motes(w.scene, 18, '#46ff8f', (i, t, q) => { const a = i * 2.4, k = step(0, 0.2, u), r = lerp(2.6, 0.2 + (i % 3) * 0.15, k); q.x = END + 0.5 + Math.cos(a) * r; q.z = Math.sin(a) * r; q.y = 1.7; q.s = key === 'pass' ? gap * step(0, 0.04, u) * (1 - step(0.24, 0.36, u)) : 0; }, 0.13);
-  const glu = motes(w.scene, 46, '#ffe14f', (i, t, q) => { const d = (i % 8) * 0.018, k = step(0.24 + d, 0.48 + d, u); q.x = lerp(END, GAP, k) - (i % 3) * 0.12; q.z = Math.sin(i * 2.4) * (0.25 + k * 1.1) * (0.6 + use * 0.4); q.y = 1.5 + Math.cos(i * 1.7) * 0.3; q.s = (i / 46 < use ? 1 : 0) * gap * step(0.2, 0.27, u) * (1 - step(0.55, 0.68, u)); }, 0.15);
+  const star = S.cell(w.scene, K.cloneCell('astrocyte'), -10.2, -5.6, 0.4, 0.95); star.seen = false; star.show = 0;
+  const ampa = motes(w.scene, 16, '#2ff5d0', (i, t, q) => { const a = (i / 15 - 0.5) * 1.5; q.x = -15.4 + Math.cos(a) * (3.35 + (i % 2) * 0.24); q.z = Math.sin(a) * (3.35 + (i % 2) * 0.24); q.y = 1.7; q.s = key === 'learn' ? gap * step(i / 16 - 0.05, i / 16 + 0.05, use) : 0; }, 0.17);
+  const glu = motes(w.scene, 46, '#ffe14f', (i, t, q) => { const d = (i % 8) * 0.018, k = step(0.24 + d, 0.48 + d, u); if (key === 'clear') { const c = step(0.12 + d * 3, 0.6 + d * 3, u); q.x = lerp(-10.6 + Math.cos(i * 1.3) * 0.9, star.x + 0.6, c); q.z = lerp(Math.sin(i * 2.4) * 1.3, star.z + 1.6, c); q.y = 1.6; q.s = gap * step(0, 0.08, u) * (1 - step(0.5 + d * 3, 0.68 + d * 3, u)); return; } q.x = lerp(END, GAP, k) - (i % 3) * 0.12; q.z = Math.sin(i * 2.4) * (0.25 + k * 1.1) * (0.6 + use * 0.4); q.y = 1.5 + Math.cos(i * 1.7) * 0.3; q.s = (i / 46 < use ? 1 : 0) * gap * step(0.2, 0.27, u) * (1 - step(0.55, 0.68, u)); }, 0.15);
   const bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 3), stain(w.color, { fill: 0.5, rim: 0.9 })); bulb.position.set(END, 1.2, 0); bulb.visible = false; w.scene.add(bulb);
   const calm = () => { if (mode === 'lost') { mode = ''; places.forEach((o) => (o.dim = 0)); } clean(); w.reveal(false); w.hold = { x: 0, z: 0, h: 0 }; };
   const job = S.job(w, you.shot, {
-    rest: { tags: [['Na⁺ out', '#ffb03a', () => [2.7, 1.8, -2.6]], ['K⁺ in', '#c9b3ff', () => [-2.4, 1.8, 3.6]]] }, fire: { tags: [['Na⁺', '#ffb03a', () => [-2.4, 1.8, 3.6]]] }, jump: {},
-    pass: { shot: near, tags: [['Ca²⁺', '#46ff8f', () => [END + 1, 1.8, 2.7]], ['Glutamate', '#ffe14f', () => [(END + GAP) / 2 - 0.2, 1.8, -1.7]], ['Next neuron', '#ffffff', () => [-15.4, 1.8, 4.4]]] }, learn: { shot: near }, why: { shot: wide },
+    rest: { tags: [['Na⁺ out', '#ffb03a', () => [2.7, 1.8, -2.6]], ['K⁺ in', '#c9b3ff', () => [-2.4, 1.8, 3.6]]] }, sum: { tags: [['Glutamate', '#ffe14f', () => [3.6, 1.8, -2.6]], ['GABA', '#8fa0ff', () => [-2, 1.8, 4.4]]] }, fire: { tags: [['Na⁺ in', '#ffb03a', () => [-2.4, 1.8, 3.6]]] }, reset: { tags: [['K⁺ out', '#c9b3ff', () => [-2.4, 1.8, 3.9]]] }, jump: {},
+    pass: { shot: near, tags: [['Ca²⁺', '#46ff8f', () => [END + 1, 1.8, 2.7]], ['Glutamate', '#ffe14f', () => [(END + GAP) / 2 - 0.2, 1.8, -1.7]], ['Next neuron', '#ffffff', () => [-15.4, 1.8, 4.4]]] }, clear: { shot: { ...near, z: -1.4, h: 10.5 }, tags: [['Glutamate', '#ffe14f', () => [END + 1.4, 1.8, 1.9]], ['Astrocyte', '#ff8f3d', () => [star.x + 3.4, 2.4, star.z - 0.4]]] }, learn: { shot: near, tags: [['AMPA receptors', '#2ff5d0', () => [-12.4, 1.8, -3.2]]] }, why: { shot: wide },
   }); job.items.forEach((it) => (it.on = it.key === 'why' ? () => { clean(); w.reveal(true); [0, 2, 3].forEach((i) => link(places[i])); mode = 'lost'; storm = fixed = 0; lines.forEach((L, i) => Object.assign(L, { s: 0, wait: 1 + i * 0.4, fade: 1 })); w.hold = { x: 0, z: 0, h: -Math.PI / 2 }; } : calm));
-  job.leave = () => { calm(); key = ''; next.seen = false; next.show = 0; next.g.visible = bulb.visible = false; };
+  job.leave = () => { calm(); key = ''; [next, star].forEach((o) => { o.seen = false; o.show = 0; o.g.visible = false; }); bulb.visible = false; };
   function signal(dt, t) { // what moves in the picture during these steps
-    const was = u; u = (w.read * 0.42) % 1; const syn = key === 'pass' || key === 'learn'; amp = lerp(amp, +(key === 'rest' || key === 'fire'), ease(6, dt)); gap = lerp(gap, +syn, ease(6, dt)); use = key === 'learn' ? 0.55 - 0.45 * Math.cos(w.read * 0.7) : 1;
-    next.seen = syn; if (syn && was < 0.46 && u >= 0.46) next.flash = 0.3 + use * 1.5; S.paint(next, dt, t); bulb.visible = gap > 0.02; bulb.scale.setScalar(gap * (0.75 + use * 0.5));
-    if (key === 'rest') K.flash(0.12); if (key === 'fire') K.flash(1.3 * step(0.36, 0.44, u) * (1 - step(0.5, 0.8, u)));
-    pumps(t); potash(t); calcium(t); glu(t);
+    const was = u; u = (w.read * 0.42) % 1; const syn = key === 'pass' || key === 'clear' || key === 'learn'; amp = lerp(amp, +(key === 'rest' || key === 'fire' || key === 'reset'), ease(6, dt)); gap = lerp(gap, +syn, ease(6, dt)); use = key === 'learn' ? 0.55 - 0.45 * Math.cos(w.read * 0.7) : 1;
+    next.seen = syn; if (syn && key !== 'clear' && was < 0.46 && u >= 0.46) next.flash = 0.3 + use * 1.5; S.paint(next, dt, t); star.seen = key === 'clear'; if (star.seen && was < 0.5 && u >= 0.5) star.flash = 0.8; S.paint(star, dt, t); bulb.visible = gap > 0.02; bulb.scale.setScalar(gap * (0.75 + use * 0.5));
+    if (key === 'rest') K.flash(0.12); if (key === 'sum') K.flash(0.55 * step(0, 0.75, u) * (1 - step(0.8, 1, u))); if (key === 'reset') K.flash(1 - step(0.15, 0.6, u)); if (key === 'fire') K.flash(1.3 * step(0.36, 0.44, u) * (1 - step(0.5, 0.8, u)));
+    pumps(t); potash(t); calcium(t); glu(t); ampa(t);
   }
 
-  // ───────────────────────── the game. Connect, catch glutamate up to the threshold, then guess the word that carries the signal
-  const REST = -70, FIRE = -55, BAD = [0.12, 0.26, 0.36], LEAK = [0.2, 0.21, 0.22], EVERY = [0.4, 0.38, 0.38], TRIES = [6, 5, 4], tries = () => TRIES[Math.min(w.round, 2)], pool = Array.from({ length: 34 }, () => ({ on: false })), dot = (c) => { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.42, 2), stain(c, { fill: 0.7, rim: 0.8 }), 34); m.frustumCulled = false; for (let i = 0; i < 34; i++) m.setMatrixAt(i, place(0, 0, 0, 0, 0)); w.scene.add(m); return m; }, gluI = dot('#ffe14f'), gabaI = dot('#6f86ff');
-  let word = '', clue = '', got, wrong = 0, spelling = false, decks = [], v = REST, g, spawn = 0, spike = 0;
+  // ───────────────────────── the game. You sit in the network. Each neighbour offers a signal with a symbol, and you pass one on.
+  // The next neuron only answers to a hidden rule (rules.js). Its answer is all you have to go on
+  const REST = -70, FIRE = -55, IN = 0.55, OUT = 0.6, FAR = 14.5, SYN = 16.2, LAST = 20.2, HEX = { blue: '#4a9dff', yellow: '#ffe14f', white: '#ffffff', red: '#ff5a4a' }, TINT = '#6f86ff';
+  const box = Object.assign(document.createElement('div'), { id: 'sigs' }); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Signals'); K.$('#labels').after(box);
+  const chips = [0, 1, 2, 3].map((i) => { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => { choose(i); K.focus(); }; b.style.opacity = b._o = 0; b.hidden = true; box.append(b); return b; });
+  const SPOT = { 1: [[32, 25]], 2: [[17, 25], [47, 25]], 3: [[32, 13.5], [16, 37], [48, 37]], 4: [[18, 13.5], [46, 13.5], [18, 37], [46, 37]] }, FORM = {
+    circle: (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}"/>`, square: (x, y, r) => `<rect x="${x - r * 0.9}" y="${y - r * 0.9}" width="${r * 1.8}" height="${r * 1.8}"/>`, triangle: (x, y, r) => `<path d="M${x} ${y - r * 1.08}L${x + r * 1.08} ${y + r * 0.86}H${x - r * 1.08}Z"/>`,
+    star: (x, y, r) => `<path d="M${Array.from({ length: 10 }, (_, k) => { const a = (k * Math.PI) / 5 - Math.PI / 2, q = r * (k % 2 ? 0.52 : 1.2); return (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); }).join('L')}Z"/>` };
+  const art = (q) => `<svg viewBox="0 0 64 50" style="fill:${HEX[q.color]};stroke:none" aria-hidden="true">${SPOT[q.count].map(([x, y]) => FORM[q.shape](x, y, [0, 17, 12.5, 10.5, 10.5][q.count])).join('')}</svg>`;
+  const goal2 = { x: SYN - 0.5, z: 0, flash: 0 }; // the signal runs from left to right, and your axon ends here
+  let pz = null, st = '', took = 0, clock = 0, volt = REST, thick = 0.5, last = null, from = 0, g = null, srcs = [], nxt = null, told = '', glow = 0;
+  const gates = [0, 1, 2].map(() => { const o = S.cell(w.scene, grow(K, 'interneuron', TINT), 0, 0, 0, 0.72); o.seen = o.g.visible = false; o.show = 0; return o; }), gabaTag = tag(K, 'GABA', TINT), dopaTag = tag(K, 'Dopamine', '#ff9a3d'), nextTag = tag(K, 'Next neuron', '#ffffff');
+  const wires = [0, 1, 2, 3].map(() => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)); const l = new THREE.Line(q, new THREE.LineBasicMaterial({ color: '#ffe14f', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })); l.frustumCulled = false; l.visible = false; w.scene.add(l); return l; });
+  const along = (o, v, q) => { q.x = o.x * lerp(0.6, 0.27, v); q.z = o.z * lerp(0.6, 0.27, v); q.y = 1.4; };
+  const trickle = motes(w.scene, 16, '#ffe14f', (i, t, q) => { const o = srcs[i % 4]; if (!o || !pz) { q.s = 0; return; } const v = (t * 0.45 + i * 0.37) % 1; along(o, v, q); q.s = i % 4 === pz.blocked || st !== 'pick' ? 0 : Math.sin(v * Math.PI) * 0.75; }, 0.17); // every neighbour is trying
+  const burst = motes(w.scene, 22, '#ffe14f', (i, t, q) => { const o = srcs[took], v = clamp((clock - (i % 11) * 0.02) / 0.36, 0, 1); if (!o || st !== 'run') { q.s = 0; return; } along(o, v, q); q.x += Math.sin(i * 2.4) * 0.5; q.z += Math.cos(i * 2.4) * 0.5; q.s = v > 0 && v < 1 ? 1.2 : 0; }, 0.2);
+  const block = motes(w.scene, 14, TINT, (i, t, q) => { const o = srcs[pz?.blocked], a = gates[Math.min(pz?.blocked ?? 0, 2)]; if (!o) { q.s = 0; return; } const v = (t * 0.7 + i / 14) % 1; q.x = lerp(a.x, o.x * 0.56, v) + Math.sin(i * 2.4) * 0.25; q.z = lerp(a.z, o.z * 0.56, v) + Math.cos(i * 2.4) * 0.25; q.y = 1.7; q.s = Math.sin(v * Math.PI) * 1.1; }, 0.17);
+  const spill = motes(w.scene, 24, '#ffe14f', (i, t, q) => { const v = clamp((clock - IN - OUT - (i % 6) * 0.02) / 0.4, 0, 1), a = lerp(SYN, SYN + 1.7, v); q.x = a; q.z = Math.sin(i * 2.4) * (0.2 + v * 1.1); q.y = 1.5; q.s = st === 'run' && v > 0 && v < 1 && i < 24 * thick ? Math.sin(v * Math.PI) * 1.2 : 0; }, 0.16);
+  const dopa = motes(w.scene, 20, '#ff9a3d', (i, t, q) => { const v = clamp(glow * 1.5 - (i % 10) * 0.05, 0, 1), a = i * 2.4, r = lerp(5, 0.7, v); q.x = SYN + 0.6 + Math.cos(a) * r; q.z = Math.sin(a) * r; q.y = 2; q.s = glow > 0 && glow < 1 ? Math.sin(Math.min(1, glow * 1.25) * Math.PI) * 1.2 : 0; }, 0.17);
+  const knob = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), stain(w.color, { fill: 0.5, rim: 0.9 })); knob.visible = false; w.scene.add(knob); // your synapse on the next neuron. It grows and shrinks with what you pass on
+  const strength = () => clamp(0.5 + (pz ? pz.streak * 0.13 - (pz.miss / pz.spec.miss) * 0.34 : 0), 0.16, 1.05);
+
+  function set() { // everyone takes their place
+    const n = pz.spec.n, gap = n === 4 ? 28 : 36; srcs = places.slice(0, n); nxt = places[4];
+    const at = (o, a, b, s, away) => { o.x = a; o.z = b; o.s = s; o.g.rotation.y = away ? Math.atan2(o.z, -o.x) : Math.atan2(-o.z, o.x); };
+    srcs.forEach((o, i) => { const a = ((180 + (i - (n - 1) / 2) * gap) * Math.PI) / 180; at(o, Math.cos(a) * FAR, Math.sin(a) * FAR, 0.95); }); srcs.sort((a, b) => a.z - b.z); // number 1 is on top
+    at(nxt, LAST, 0, 1.15, true); places.forEach((o) => { if (o !== nxt && !srcs.includes(o)) at(o, 9, -21, 1, true); });
+    gates.forEach((o, i) => { const a = Math.atan2(srcs[i]?.z + srcs[Math.min(i + 1, n - 1)]?.z, srcs[i]?.x + srcs[Math.min(i + 1, n - 1)]?.x); o.x = Math.cos(a) * 9.6; o.z = Math.sin(a) * 9.6; });
+    srcs.forEach((o, i) => { const p = wires[i].geometry.attributes.position; p.setXYZ(0, o.x * 0.6, 1.2, o.z * 0.6); p.setXYZ(1, o.x * 0.27, 1.2, o.z * 0.27); p.needsUpdate = true; });
+    knob.position.set(SYN - 0.3, 1.2, 0); w.hold = { x: 0, z: 0, h: Math.PI }; w.focus = { x: 1.6, z: 0.8, w: 46, h: n === 4 ? 32 : 28 };
+  }
+  const fact = (k) => { if (told === k) return; told = k; const p = panel.querySelector('.stand'); if (!p) return; p.querySelector('span').textContent = w.told[k]; cite(p, K.CITE.worlds.neuron.steps[k]); K.measure(); };
+  function board() { // in a row, what is left, and what you tried before
+    const s = pz.spec, seen = pz.tries.slice(-7), cut = pz.tries.length - seen.length; panel.querySelectorAll('.links5 i').forEach((e, i) => e.classList.toggle('on', i < pz.streak)); panel.querySelector('.left').textContent = s.miss - pz.miss;
+    panel.querySelector('.tries').innerHTML = seen.map((q, i) => `<li class="${q.fit ? 'yes' : 'no'}${i + cut < from ? ' old' : ''}" aria-label="${say(q)}: ${q.fit ? 'it answered' : 'silence'}">${art(q)}<b aria-hidden="true">${q.fit ? '✓' : '✕'}</b></li>`).join('') || '<li class="none">Your earlier signals show up here.</li>';
+  }
+  function offer() { // new signals
+    st = 'pick'; clock = 0; box.classList.remove('wait'); chips.forEach((b, i) => { const q = pz.signals[i], shut = i === pz.blocked; b.hidden = !q; b.className = shut ? 'shut' : ''; b.setAttribute('aria-disabled', shut); if (!q) return; b.innerHTML = `${art(q)}<kbd>${i + 1}</kbd>`; b.setAttribute('aria-label', `Signal ${i + 1}: ${say(q)}${shut ? ', held back by GABA' : ''}`); });
+    srcs.forEach((o, i) => { o.flash = i === pz.blocked ? 0 : 0.8; });
+  }
+  function start(fresh) {
+    pz = puzzle(w.round); from = 0; thick = strength(); set(); board(); offer(); hint(fresh ? w.hints.fresh : w.hints.pick);
+  }
+  function round() {
+    const k = ['one', 'two', 'shift'][w.round]; tell(w, k); told = '';
+    g = gauge('You are at', 'mV', -50, -75, `<div class="tally"><span class="links5"><span>In a row</span>${'<i></i>'.repeat(4)}</span><span>Mistakes left <b class="left"></b></span></div><ul class="tries" aria-label="Signals you passed on"></ul><div class="stand"><span></span> <span class="cites"></span></div>`); g.zone(FIRE, -50); g.at(REST);
+    panel.classList.add('brainy'); w.reveal(true); start(false); fact(w.round ? k : 'note'); K.measure();
+  }
+  function choose(i) {
+    if (w.act !== turn || st !== 'pick' || !pz?.signals[i]) return; if (i === pz.blocked) { hint(w.hints.gaba); buzz(); gates[Math.min(i, 2)].flash = 1.6; return; }
+    st = 'run'; took = i; clock = 0; last = null; box.classList.add('wait'); chips.forEach((b, k) => b.classList.toggle('on', k === i)); srcs[i].flash = 1.8; Sound.tone(PENTA[i], 0.2, 'sine', 0.13); hint('');
+  }
+  function result() {
+    last = pz.pass(took); thick = strength(); board();
+    if (last.fit) { nxt.flash = 2.4; nxt.lit = 0.2; K.burst(LAST, 2, 0, '#ffffff', 30, 11); K.ring(LAST, 0, w.color, 11); K.kick(5); glow = 0.001; [0, 2, 4].forEach((n, k) => Sound.tone(PENTA[clamp(pz.streak - 1 + n, 0, PENTA.length - 1)], 0.26, 'triangle', 0.12, k * 0.06)); if (!w.round) fact('reward'); } else { nxt.dim = 0.6; buzz(); }
+    if (last.over === 'won') { st = 'end'; hint(`${w.hints.won} ${ruleName(pz.rule)}.`, true); scored(w, round, 3); }
+    else if (last.over === 'lost') { st = 'end'; hint(`${w.hints.lost} ${ruleName(pz.rule)}.`); w.after(3.4, () => start(true)); }
+    else { if (last.shift) { from = pz.tries.length; w.after(0.9, board); } hint(last.shift ? w.hints.shift : last.fit ? w.hints.fit : w.hints.miss, last.fit); w.after(last.shift ? 1.8 : last.fit ? 0.9 : 1.1, () => { pz.deal(); offer(); }); st = 'end'; }
+  }
+  function playing(dt, t) {
+    clock += dt; if (glow) glow = Math.min(1, glow + dt * 0.62); nxt.lit = lerp(nxt.lit, 0, ease(1.6, dt)); nxt.dim = lerp(nxt.dim, 0.25, ease(1.2, dt)); srcs.forEach((o, i) => { o.dim = lerp(o.dim, i === pz.blocked ? 0.7 : st !== 'pick' && i !== took ? 0.5 : 0, ease(5, dt)); wires[i].visible = o.show > 0.6; wires[i].material.opacity = i === pz.blocked ? 0.1 : st === 'run' && i === took ? 0.9 : 0.35; });
+    if (st === 'run') { // it reaches you, lifts you over the threshold, and runs down your axon
+      const was = clock - dt; volt = clock < IN ? lerp(REST, FIRE, Math.min(1, clock / (IN - 0.1)) ** 1.4) : clock < IN + 0.12 ? -50 : lerp(-50, -73, clamp((clock - IN - 0.12) / 0.4, 0, 1));
+      if (was < IN && clock >= IN) { K.flash(1.6); K.kick(6); K.ring(P.x, P.z, w.color, 9); Sound.tone(PENTA[2], 0.22, 'square', 0.04); }
+      if (clock >= IN + OUT + 0.3) result();
+    } else volt = lerp(volt, REST + Math.sin(t * 3.1) * 0.5 + (st === 'pick' ? Math.sin(t * 7.3) * 0.6 : 0), ease(4, dt));
+    g.at(volt); g.in(volt >= FIRE);
+    knob.visible = true; knob.scale.setScalar(lerp(knob.scale.x, 0.45 + thick * 0.95, ease(4, dt)));
+    chips.forEach((b, i) => { const o = srcs[i]; if (!b.hidden && o) { const k = (FAR + 4.4) / FAR; K.screen(b, o.x * k, 1.4, o.z * k, o.show > 0.4 ? 1 : 0, -50, true); } });
+    K.screen(nextTag.d, LAST, 3, -3.6, nxt.show > 0.6 ? 0.9 : 0, -100, true); dopaTag.at(SYN - 0.6, 2, 6, glow > 0.05 && glow < 0.95 ? 1 : 0); const q = gates[Math.min(Math.max(pz.blocked, 0), 2)]; gabaTag.at(q.x, 2.2, q.z - 0.8, pz.blocked >= 0 && q.show > 0.6 ? 1 : 0);
+  }
+  function tidy(dt, t) { // the parts that also run while they fade out
+    const on = w.act === turn; gates.forEach((o, i) => { o.seen = on && pz?.blocked >= 0; o.lit = o.seen && i === Math.min(pz.blocked, 2) ? 0.12 : 0; o.dim = o.seen && !o.lit ? 0.5 : 0; S.paint(o, dt, t); }); [trickle, burst, block, spill, dopa].forEach((f) => f(t));
+  }
+  const turn = { name: w.parts[4], play: true, flow: true, leave() {
+    pz = null; srcs = []; st = ''; glow = 0; panel.classList.remove('brainy'); knob.visible = false; wires.forEach((l) => (l.visible = false)); chips.forEach((b) => { b.hidden = true; }); [gabaTag, dopaTag, nextTag].forEach((q) => { q.d.style.opacity = q.d._o = 0; }); gates.forEach((o) => { o.seen = false; o.show = 0; o.g.visible = false; }); tidy(0, 0);
+    places.forEach((o) => { [o.x, o.z, o.s] = o.home; o.dim = o.lit = 0; o.g.rotation.y = Math.atan2(o.z, -o.x); }); clean(); w.reveal(true, true);
+  } };
   w.home = [0, 0.5, -Math.PI / 2];
-  w.begin = () => { w.words = []; clean(); spelling = false; word = ''; v = REST; pool.forEach((o) => (o.on = false)); w.hold = null; w.reveal(true); tell(w, 'connect'); };
-  w.sub = () => (w.phase === 'connect' ? `${links().length} of ${ROUNDS} connected` : `Signal ${Math.min(w.round + 1, ROUNDS)} of ${ROUNDS}`);
-  function charge() {
-    v = REST; spike = 0; w.hold = null; w.focus = null; tell(w, 'charge'); g = gauge('You are at', 'mV', -50, -75, `<p class="key"><span><i style="--k:#ffe14f"></i>Glutamate excites you</span><span><i style="--k:#6f86ff"></i>GABA calms you</span></p>`); g.zone(FIRE, -50); g.at(v); pool.forEach((o) => (o.on = false)); spawn = 0;
-  }
-  function deal() {
-    const n = w.round; if (!decks[n]?.length) decks[n] = WORDS.filter((q) => q[2] === n).sort(() => Math.random() - 0.5); // from well known to hard
-    [word, clue] = decks[n].pop(); got = new Set(); wrong = 0; spelling = true; const L = lines[w.round]; L.n = word.length; L.u = 0; L.spark.visible = true; tell(w, 'word');
-    const o = L.to, d = Math.hypot(o.x, o.z); w.hold = { x: 0, z: 0, h: Math.atan2(o.z / d, -o.x / d) }; w.focus = { x: o.x / 2, z: o.z / 2, w: 15 + Math.abs(o.x), h: 10 + Math.abs(o.z) };
-    panel.innerHTML = `<p class="clue">${esc(clue)}</p><div class="word" role="img"></div><p class="hint" role="status"></p><div class="abc">${['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r) => `<div>${[...r].map((c) => `<button data-l="${c}">${c}</button>`).join('')}</div>`).join('')}</div>`; panel.hidden = false; spell(); K.measure();
-  }
-  function spell() { const b = panel.querySelector('.word'); b.innerHTML = [...word].map((c) => `<i class="${got.has(c) ? 'on' : ''}">${got.has(c) ? c : ''}</i>`).join(''); b.setAttribute('aria-label', [...word].map((c) => (got.has(c) ? c : 'blank')).join(' ')); }
-  function guess(c) {
-    const b = panel.querySelector(`[data-l="${c}"]`); if (!spelling || !b || b.disabled) return; b.disabled = true;
-    if (word.includes(c)) {
-      got.add(c); b.classList.add('yes'); spell(); const n = [...word].filter((q) => got.has(q)).length; Sound.tone(PENTA[Math.min(6, n)], 0.22, 'sine', 0.14); K.flash(0.3); hint('');
-      if (n === word.length) { spelling = false; w.words.push(word); cite(goal, K.CITE.words[word]); hint(w.hints.hit, true); panel.querySelectorAll('.abc button').forEach((q) => (q.disabled = true)); }
-    } else {
-      buzz(); if (++wrong < tries()) hint(`${w.hints.miss} ${tries() - wrong} ${wrong === tries() - 1 ? 'try' : 'tries'} left.`);
-      else { spelling = false; got.clear(); cite(goal, K.CITE.words[word]); hint(`${w.hints.lost} ${word}.`); panel.querySelectorAll('.abc button').forEach((q) => (q.disabled = true)); w.after(2.6, deal); }
-    }
-  }
-  panel.addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) guess(b.dataset.l); });
-  w.key = (k) => { if (w.phase !== 'word' || !/^[a-z]$/.test(k)) return false; guess(k.toUpperCase()); return true; }; // r and wasd are letters here
-  function drifting(dt, t) { // transmitter from the endings of your neighbours
-    if (w.phase === 'charge' && !spike && (spawn -= dt) < 0) { spawn = EVERY[w.round]; const o = pool.find((q) => !q.on), from = pick(places), a = Math.atan2(-from.z, -from.x) + R(-1.1, 1.1), s = R(4.5, 7.5); if (o) { Object.assign(o, { on: true, bad: Math.random() < BAD[w.round], x: from.x + Math.cos(a) * 3.4, z: from.z + Math.sin(a) * 3.4, vx: Math.cos(a) * s, vz: Math.sin(a) * s, s: 0, life: 7, ph: R(0, TAU) }); from.flash = Math.max(from.flash, 0.5); } }
-    let near = 1e9, next = null;
-    pool.forEach((o, i) => {
-      if (o.on) {
-        o.x += (o.vx + Math.cos(t * 2 + o.ph) * 1.4) * dt; o.z += (o.vz + Math.sin(t * 1.7 + o.ph) * 1.4) * dt; o.life -= dt; o.s = Math.min(1, o.s + dt * 4) * Math.min(1, Math.max(0, o.life)); const d = Math.hypot(o.x - P.x, o.z - P.z);
-        if (o.life <= 0 || Math.hypot(o.x, o.z) > w.R - 2 || w.phase !== 'charge') o.on = false;
-        else if (d < P.radius + 1.6 && !spike) { o.on = false; v += o.bad ? -4 : 2.7; K.burst(o.x, 1.4, o.z, o.bad ? '#6f86ff' : '#ffe14f', 9, 6); K.flash(o.bad ? 0 : 0.35); o.bad ? (hint(w.hints.gaba), buzz()) : (hint(''), Sound.tone(PENTA[clamp(Math.floor((v - REST) / 2.7), 0, 6)], 0.2, 'sine', 0.13)); }
-        else if (!o.bad && d > 6 && d < near) { near = d; next = o; }
-      }
-      const s = o.on ? 1 + Math.sin(t * 5 + i) * 0.08 : 0; gluI.setMatrixAt(i, place(o.x || 0, 1.4, o.z || 0, 0, o.bad ? 0 : s * (o.s || 0))); gabaI.setMatrixAt(i, place(o.x || 0, 1.4, o.z || 0, 0, o.bad ? s * (o.s || 0) : 0));
-    }); gluI.instanceMatrix.needsUpdate = gabaI.instanceMatrix.needsUpdate = true;
-    if (w.phase !== 'charge') return; const h = w.want; if (spike) w.want = null; else if (!h?.on || h.bad || Math.hypot(h.x - P.x, h.z - P.z) < 5) w.want = next; // the arrow stays with one until you have it
-    if (spike) { spike += dt; g.at(spike < 0.12 ? lerp(FIRE, -50, spike / 0.12) : -50); }
-    else { v = Math.max(-75, v + (REST - v) * LEAK[w.round] * dt); g.at(v); if (v >= FIRE) { spike = 0.01; hint(w.hints.fire, true); K.flash(1.6); K.kick(12); K.burst(P.x, 2, P.z, '#ffffff', 36, 13); K.ring(P.x, P.z, w.color, 12); [0, 3, 6].forEach((n, i) => Sound.tone(PENTA[n], 0.3, 'square', 0.05, i * 0.05)); w.after(1.1, deal); } }
-  }
+  w.begin = () => { clean(); w.reveal(false); round(); const L = link(goal2); L.bend = 0; L.n = 4; L.spark.visible = false; };
+  w.sub = () => `Round ${Math.min(w.round + 1, ROUNDS)} of ${ROUNDS}`;
+  w.key = (k) => { if (!/^[1-4]$/.test(k)) return false; choose(+k - 1); return true; };
+  w.tap = (x, y) => { const q = chips.map((b, i) => { const c = b.getBoundingClientRect(); return [b.hidden ? 1e9 : Math.hypot(c.left + c.width / 2 - x, c.top + c.height / 2 - y), i]; }).sort((a, b) => a[0] - b[0])[0]; if (q[0] < 90) choose(q[1]); }; // a tap on the neuron works too
 
   // ───────────────────────── what goes wrong: the same network, three signals running
   let mode = '', storm = 0, fixed = 0; const clump = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), stain('#ffab4a', { fill: 0.22, rim: 0.9, wob: 0.7 })), a = i * 0.7 + 0.3, r = 8 + (i % 3) * 3; m.position.set(Math.cos(a) * r, 0.8, Math.sin(a) * r); m.scale.setScalar(0); w.scene.add(m); return m; });
@@ -142,33 +179,24 @@ export default function (w, K, S) {
   }
 
   w.update = (dt, t) => {
-    const a = w.act; key = a === job && !w.done ? a.items[w.item].key : ''; const up = a === you ? w.you[w.item][0] : key === 'why' ? '' : key; show = lerp(show, up === 'dendrites' ? 1 : up === 'soma' ? 0.6 : 0, ease(4, dt)); run = lerp(run, up === 'axon' || up === 'jump' ? 1 : 0, ease(5, dt)); inn(t); outs(t); if (a === job) signal(dt, t); if (up === 'soma') K.flash(0.35 + 0.35 * Math.sin(t * 3)); if (up) return;
+    const a = w.act; key = a === job && !w.done ? a.items[w.item].key : ''; const up = a === you ? w.you[w.item][0] : key === 'why' ? '' : key; show = lerp(show, up === 'dendrites' || up === 'sum' ? 1 : up === 'soma' ? 0.6 : 0, ease(4, dt)); run = lerp(run, up === 'axon' || up === 'jump' ? 1 : 0, ease(5, dt)); inn(t); outs(t); calmers(t); if (a === job) signal(dt, t); if (up === 'soma') K.flash(0.35 + 0.35 * Math.sin(t * 3)); if (up) return;
     // your axon trails behind you, and its branches reach every neuron you met
     const reach = 6 * PS; tip.set(P.x - Math.cos(P.heading) * reach, 1.1, P.z + Math.sin(P.heading) * reach); const rr = Math.hypot(tip.x, tip.z); if (rr > w.R - 1) tip.multiplyScalar((w.R - 1) / rr).setY(1.1);
-    if (a.play && w.phase === 'connect') {
-      const free = places.filter((o) => !lines.some((L) => L.to === o)).map((o) => [Math.hypot(o.x - P.x, o.z - P.z), o]).sort((a, b) => a[0] - b[0]); if (!free.some((q) => q[1] === w.want)) w.want = free[0][1]; // the arrow stays with one neuron until you reach it
-      if (free[0][0] < 4.6) {
-        const o = free[0][1]; link(o); o.lit = 0.1; o.flash = 1; K.burst(o.x, 1.6, o.z, w.color, 20, 8); K.ring(o.x, o.z, w.color, 6); chime(links().length); K.renderMe(); if (links().length === ROUNDS) { w.want = null; w.phase = 'wait'; w.after(0.9, charge); }
-      }
-    }
-    if (a.play) drifting(dt, t); if (mode) sick(dt, t);
+    if (a.play) playing(dt, t); if (mode) sick(dt, t); tidy(dt, t);
     lines.forEach((L, i) => {
       L.m.visible = L.l.visible = !!L.to; if (!L.to) return; if (!mode) L.grow = Math.min(1, L.grow + dt * 2.2);
       const dx = L.to.x - tip.x, dz = L.to.z - tip.z, d = Math.hypot(dx, dz) || 1; L.cx = (tip.x + L.to.x) / 2 - (dz / d) * L.bend; L.cz = (tip.z + L.to.z) / 2 + (dx / d) * L.bend;
-      const now = !mode && w.phase === 'word' && i === w.round, target = now && word ? [...word].filter((c) => got.has(c)).length / word.length : i < w.round && !mode ? 1 : 0; L.u = lerp(L.u, target, ease(now ? 4 : 9, dt)); if (Math.abs(L.u - target) < 0.004) L.u = target;
+      const now = a.play && st === 'run' && clock > IN; if (a.play) L.u = now ? clamp((clock - IN) / OUT, 0, 1) : 0;
       const p = L.l.geometry.attributes.position; for (let k = 0; k <= 24; k++) { at(L, (k / 24) * L.grow, A); p.setXYZ(k, A.x, A.y, A.z); } p.needsUpdate = true;
       for (let k = 0; k < N; k++) {
         if (k >= L.n) { L.m.setMatrixAt(k, place(0, 0, 0, 0, 0)); continue; }
-        at(L, (k + 0.12) / L.n, A); at(L, (k + 0.88) / L.n, B); const s = Math.hypot(B.x - A.x, B.z - A.z), on = mode ? L.s && Math.abs(L.s * L.n - k - 0.5) < 0.9 : L.u >= (k + 1) / L.n - 0.02, wrap = L.wrap[k], len = clamp(L.grow * L.n - k, 0, 1);
+        at(L, (k + 0.12) / L.n, A); at(L, (k + 0.88) / L.n, B); const s = Math.hypot(B.x - A.x, B.z - A.z), on = mode ? L.s && Math.abs(L.s * L.n - k - 0.5) < 0.9 : now && Math.abs(L.u * L.n - k - 0.5) < 0.9, wrap = L.wrap[k], len = clamp(L.grow * L.n - k, 0, 1);
         L.m.setMatrixAt(k, place((A.x + B.x) / 2, 1.1, (A.z + B.z) / 2, -Math.atan2(B.z - A.z, B.x - A.x), size.set((s / 1.68) * len * (0.3 + 0.7 * wrap), len * wrap, len * wrap))); L.m.setColorAt(k, on ? col.copy(cold).lerp(hot, now || mode ? 0.75 : 0.4) : cold);
       }
       L.m.instanceMatrix.needsUpdate = L.m.instanceColor.needsUpdate = true;
-      if (now) {
-        at(L, L.u, L.spark.position); L.spark.scale.setScalar((spelling ? 1 - (wrong / tries()) * 0.72 : wrong >= tries() ? Math.max(0, L.spark.scale.x - dt * 1.5) : 1) * (1 + Math.sin(t * 9) * 0.08));
-        if (!spelling && word && L.u === 1) { const o = L.to; word = ''; L.spark.visible = false; o.flash = 2; o.lit = 0.2; K.burst(o.x, 2, o.z, '#ffffff', 34, 12); K.ring(o.x, o.z, w.color, 14); scored(w, charge); }
-      }
+      if (a.play) { L.spark.visible = now && L.u < 1; at(L, L.u, L.spark.position); L.spark.scale.setScalar(1.1); }
     });
   };
-  w.peek = () => ({ v, word, links: links().length, spike, pool: pool.filter((o) => o.on).map((o) => ({ x: o.x, z: o.z, bad: o.bad })) }); // for automated checks
-  w.acts = [first, cells, you, job, { name: w.parts[4], play: true, flow: true, leave() { pool.forEach((o) => (o.on = false)); w.reveal(true, true); } }, cases];
+  w.peek = () => pz && { st, rule: pz.rule, signals: pz.signals, blocked: pz.blocked, streak: pz.streak, miss: pz.miss, over: pz.over, volt }; // for automated checks
+  w.acts = [first, cells, you, job, turn, cases];
 }
