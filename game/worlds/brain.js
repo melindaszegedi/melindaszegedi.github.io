@@ -77,17 +77,17 @@ export default function (w, K, S) {
   }
 
   // ───────────────────────── the game. Connect, catch glutamate up to the threshold, then guess the word that carries the signal
-  const REST = -70, FIRE = -55, BAD = [0, 0.28, 0.42], pool = Array.from({ length: 34 }, () => ({ on: false })), dot = (c) => { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.42, 2), stain(c, { fill: 0.7, rim: 0.8 }), 34); m.frustumCulled = false; for (let i = 0; i < 34; i++) m.setMatrixAt(i, place(0, 0, 0, 0, 0)); w.scene.add(m); return m; }, gluI = dot('#ffe14f'), gabaI = dot('#6f86ff');
-  let word = '', clue = '', got, wrong = 0, spelling = false, deck = [], v = REST, g, spawn = 0, spike = 0;
+  const REST = -70, FIRE = -55, BAD = [0.12, 0.26, 0.36], LEAK = [0.2, 0.21, 0.22], EVERY = [0.4, 0.38, 0.38], TRIES = [6, 5, 4], tries = () => TRIES[Math.min(w.round, 2)], pool = Array.from({ length: 34 }, () => ({ on: false })), dot = (c) => { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.42, 2), stain(c, { fill: 0.7, rim: 0.8 }), 34); m.frustumCulled = false; for (let i = 0; i < 34; i++) m.setMatrixAt(i, place(0, 0, 0, 0, 0)); w.scene.add(m); return m; }, gluI = dot('#ffe14f'), gabaI = dot('#6f86ff');
+  let word = '', clue = '', got, wrong = 0, spelling = false, decks = [], v = REST, g, spawn = 0, spike = 0;
   w.home = [0, 0.5, -Math.PI / 2];
   w.begin = () => { w.words = []; clean(); spelling = false; word = ''; v = REST; pool.forEach((o) => (o.on = false)); w.hold = null; w.reveal(true); tell(w, 'connect'); };
   w.sub = () => (w.phase === 'connect' ? `${links().length} of ${ROUNDS} connected` : `Signal ${Math.min(w.round + 1, ROUNDS)} of ${ROUNDS}`);
   function charge() {
-    v = REST; spike = 0; w.hold = null; w.focus = null; tell(w, 'charge'); g = gauge('You are at', 'mV', -50, -75, `<p class="key"><span><i style="--k:#ffe14f"></i>Glutamate excites you</span>${w.round ? '<span><i style="--k:#6f86ff"></i>GABA calms you</span>' : ''}</p>`); g.zone(FIRE, -50); g.at(v); pool.forEach((o) => (o.on = false)); spawn = 0;
+    v = REST; spike = 0; w.hold = null; w.focus = null; tell(w, 'charge'); g = gauge('You are at', 'mV', -50, -75, `<p class="key"><span><i style="--k:#ffe14f"></i>Glutamate excites you</span><span><i style="--k:#6f86ff"></i>GABA calms you</span></p>`); g.zone(FIRE, -50); g.at(v); pool.forEach((o) => (o.on = false)); spawn = 0;
   }
   function deal() {
-    if (!deck.length) deck = [...WORDS].sort(() => Math.random() - 0.5);
-    [word, clue] = deck.pop(); got = new Set(); wrong = 0; spelling = true; const L = lines[w.round]; L.n = word.length; L.u = 0; L.spark.visible = true; tell(w, 'word');
+    const n = w.round; if (!decks[n]?.length) decks[n] = WORDS.filter((q) => q[2] === n).sort(() => Math.random() - 0.5); // from well known to hard
+    [word, clue] = decks[n].pop(); got = new Set(); wrong = 0; spelling = true; const L = lines[w.round]; L.n = word.length; L.u = 0; L.spark.visible = true; tell(w, 'word');
     const o = L.to, d = Math.hypot(o.x, o.z); w.hold = { x: 0, z: 0, h: Math.atan2(o.z / d, -o.x / d) }; w.focus = { x: o.x / 2, z: o.z / 2, w: 15 + Math.abs(o.x), h: 10 + Math.abs(o.z) };
     panel.innerHTML = `<p class="clue">${esc(clue)}</p><div class="word" role="img"></div><p class="hint" role="status"></p><div class="abc">${['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map((r) => `<div>${[...r].map((c) => `<button data-l="${c}">${c}</button>`).join('')}</div>`).join('')}</div>`; panel.hidden = false; spell(); K.measure();
   }
@@ -98,27 +98,27 @@ export default function (w, K, S) {
       got.add(c); b.classList.add('yes'); spell(); const n = [...word].filter((q) => got.has(q)).length; Sound.tone(PENTA[Math.min(6, n)], 0.22, 'sine', 0.14); K.flash(0.3); hint('');
       if (n === word.length) { spelling = false; w.words.push(word); cite(goal, K.CITE.words[word]); hint(w.hints.hit, true); panel.querySelectorAll('.abc button').forEach((q) => (q.disabled = true)); }
     } else {
-      buzz(); if (++wrong < 6) hint(`${w.hints.miss} ${6 - wrong} ${wrong === 5 ? 'try' : 'tries'} left.`);
+      buzz(); if (++wrong < tries()) hint(`${w.hints.miss} ${tries() - wrong} ${wrong === tries() - 1 ? 'try' : 'tries'} left.`);
       else { spelling = false; got.clear(); cite(goal, K.CITE.words[word]); hint(`${w.hints.lost} ${word}.`); panel.querySelectorAll('.abc button').forEach((q) => (q.disabled = true)); w.after(2.6, deal); }
     }
   }
   panel.addEventListener('click', (e) => { const b = e.target.closest('[data-l]'); if (b) guess(b.dataset.l); });
   w.key = (k) => { if (w.phase !== 'word' || !/^[a-z]$/.test(k)) return false; guess(k.toUpperCase()); return true; }; // r and wasd are letters here
   function drifting(dt, t) { // transmitter from the endings of your neighbours
-    if (w.phase === 'charge' && !spike && (spawn -= dt) < 0) { spawn = 0.34; const o = pool.find((q) => !q.on), from = pick(places), a = Math.atan2(P.z - from.z, P.x - from.x) + R(-0.75, 0.75), s = R(4.5, 7.5); if (o) { Object.assign(o, { on: true, bad: Math.random() < BAD[w.round], x: from.x + Math.cos(a) * 3.4, z: from.z + Math.sin(a) * 3.4, vx: Math.cos(a) * s, vz: Math.sin(a) * s, s: 0, life: 7, ph: R(0, TAU) }); from.flash = Math.max(from.flash, 0.5); } }
-    let near = 1e9; if (w.phase === 'charge') w.want = null;
+    if (w.phase === 'charge' && !spike && (spawn -= dt) < 0) { spawn = EVERY[w.round]; const o = pool.find((q) => !q.on), from = pick(places), a = Math.atan2(-from.z, -from.x) + R(-1.1, 1.1), s = R(4.5, 7.5); if (o) { Object.assign(o, { on: true, bad: Math.random() < BAD[w.round], x: from.x + Math.cos(a) * 3.4, z: from.z + Math.sin(a) * 3.4, vx: Math.cos(a) * s, vz: Math.sin(a) * s, s: 0, life: 7, ph: R(0, TAU) }); from.flash = Math.max(from.flash, 0.5); } }
+    let near = 1e9, next = null;
     pool.forEach((o, i) => {
       if (o.on) {
         o.x += (o.vx + Math.cos(t * 2 + o.ph) * 1.4) * dt; o.z += (o.vz + Math.sin(t * 1.7 + o.ph) * 1.4) * dt; o.life -= dt; o.s = Math.min(1, o.s + dt * 4) * Math.min(1, Math.max(0, o.life)); const d = Math.hypot(o.x - P.x, o.z - P.z);
         if (o.life <= 0 || Math.hypot(o.x, o.z) > w.R - 2 || w.phase !== 'charge') o.on = false;
-        else if (d < P.radius + 1.6 && !spike) { o.on = false; v += o.bad ? -3.4 : 2.7; K.burst(o.x, 1.4, o.z, o.bad ? '#6f86ff' : '#ffe14f', 9, 6); K.flash(o.bad ? 0 : 0.35); o.bad ? (hint(w.hints.gaba), buzz()) : (hint(''), Sound.tone(PENTA[clamp(Math.floor((v - REST) / 2.7), 0, 6)], 0.2, 'sine', 0.13)); }
-        else if (!o.bad && d > 7 && d < near) { near = d; w.want = o; }
+        else if (d < P.radius + 1.6 && !spike) { o.on = false; v += o.bad ? -4 : 2.7; K.burst(o.x, 1.4, o.z, o.bad ? '#6f86ff' : '#ffe14f', 9, 6); K.flash(o.bad ? 0 : 0.35); o.bad ? (hint(w.hints.gaba), buzz()) : (hint(''), Sound.tone(PENTA[clamp(Math.floor((v - REST) / 2.7), 0, 6)], 0.2, 'sine', 0.13)); }
+        else if (!o.bad && d > 6 && d < near) { near = d; next = o; }
       }
       const s = o.on ? 1 + Math.sin(t * 5 + i) * 0.08 : 0; gluI.setMatrixAt(i, place(o.x || 0, 1.4, o.z || 0, 0, o.bad ? 0 : s * (o.s || 0))); gabaI.setMatrixAt(i, place(o.x || 0, 1.4, o.z || 0, 0, o.bad ? s * (o.s || 0) : 0));
     }); gluI.instanceMatrix.needsUpdate = gabaI.instanceMatrix.needsUpdate = true;
-    if (w.phase !== 'charge') return;
+    if (w.phase !== 'charge') return; const h = w.want; if (spike) w.want = null; else if (!h?.on || h.bad || Math.hypot(h.x - P.x, h.z - P.z) < 5) w.want = next; // the arrow stays with one until you have it
     if (spike) { spike += dt; g.at(spike < 0.12 ? lerp(FIRE, -50, spike / 0.12) : -50); }
-    else { v = Math.max(-75, v + (REST - v) * 0.045 * dt); g.at(v); if (v >= FIRE) { spike = 0.01; hint(w.hints.fire, true); K.flash(1.6); K.kick(12); K.burst(P.x, 2, P.z, '#ffffff', 36, 13); K.ring(P.x, P.z, w.color, 12); [0, 3, 6].forEach((n, i) => Sound.tone(PENTA[n], 0.3, 'square', 0.05, i * 0.05)); w.after(1.1, deal); } }
+    else { v = Math.max(-75, v + (REST - v) * LEAK[w.round] * dt); g.at(v); if (v >= FIRE) { spike = 0.01; hint(w.hints.fire, true); K.flash(1.6); K.kick(12); K.burst(P.x, 2, P.z, '#ffffff', 36, 13); K.ring(P.x, P.z, w.color, 12); [0, 3, 6].forEach((n, i) => Sound.tone(PENTA[n], 0.3, 'square', 0.05, i * 0.05)); w.after(1.1, deal); } }
   }
 
   // ───────────────────────── what goes wrong: the same network, three signals running
@@ -146,8 +146,8 @@ export default function (w, K, S) {
     // your axon trails behind you, and its branches reach every neuron you met
     const reach = 6 * PS; tip.set(P.x - Math.cos(P.heading) * reach, 1.1, P.z + Math.sin(P.heading) * reach); const rr = Math.hypot(tip.x, tip.z); if (rr > w.R - 1) tip.multiplyScalar((w.R - 1) / rr).setY(1.1);
     if (a.play && w.phase === 'connect') {
-      const free = places.filter((o) => !lines.some((L) => L.to === o)).map((o) => [Math.min(Math.hypot(o.x - P.x, o.z - P.z) - 1.2, Math.hypot(o.x - tip.x, o.z - tip.z)), o]).sort((a, b) => a[0] - b[0]); w.want = free[0][1];
-      if (free[0][0] < 3.4) {
+      const free = places.filter((o) => !lines.some((L) => L.to === o)).map((o) => [Math.hypot(o.x - P.x, o.z - P.z), o]).sort((a, b) => a[0] - b[0]); if (!free.some((q) => q[1] === w.want)) w.want = free[0][1]; // the arrow stays with one neuron until you reach it
+      if (free[0][0] < 4.6) {
         const o = free[0][1]; link(o); o.lit = 0.1; o.flash = 1; K.burst(o.x, 1.6, o.z, w.color, 20, 8); K.ring(o.x, o.z, w.color, 6); chime(links().length); K.renderMe(); if (links().length === ROUNDS) { w.want = null; w.phase = 'wait'; w.after(0.9, charge); }
       }
     }
@@ -164,7 +164,7 @@ export default function (w, K, S) {
       }
       L.m.instanceMatrix.needsUpdate = L.m.instanceColor.needsUpdate = true;
       if (now) {
-        at(L, L.u, L.spark.position); L.spark.scale.setScalar((spelling ? 1 - wrong * 0.12 : wrong >= 6 ? Math.max(0, L.spark.scale.x - dt * 1.5) : 1) * (1 + Math.sin(t * 9) * 0.08));
+        at(L, L.u, L.spark.position); L.spark.scale.setScalar((spelling ? 1 - (wrong / tries()) * 0.72 : wrong >= tries() ? Math.max(0, L.spark.scale.x - dt * 1.5) : 1) * (1 + Math.sin(t * 9) * 0.08));
         if (!spelling && word && L.u === 1) { const o = L.to; word = ''; L.spark.visible = false; o.flash = 2; o.lit = 0.2; K.burst(o.x, 2, o.z, '#ffffff', 34, 12); K.ring(o.x, o.z, w.color, 14); scored(w, charge); }
       }
     });

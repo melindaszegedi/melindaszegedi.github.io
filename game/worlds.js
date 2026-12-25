@@ -9,9 +9,9 @@
 // A world file sets w.acts, w.home, w.update(dt, t) for the tissue, w.begin() to start the game, and w.press, w.key, w.sub for it.
 import * as THREE from 'three';
 
-const FILES = { cardio: () => import('./worlds/heart.js?v=5'), neuron: () => import('./worlds/brain.js?v=6'), chondro: () => import('./worlds/cartilage.js?v=5'), astrocyte: () => import('./worlds/capillary.js?v=6'),
+const FILES = { cardio: () => import('./worlds/heart.js?v=8'), neuron: () => import('./worlds/brain.js?v=8'), chondro: () => import('./worlds/cartilage.js?v=6'), astrocyte: () => import('./worlds/capillary.js?v=8'),
   macrophage: () => import('./worlds/macrophage.js?v=2'), neutrophil: () => import('./worlds/neutrophil.js?v=2'), dendritic: () => import('./worlds/dendritic.js?v=2'), tcell: () => import('./worlds/tcell.js?v=2'), nk: () => import('./worlds/nk.js?v=2'), bcell: () => import('./worlds/bcell.js?v=2'),
-  endothelial: () => import('./worlds/barrier.js?v=7'), entero: () => import('./worlds/gut.js?v=7'), hsc: () => import('./worlds/marrow.js?v=7') };
+  endothelial: () => import('./worlds/barrier.js?v=9'), entero: () => import('./worlds/gut.js?v=7'), hsc: () => import('./worlds/marrow.js?v=7') };
 
 export function makeWorlds(K) {
   const { $, P, Sound, PENTA, CELLS, WORLDS, R, V, TAU, clamp, lerp, ease, stain, place, esc } = K;

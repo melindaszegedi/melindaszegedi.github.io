@@ -88,7 +88,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 #veil{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none}
 #hud{z-index:1}
 .key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:8px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:50%;background:var(--k);box-shadow:0 0 9px var(--k)}
-.links5{display:flex;justify-content:center;gap:7px;margin-top:8px;font-size:14px;color:var(--soft);align-items:center}.links5 i{width:22px;height:8px;border-radius:6px;background:var(--fill)}.links5 i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
+.links5{white-space:nowrap;display:flex;justify-content:center;gap:7px;margin-top:8px;font-size:14px;color:var(--soft);align-items:center}.links5 i{width:22px;height:8px;border-radius:6px;background:var(--fill)}.links5 i.on{background:var(--c);box-shadow:0 0 10px var(--c)}
 /* the immune cells' games */
 .fit{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:16px;align-items:center;margin-top:10px}.fit svg{display:block;width:100%;height:84px}.fit path{stroke-width:2;stroke-linejoin:round}.fit .mine{fill:color-mix(in srgb,#ffe14f 40%,transparent);stroke:#ffe14f}.fit .lock{fill:color-mix(in srgb,#8fa0ff 38%,transparent);stroke:#8fa0ff}.fit.yes .lock{fill:color-mix(in srgb,#5dffa0 42%,transparent);stroke:#5dffa0}
 .fit p{display:flex;flex-direction:column;justify-content:space-between;height:72px;font-size:14.5px;line-height:1.3}.fit .who{color:#b3bfff;font-weight:600;min-height:1.3em}.fit .you{color:#ffe14f;font-weight:600}

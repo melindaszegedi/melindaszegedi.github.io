@@ -1,7 +1,7 @@
 // The brain's capillaries: the vessels, the cells around one, you with your feet on it, one busy moment step by step, the potassium game, then what goes wrong.
 import * as THREE from 'three';
 import { grow } from '../shapes.js?v=3';
-import { cortex } from './brain.js?v=6';
+import { cortex } from './brain.js?v=8';
 
 export default function (w, K, S) {
   const { P, Sound, R, V, TAU, clamp, lerp, ease, stain, place } = K, { panel, tell, hint, verb, buzz, chime, scored, pick, motes, gauge } = S;
@@ -56,16 +56,22 @@ export default function (w, K, S) {
   }
 
   // ───────────────────────── the game: keep the potassium in the zone while the neurons fire
-  const MAX = 14, CEIL = 12, ZONES = [[2.4, 4.6], [2.5, 4.3], [2.6, 4.1]], FIRE = [1.5, 2.1, 2.7], TAKE = [4.2, 5.4, 6.6]; let g, stage = '', held = false, pump = 0, kept = 0, burst = 0;
+  const MAX = 14, CEIL = 12, ZONES = [[2.3, 3.9], [2.3, 3.8], [2.3, 3.8]], FIRE = [1.1, 1.5, 1.9], TAKE = [3.6, 4.6, 5.6], VOLLEY = [0, 1.3, 1.7], DRAIN = [0.1, 0.2, 0.25], MOVE = 0.8; let g, stage = '', held = false, pump = 0, kept = 0, burst = 0, lift = 0, moving = false, swap = 0, volley = 0, calm = 0;
   const need = () => w.rounds[Math.min(w.round, 2)].time; w.sub = () => `${w.rounds[Math.min(w.round, 2)].name}, round ${Math.min(w.round + 1, 3)} of 3`;
-  const fire = () => { stage = 'fire'; held = false; k = REST; pump = kept = burst = 0; g.zone(...ZONES[w.round]); hint(w.hints.ready); };
-  w.begin = () => { w.focus = { x: 0, z: -4.6, w: 38, h: 27 }; w.reveal(true); wideTo = speedTo = 1; k = REST; stage = ''; verb(w, 'Hold'); tell(w, 'play'); g = gauge('Potassium', 'mM', MAX, 0, '<div class="held" aria-hidden="true"><i></i></div>'); g.zone(...ZONES[0]); w.after(1, fire); };
+  const fire = () => { stage = 'fire'; held = false; k = REST; pump = kept = burst = lift = 0; moving = false; swap = 6; volley = 5; calm = 3; g.zone(...ZONES[w.round]); state(); tell(w, w.round ? 'move' : 'play'); hint(w.hints.ready); };
+  const state = () => { const s = panel.querySelector('.key'); s.hidden = !w.round; s.textContent = moving ? 'You move: the zone is higher' : 'You sit still'; }, area = () => ZONES[Math.min(w.round, 2)].map((q) => q + lift);
+  w.begin = () => { w.focus = { x: 0, z: -4.6, w: 38, h: 27 }; w.reveal(true); wideTo = speedTo = 1; k = REST; stage = ''; verb(w, 'Hold'); tell(w, 'play'); g = gauge('Potassium', 'mM', MAX, 0, '<p class="key" hidden></p><div class="held" aria-hidden="true"><i></i></div>'); g.zone(...ZONES[0]); w.after(1, fire); };
   w.press = (down) => { held = down && stage === 'fire'; };
   function play(dt, t) {
-    const [lo, hi] = ZONES[Math.min(w.round, 2)];
     if (stage === 'fire') {
-      if ((burst -= dt) < -1.6) burst = R(0.7, 1.5); const busy = burst > 0 ? 1.9 : 0.75; rate = busy * FIRE[w.round]; pump = lerp(pump, held ? TAKE[w.round] : 0, ease(4.5, dt)); k = Math.max(0.8, k + (rate - pump) * dt); // your pumps need a moment to start and to stop
-      const ok = k >= lo && k <= hi; g.in(ok); if (ok) kept += dt; panel.querySelector('.held i').style.width = Math.min(100, (kept / need()) * 100) + '%'; hint(ok ? w.hints.good : k > hi ? w.hints.high : w.hints.low, ok); if (held) K.flash(0.2);
+      calm = Math.max(0, calm - dt); if ((burst -= dt) < -1.6) burst = R(0.7, 1.5); const busy = calm ? 0.35 : burst > 0 ? 1.8 : 0.75; rate = busy * FIRE[w.round];
+      if (w.round) { // now and then they all fire at once, and the zone goes up while you move
+        if ((swap -= dt) < 0) { swap = R(5, 7); moving = !moving; state(); Sound.tone(moving ? 440 : 330, 0.25, 'sine', 0.08); } lift = lerp(lift, moving ? MOVE : 0, ease(2.5, dt)); g.zone(...area());
+        if ((volley -= dt) < 0) { volley = R(4.5, 7); shock = 0.35; nerves.forEach((o) => { o.flash = 1.6; K.ring(o.x, o.z, '#ffffff', 5, 1.4); }); [0, 1, 2].forEach((i) => Sound.tone(600 + i * 110, 0.09, 'square', 0.035, i * 0.03)); }
+        if (shock > 0) { shock -= dt; rate += VOLLEY[w.round] / 0.35; }
+      }
+      const [lo, hi] = area(); pump = lerp(pump, held ? TAKE[w.round] : 0, ease(4, dt)); k = Math.max(0.8, k + (rate - pump) * dt); // your pumps need a moment to start and to stop
+      const ok = k >= lo && k <= hi; g.in(ok); kept = ok ? kept + dt : Math.max(0, kept - DRAIN[w.round] * dt); panel.querySelector('.held i').style.width = Math.min(100, (kept / need()) * 100) + '%'; hint(ok ? w.hints.good : k > hi ? w.hints.high : w.hints.low, ok); if (held) K.flash(0.2);
       if (k > CEIL) { stage = 'wave'; held = false; hint(w.hints.wave); buzz(); K.kick(-8); front = -26; w.after(3.4, fire); }
       else if (kept >= need()) { stage = 'calm'; held = false; g.in(false); wideTo = 1.08 + w.round * 0.05; speedTo = 1.6 + w.round * 0.5; hint(w.hints.hit, true); K.ring(0, VZ, '#2ff5d0', 16, 0.8); nerves.forEach((o) => { o.flash = 0.7; }); scored(w, () => { wideTo = 1.03; speedTo = 1.2; fire(); }, 2.8); }
     } else if (stage === 'calm') { k = lerp(k, REST, ease(1.5, dt)); rate = 0.8; } else if (stage === 'wave') { k = front > -5 ? lerp(k, REST, ease(0.9, dt)) : Math.min(MAX, k + dt * 4); rate = 0; }
@@ -73,7 +79,7 @@ export default function (w, K, S) {
   }
 
   // ───────────────────────── a wave of neurons that lose their charge. It also ends a game that got out of hand
-  let front = 99; const zig = new THREE.BufferGeometry(), Z = 26; zig.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Z * 3), 3)); const zags = [0, 0.55, 1.1].map((d) => { const l = new THREE.Line(zig, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); l.frustumCulled = false; l.position.x = -d; w.scene.add(l); return l; });
+  let front = 99, shock = 0; const zig = new THREE.BufferGeometry(), Z = 26; zig.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Z * 3), 3)); const zags = [0, 0.55, 1.1].map((d) => { const l = new THREE.Line(zig, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); l.frustumCulled = false; l.position.x = -d; w.scene.add(l); return l; });
   function wave(dt, v) {
     if (front > 30) { zags.forEach((l) => (l.visible = false)); return; } front += dt * v; const p = zig.attributes.position; for (let i = 0; i < Z; i++) p.setXYZ(i, front + (i % 2 ? 0.9 : -0.9) + Math.sin(i * 0.3) * 1.4, 1.6, -25 + i * 1.02); p.needsUpdate = true;
     zags.forEach((l, i) => { l.visible = true; l.material.opacity = (0.95 - i * 0.3) * clamp((front + 26) / 4, 0, 1) * clamp((30 - front) / 6, 0, 1); });
@@ -116,6 +122,6 @@ export default function (w, K, S) {
     }); ionI.instanceMatrix.needsUpdate = true;
     K.screen(label, 0, 3.4, item ? HZ - 4 : -9.6, on ? clamp((kNow - 3.4) / 2, 0, 1) : 0);
   };
-  w.peek = () => ({ k, zone: ZONES[Math.min(w.round, 2)], stage, kept, held, front }); // for automated checks
+  w.peek = () => ({ k, zone: area(), moving, stage, kept, held, front }); // for automated checks
   w.acts = [first, cells, you, job, { name: w.parts[4], play: true, flow: true, leave() { stage = ''; held = false; front = 99; w.reveal(true, true); } }, cases];
 }

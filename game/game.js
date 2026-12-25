@@ -5,10 +5,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, WORDS } from './data.js?v=21';
-import { REFS, RECIPES, CITE } from './sources.js?v=7';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, WORDS } from './data.js?v=23';
+import { REFS, RECIPES, CITE } from './sources.js?v=8';
 import { Sound, PENTA } from './sound.js?v=3';
-import { makeWorlds } from './worlds.js?v=18';
+import { makeWorlds } from './worlds.js?v=22';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);
@@ -609,9 +609,10 @@ function screen(el, x, y, z, op, dy = -100, keep = false) { // `keep` holds a la
   _p.set(x, y, z).project(camera); if (_p.z > 1 || op < 0.02) { if (el._o !== 0) { el.style.opacity = 0; el._o = 0; } return; }
   const half = keep ? el.offsetWidth / 2 + 8 : 0, sx = (_p.x * 0.5 + 0.5) * innerWidth; el.style.opacity = op.toFixed(2); el._o = op; el.style.transform = `translate(${(keep ? clamp(sx, half, innerWidth - half) : sx).toFixed(1)}px,${((-_p.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%,${dy}%)`;
 }
-function pointAt(want, color, t) {
-  arrow.visible = !!want && started && !warp; if (!want) return;
-  const a = Math.atan2(want.z - P.z, want.x - P.x), r = P.radius + 2.6 + Math.sin(t * 5) * 0.25; arrow.position.set(P.x + Math.cos(a) * r, 0.7, P.z + Math.sin(a) * r); arrow.rotation.y = -a; arrow.children[0].material.color.set(color);
+let aim = null; // where the arrow points. It turns, it does not jump
+function pointAt(want, color, t, dt) {
+  arrow.visible = !!want && started && !warp; if (!want) return (aim = null);
+  const to = Math.atan2(want.z - P.z, want.x - P.x), a = (aim = aim === null ? to : angLerp(aim, to, ease(9, dt))), r = P.radius + 2.6 + Math.sin(t * 5) * 0.25; arrow.position.set(P.x + Math.cos(a) * r, 0.7, P.z + Math.sin(a) * r); arrow.rotation.y = -a; arrow.children[0].material.color.set(color);
 }
 function update(dt) {
   const t = (TIME.value += dt); swim(dt, t); drawMe(dt, t);
@@ -710,7 +711,7 @@ function tissue(dt, t) {
   else if (near && started) { if (molLabel._n !== near.f.name) molLabel.textContent = molLabel._n = near.f.name; screen(molLabel, near.x, 3, near.z, 1.4 - nd / 7); } else screen(molLabel, 0, 0, 0, 0);
   if (job && jd > 6) want = { x: job.hx, z: job.hz };
   if (!want && gate.at && !gate.quiet) want = gate.at;
-  pointAt(want, CELLS[g || fate.cur].color, t);
+  pointAt(want, CELLS[g || fate.cur].color, t, dt);
 
   // antibodies diffuse outward and stick to whatever infected cell they bump into
   shots.forEach((s, i) => {
@@ -734,7 +735,7 @@ function tissue(dt, t) {
 
 }
 function effects(dt, t) {
-  if (world) pointAt(world.hold ? null : world.want, CELLS[fate.cur].color, t);
+  if (world) pointAt(world.hold ? null : world.want, CELLS[fate.cur].color, t, dt);
   for (let i = 0; i < FXN; i++) { const f = fx[i]; if (f.t <= 0) continue; f.t -= dt / f.d; f.vy -= 16 * dt; f.x += f.vx * dt; f.y = Math.max(0.15, f.y + f.vy * dt); f.z += f.vz * dt; f.vx *= 0.97; f.vz *= 0.97; fxI.setMatrixAt(i, place(f.x, f.y, f.z, 0, Math.max(0, f.s * Math.min(1, f.t * 2)))); } fxI.instanceMatrix.needsUpdate = true;
   for (const r of rings) { const u = r.userData; if (u.t >= 1) { r.visible = false; continue; } r.visible = true; u.t = Math.min(1, u.t + dt * u.sp); r.scale.setScalar(1 + (1 - (1 - u.t) ** 2) * u.size); r.material.opacity = (1 - u.t) * 0.75; }
   for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t += dt; if (p.t > 1.1) { p.el.remove(); pops.splice(i, 1); } else screen(p.el, p.x, 4 + p.t * 2.4, p.z, Math.min(1, (1.1 - p.t) * 3)); }

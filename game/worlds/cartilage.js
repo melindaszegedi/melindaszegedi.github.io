@@ -86,18 +86,25 @@ export default function (w, K, S) {
     build: { on: calm, tags: [['Aggrecan', '#ffd76a', () => [5.6, 1.4, 3]], ['Collagen', '#8fb8ff', () => [-5.4, 1.4, -3]]] }, feed: { on: calm, tags: [['Nutrients', '#ff9adf', () => [5.4, 1.4, 3.6]], ['Water', '#7fd4ff', () => [-5.6, 1.4, 3.6]]] }, why: { shot: wide, on: all, tags: [['Damage stays', '#ff8a5c', () => [18, 1, -11]]] },
   }); job.leave = () => { calm(); key = ''; };
 
-  // ───────────────────────── the game: feel the load and stop it at the right moment, once per step
-  const MAX = 18, ZONES = [[3, 10], [3.5, 10], [4, 10]], SPEED = [0.24, 0.3, 0.37]; let g, a = 0, p = 0, wait = 0, hits = 0, total = 0;
+  // ───────────────────────── the game: hold to load, let go in the zone. Too little thins the matrix, too much kills cells
+  const MAX = 18, WIDE = [3, 2.2, 1.9], RISE = [7, 10.5, 12], ALL = 12; let g, p = 0, v = 0, zone = [5, 8], held = false, wait = 0, hits = 0, total = 0, still = 0, dead = 0;
   w.home = [0, 0, 0]; w.sub = () => `${w.rounds[Math.min(w.round, 2)].name}, round ${Math.min(w.round + 1, 3)} of 3`;
-  const need = () => w.rounds[Math.min(w.round, 2)].need, dots = () => panel.querySelectorAll('.links5 i').forEach((d, i) => { d.classList.toggle('on', i < hits); d.hidden = i >= need(); });
-  const round = () => { hits = 0; a = p = 0; wait = 0; g.zone(...ZONES[w.round]); dots(); hint(w.hints.ready); };
-  w.begin = () => { w.focus = { x: 0, z: -1.5, w: 44, h: 38 }; w.reveal(true); w.cells.forEach((o) => { o.fed = o.dead = false; o.dim = 0.55; }); total = 0; built = 0.3; front = -9; verb(w, 'Stop'); tell(w, 'play'); g = gauge('Pressure', 'MPa', MAX, 0, `<div class="links5" aria-hidden="true">Steps ${'<i></i>'.repeat(4)}</div>`); round(); };
+  const need = () => w.rounds[Math.min(w.round, 2)].need, dots = () => { panel.querySelectorAll('.links5 i').forEach((d, i) => { d.classList.toggle('on', i < hits); d.hidden = i >= need(); }); built = 0.25 + 0.75 * Math.min(1, total / ALL); };
+  const fresh = () => { const r = Math.min(w.round, 2), was = zone[0], most = 10 - WIDE[r]; let lo; do lo = R(3, most); while (Math.abs(lo - was) < 1.2); zone = [lo, lo + WIDE[r]]; v = RISE[r] * R(0.85, 1.15); p = still = 0; held = false; g.zone(...zone); }; // every step needs another pressure
+  const round = () => { hits = dead = wait = 0; fresh(); dots(); hint(w.hints.ready); };
+  w.begin = () => { w.focus = { x: 0, z: -1.5, w: 44, h: 38 }; w.reveal(true); w.cells.forEach((o) => { o.fed = o.dead = false; o.dim = 0.55; }); total = 0; front = -9; verb(w, 'Hold'); tell(w, 'play'); g = gauge('Pressure', 'MPa', MAX, 0, `<div class="links5" aria-hidden="true">Steps ${'<i></i>'.repeat(5)}</div>`); round(); };
   w.press = (down) => {
-    if (!down || wait || hits >= need()) return; const [lo, hi] = ZONES[w.round];
+    if (down) { if (!wait && !held && hits < need()) { held = true; p = still = 0; hint(''); } return; }
+    if (!held) return; held = false; if (p < 0.9) return hint(w.hints.ready); // a tap is not a step
+    const [lo, hi] = zone;
     if (p >= lo && p <= hi) {
-      hits++; total++; built = 0.3 + total * 0.0875; dots(); wait = 0.45; send(0, 8 + total * 3.2); K.flash(1); K.kick(-4); K.ring(0, 0, w.color, 9 + total * 3, 0.8); K.burst(0, 2, 0, '#8fe3ff', 18, 8);
+      hits++; total = Math.min(ALL, total + 1); dots(); wait = 0.6; send(0, 8 + total * 2.2); K.flash(1); K.kick(-4); K.ring(0, 0, w.color, 9 + total * 2, 0.8); K.burst(0, 2, 0, '#8fe3ff', 18, 8);
       if (hits === need()) { wait = 99; hint(w.hints.hit, true); scored(w, round, 2.1); } else hint(`${w.hints.hit} ${need() - hits} ${w.hints.more}`, true);
-    } else { hits = Math.max(0, hits - 1); dots(); wait = 1; hint(p < lo ? w.hints.low : w.hints.high); buzz(); }
+    } else if (p < lo) { hits = Math.max(0, hits - 1); total = Math.max(0, total - 1); dots(); wait = 1; hint(w.hints.low); buzz(); }
+    else { // the cells nearest to you die, and they do not come back
+      hits = Math.max(0, hits - 2); total = Math.max(0, total - 2); dots(); wait = 1.3; hint(w.hints.high); buzz(); K.kick(12); w.cells.filter((o) => !o.dead).sort((a, b) => a.d - b.d).slice(0, 2).forEach((o) => { o.dead = true; o.flash = 1.5; dead++; });
+      if (dead >= 6) { wait = 99; hint(w.hints.dead); w.after(2.4, () => { w.cells.forEach((o) => (o.dead = false)); round(); }); }
+    }
   };
 
   // ───────────────────────── the same tissue in health and disease. "Press" sends a load through it
@@ -111,7 +118,12 @@ export default function (w, K, S) {
       if (key === 'why') { lost += dt; if (lost > 2.2) w.cells.forEach((o) => { if (Math.hypot((o.x - HURT[0]) / 9, (o.z - HURT[1]) / 6.5) < 1) o.dead = true; }); } }
     open = lerp(open, +(key === 'sense'), ease(6, dt)); food = lerp(food, +(key === 'feed'), ease(5, dt)); gates.forEach((m, i) => { m.visible = open > 0.02; m.scale.setScalar(open * (0.75 + 0.6 * k * (i % 3 ? 1 : 0.45))); }); calcium(t); meal(t);
     if (up && !key) k = up === 'water' ? 0.5 - 0.5 * Math.cos(t * 1.7) : up === 'shell' ? Math.max(0, Math.sin(t * 2)) ** 2 * 0.6 : 0; const wetter = /water|carry|feed/.test(up), making = up === 'fibres' || up === 'build';
-    if (play) { if (wait) { wait = Math.max(0, wait - dt); if (!wait && hits < need()) hint(''); } else { a += dt * TAU * SPEED[w.round] || 0; p = (MAX / 2) * (1 - Math.cos(a)); } g.at(p); k = p / MAX; }
+    if (play) {
+      if (wait) { wait = Math.max(0, wait - dt); if (!wait && hits < need()) { hint(''); fresh(); } } // the marker stays where you let go, so you can see it
+      else if (held) { p += v * (0.6 + p * 0.06) * dt; if (p >= MAX) { p = MAX; w.press(false); } }
+      else if (hits && (still += dt) > 5) { still = 2; hits--; total = Math.max(0, total - 1); dots(); hint(w.hints.still); buzz(); }
+      g.at(p); k = held ? (p / MAX) * 1.3 : 0;
+    }
     if (mode) { if (auto && (auto -= dt) <= 0) { auto = 0; mode === 'impact' ? blow() : squash(); } hit += dt; const long = hard ? 0.45 : 1.3; k = hit < long ? Math.sin((hit / long) * Math.PI) ** 2 * (hard ? 2.4 : 1) : 0; }
     load = lerp(load, k, ease(play ? 14 : 20, dt)); thin = lerp(thin, +(mode === 'unload'), ease(1.6, dt)); sick = lerp(sick, +(mode === 'oa'), ease(1.6, dt)); crack = lerp(crack, mode === 'oa' ? 1 : lost > 2.6 ? 0.8 : 0, ease(1.4, dt)); travel(dt);
     wet = lerp(wet, wetter ? 1 : up ? 0.12 : mode === 'oa' || mode === 'unload' ? 0.35 : 0.6, ease(3, dt)); shown = lerp(shown, making ? 1 : up ? 0.22 : 0.62, ease(3, dt));
@@ -122,6 +134,6 @@ export default function (w, K, S) {
     rifts.visible = crack > 0.01; rifts.material.opacity = crack * 0.95; rifts.scale.set(1, 1, 1 - load * 0.05);
     water(t); enzyme(t);
   };
-  w.peek = () => ({ p, hits, need: need(), zone: ZONES[Math.min(w.round, 2)], wait }); // for automated checks
-  w.acts = [first, cells, you, job, { name: w.parts[4], play: true, flow: true, leave() { w.cells.forEach((o) => { o.lit = 0; o.fed = false; }); w.reveal(true, true); } }, cases];
+  w.peek = () => ({ p, v, hits, need: need(), zone, wait, held, dead }); // for automated checks
+  w.acts = [first, cells, you, job, { name: w.parts[4], play: true, flow: true, leave() { held = false; w.cells.forEach((o) => { o.lit = 0; o.fed = o.dead = false; }); w.reveal(true, true); } }, cases];
 }

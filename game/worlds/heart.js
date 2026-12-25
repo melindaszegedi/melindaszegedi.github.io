@@ -106,26 +106,28 @@ export default function (w, K, S) {
     pull: { tags: [['Actin', '#7fc8ff', () => [2.9, up[1], up[2] - 2]], ['Myosin', '#ff6b81', () => [-1.4, up[1], up[2] - 2]]] }, rest: { tags: [['Ca²⁺', '#46ff8f', () => [2.6, 1.8, 3.6]]] }, why: { shot: wide, tags: [['Scar', '#c9d2ff', () => [HURT[0], 2, HURT[1] - 1]]] },
   }); job.items.forEach((it) => (it.on = it.key === 'why' ? () => { lost = 0; w.reveal(true); } : hide)); job.enter = hide; job.leave = () => { lost = 0; };
 
-  // ───────────────────────── the game: find the rate, then beat in time until the gap junctions are open
-  const NEED = 4, lo = 0.5, hi = 3, near = K.light('#ffffff', 0), closing = new THREE.Mesh(new THREE.RingGeometry(0.965, 1, 96), near), mark = new THREE.Mesh(new THREE.RingGeometry(0.975, 1, 96), K.light(w.color, 0)); for (const m of [closing, mark]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.2; m.scale.setScalar(5); w.scene.add(m); }
+  // ───────────────────────── the game: find the rate, then beat in time until the gap junctions are open. In round 2 extra beats come early, in round 3 the heart speeds up
+  const FOCUS = [12, -11], NEED = [5, 7, 9], need = () => NEED[Math.min(w.round, 2)], lo = 0.5, hi = 3, near = K.light('#ffffff', 0), closing = new THREE.Mesh(new THREE.RingGeometry(0.965, 1, 96), near), mark = new THREE.Mesh(new THREE.RingGeometry(0.975, 1, 96), K.light(w.color, 0)); for (const m of [closing, mark]) { m.rotation.x = -Math.PI / 2; m.position.y = 0.2; m.scale.setScalar(5); w.scene.add(m); }
   const blip = (s) => (s < 0 || s > 0.6 ? 0 : s < 0.05 ? -0.18 * Math.sin((s / 0.05) * Math.PI) : s < 0.12 ? Math.sin(((s - 0.05) / 0.07) * Math.PI) : s < 0.16 ? -0.25 * Math.sin(((s - 0.12) / 0.04) * Math.PI) : s > 0.3 && s < 0.46 ? 0.22 * Math.sin(((s - 0.3) / 0.16) * Math.PI) : 0), part = (q) => ((q % 1) + 1) % 1;
-  let target = 1.2, rate = 1.8, them = 0, you_ = 0.4, fit = 0, off = 0, open = 0, last = -1, bad = 0, tapped = -9, idle = 0, clock = 0, log = [], cv, cx, slider, stage = '';
+  let odd = 9, extraAt = 1e9, skip = -9, goalHz = 0, seen = 0, target = 1.2, rate = 1.8, them = 0, you_ = 0.4, fit = 0, off = 0, open = 0, last = -1, bad = 0, tapped = -9, idle = 0, clock = 0, log = [], cv, cx, slider, stage = '';
   w.sub = () => `${w.rounds[Math.min(w.round, 2)].name}, round ${Math.min(w.round + 1, 3)} of 3`;
-  const dots = () => panel.querySelectorAll('.links5 i').forEach((d, i) => d.classList.toggle('on', i < open));
-  function next() { target = pick(w.rounds[w.round].hz); fit = off = open = bad = idle = 0; last = -1; stage = 'rate'; slider.disabled = false; panel.classList.remove('tap'); panel.querySelectorAll('[data-r]').forEach((b) => (b.disabled = false)); dots(); hint(''); verb(w); tell(w, 'rate'); }
-  const set = (v) => { if (stage !== 'rate' || !slider) return; rate = clamp(Math.round(v * 10) / 10, lo, hi); slider.value = rate; panel.querySelector('.hz').innerHTML = `<b>${rate.toFixed(1)} Hz</b>${Math.round(rate * 60)} beats a minute`; fit = off = 0; hint(''); };
+  const dots = () => panel.querySelectorAll('.links5 i').forEach((d, i) => { d.classList.toggle('on', i < open); d.hidden = i >= need(); });
+  const soon = () => { extraAt = Math.floor(them) + pick([1, 2, 3]) + Math.min(0.62, 0.46 * target); }, broad = (s) => (s < 0.3 ? Math.sin((s / 0.3) * Math.PI) * 1.05 : s < 0.55 ? -0.4 * Math.sin(((s - 0.3) / 0.25) * Math.PI) : 0); // an extra beat starts in the ventricle and looks broad
+  function next() { const r = w.rounds[w.round]; target = pick(r.hz); goalHz = r.to ? pick(r.to) : 0; odd = 9; extraAt = 1e9; skip = -9; fit = off = open = bad = idle = 0; last = -1; stage = 'rate'; slider.disabled = false; panel.classList.remove('tap'); panel.querySelectorAll('[data-r]').forEach((b) => (b.disabled = false)); dots(); hint(''); verb(w); tell(w, 'rate'); }
+  const show = (v) => { slider.value = v; const s = `<b>${v.toFixed(1)} Hz</b>${Math.round(v * 60)} beats a minute`, h = panel.querySelector('.hz'); if (h._s !== s) h.innerHTML = h._s = s; };
+  const set = (v) => { if (stage !== 'rate' || !slider) return; rate = clamp(Math.round(v * 10) / 10, lo, hi); show(rate); fit = off = 0; hint(''); };
   w.begin = () => {
     rate = 1.8; them = 0; you_ = 0.4; log = []; w.focus = { x: 0, z: -4, w: 40, h: 21 }; w.reveal(true); Sound.duck(0.12);
-    panel.innerHTML = `<canvas aria-hidden="true"></canvas><p class="hz"></p><div class="rate"><button data-r="-1" aria-label="Slower">−</button><input type="range" min="${lo}" max="${hi}" step="0.1" aria-label="Your beats per second"><button data-r="1" aria-label="Faster">+</button></div><div class="links5" aria-hidden="true">Gap junctions ${'<i></i>'.repeat(NEED)}</div><p class="hint" role="status"></p>`; panel.hidden = false;
+    panel.innerHTML = `<canvas aria-hidden="true"></canvas><p class="hz"></p><div class="rate"><button data-r="-1" aria-label="Slower">−</button><input type="range" min="${lo}" max="${hi}" step="0.1" aria-label="Your beats per second"><button data-r="1" aria-label="Faster">+</button></div><div class="links5" aria-hidden="true">Gap junctions ${'<i></i>'.repeat(9)}</div><p class="hint" role="status"></p>`; panel.hidden = false;
     cv = panel.querySelector('canvas'); size(cv); cx = cv.getContext('2d'); slider = panel.querySelector('input'); slider.oninput = () => set(+slider.value); stage = 'rate'; set(1.8); next();
   };
   const size = (c) => { const d = Math.min(2, devicePixelRatio || 1); c.width = c.clientWidth * d; c.height = c.clientHeight * d; };
   panel.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) set(rate + b.dataset.r * 0.1); });
   w.key = (k) => { const s = /^(arrow(right|up)|d|w)$/.test(k) ? 1 : /^(arrow(left|down)|a|s)$/.test(k) ? -1 : 0; if (s) set(rate + s * 0.1); return !!s; };
   w.press = (down) => {
-    if (!down || stage !== 'beat') return; const f = part(them), s = (f < 0.5 ? f : f - 1) / target, n = Math.round(them), ok = Math.max(0.1, Math.min(0.17, 0.25 / target)) * (bad > 4 ? 1.4 : 1); if (n === last) return; last = n; tapped = clock; idle = 0;
-    if (Math.abs(s) <= ok) { open++; dots(); hint(w.hints.good, true); K.flash(0.8); K.kick(-5); K.ring(0, 0, '#6ff0ff', 7, 2.2); Sound.tone([523, 587, 659, 784][open - 1], 0.3, 'triangle', 0.14); if (open === NEED) { stage = 'linked'; verb(w); hint(w.hints.hit, true); scored(w, next, 3.2); } }
-    else { bad++; open = Math.max(0, open - 1); dots(); hint(s < 0 ? w.hints.early : w.hints.late); buzz(); }
+    if (!down || stage !== 'beat') return; const f = part(them), s = (f < 0.5 ? f : f - 1) / target, n = Math.round(them), ok = clamp(0.16 / target, 0.072, 0.115) * (bad > 6 ? 1.35 : 1), fooled = n === skip; if (n === last) return; last = n; tapped = clock; idle = 0;
+    if (Math.abs(s) <= ok && !fooled) { open++; dots(); hint(w.hints.good, true); K.flash(0.8); K.kick(-5); K.ring(0, 0, '#6ff0ff', 7, 2.2); Sound.tone([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][open - 1], 0.3, 'triangle', 0.14); if (open === need()) { stage = 'linked'; verb(w); hint(w.hints.hit, true); scored(w, next, 3.2); } }
+    else { bad++; open = Math.max(0, open - 1); dots(); hint(fooled ? w.hints.fooled : s < 0 ? w.hints.early : w.hints.late); buzz(); }
   };
   function trace() { // the last four seconds: the tissue above, you below
     const W = cv.width, H = cv.height, from = H * 0.62; cx.clearRect(0, 0, W, H); cx.lineJoin = 'round'; cx.font = `600 ${H * 0.135}px -apple-system,Arial,sans-serif`;
@@ -148,19 +150,25 @@ export default function (w, K, S) {
     if (up) { const q = item === 'sarcomere' ? c : squeeze(part(t * 0.8), 0.4); w.beat = item === 'sarcomere' ? q * 1.8 : q * 0.6; inside.scale.set(1 - w.beat * 0.12, 1, 1 + w.beat * 0.12); K.flash(item === 'sarcomere' ? q * 0.35 : 0); ends.forEach((g) => { g.visible = gaps > 0.02; g.scale.setScalar(gaps); }); gapLook.uniforms.uFlash.value = 0.3 + 0.3 * Math.sin(t * 5); return; }
     if (!a.play) return; clock += dt; const was = Math.floor(them), mine = Math.floor(you_); them += target * dt; const f = part(them), gap = part(them - you_ + 0.5) - 0.5;
     if (stage === 'rate') {
-      you_ += rate * dt; if (Math.abs(rate - target) < 0.05) { fit += dt * target; you_ += gap * ease(2.4, dt); if (fit > 0.75) hint(w.hints.hold, true); if (fit > 2.6) { stage = 'beat'; slider.disabled = true; panel.querySelectorAll('[data-r]').forEach((b) => (b.disabled = true)); verb(w, 'Beat'); tell(w, 'beat'); hint(w.hints.tap); last = Math.round(them); idle = 0; } }
-      else if ((off += dt) > 3) hint(rate > target ? w.hints.fast : w.hints.slow);
+      you_ += rate * dt; if (Math.abs(rate - target) < 0.05) { fit += dt * target; you_ += gap * ease(2.4, dt); if (fit > 1.6) hint(w.hints.hold, true); if (fit > 3.4) { stage = 'beat'; slider.disabled = true; panel.querySelectorAll('[data-r]').forEach((b) => (b.disabled = true)); verb(w, 'Beat'); tell(w, ['beat', 'extra', 'run'][w.round]); hint(w.hints.tap); last = seen = Math.round(them); idle = 0; if (w.round === 1) soon(); } }
+      else if ((off += dt) > [6, 9, 11][w.round]) hint(rate > target ? w.hints.fast : w.hints.slow);
       if (Math.floor(you_) > mine) Sound.tone(330, 0.07, 'triangle', 0.07);
-    } else if (stage === 'beat' && (idle += dt * target) > 5) { idle = 0; hint(w.hints.tap); }
-    if (Math.floor(them) > was) { Sound.tone(66, 0.2, 'sine', 0.32, 0, 0.7); if (stage === 'linked') K.ring(0, 0, w.color, 24, 1.1); }
+    } else if (stage === 'beat') {
+      if ((idle += dt * target) > 5) { idle = 0; hint(w.hints.tap); }
+      if (goalHz) { target = Math.min(goalHz, target + dt * 0.09); show(target); } // you run, and the heart speeds up
+      if (them > extraAt) { skip = Math.floor(them) + 1; odd = 0; extraAt = 1e9; hint(w.hints.extra); Sound.tone(98, 0.22, 'triangle', 0.3, 0, 0.6); K.ring(FOCUS[0], FOCUS[1], '#ffb03a', 26, 1.3); }
+      const n = Math.round(them); if (n > seen) { if (seen !== last && seen !== skip && open && w.round) { open--; dots(); hint(w.hints.missed); } if (seen === skip) soon(); seen = n; }
+    }
+    odd += dt; const gone = Math.floor(them) === skip; // the beat that would come next is left out: the heart pauses
+    if (Math.floor(them) > was && !gone) { Sound.tone(66, 0.2, 'sine', 0.32, 0, 0.7); if (stage === 'linked') K.ring(0, 0, w.color, 24, 1.1); }
     // you beat with your own rate, then with every tap, then with the tissue
     const mineS = stage === 'rate' ? part(you_) / rate : stage === 'beat' ? clock - tapped : f / target; w.beat = squeeze(mineS * (stage === 'beat' ? 1 : Math.max(1, stage === 'rate' ? rate : target)));
-    log.push([clock, blip(f / target), blip(mineS)]); while (log.length && log[0][0] < clock - 4.1) log.shift(); trace();
-    const on = stage === 'beat' ? 1 : 0; near.opacity = lerp(near.opacity, on * (0.25 + 0.75 * f), ease(12, dt)); mark.material.opacity = lerp(mark.material.opacity, on * 0.9, ease(6, dt)); closing.scale.setScalar(5 + 6.5 * (1 - f)); closing.visible = mark.visible = mark.material.opacity > 0.02;
-    ends.forEach((g, i) => { g.visible = i < open; g.scale.setScalar(1); }); gapLook.uniforms.uFlash.value = 0.2;
-    for (const o of w.cells) { const s = squeeze(part(them - (o.x + 19) * 0.006 + 0.114) / Math.max(0.9, target) * Math.max(1, target)); o.sq = s * 0.13; o.lit = 0.02 * w.round + s * (stage === 'linked' ? 0.17 : 0.07); o.dim = lerp(o.dim, stage === 'linked' ? 0 : 0.5, ease(3, dt)); }
+    log.push([clock, odd < 0.55 ? broad(odd) : gone ? 0 : blip(f / target), blip(mineS)]); while (log.length && log[0][0] < clock - 4.1) log.shift(); trace();
+    const on = stage === 'beat' ? 1 : 0; near.opacity = lerp(near.opacity, on * (0.25 + 0.75 * f), ease(12, dt)); mark.material.opacity = lerp(mark.material.opacity, on * 0.9, ease(6, dt)); closing.scale.setScalar(5 + 6.5 * (1 - f)); mark.visible = mark.material.opacity > 0.02; closing.visible = mark.visible && !(odd < 1.5 && Math.floor(them) < skip);
+    ends.forEach((g, i) => { g.visible = i < Math.ceil((open * 4) / need()); g.scale.setScalar(1); }); gapLook.uniforms.uFlash.value = 0.2;
+    for (const o of w.cells) { const at = them - (o.x + 19) * 0.006 + 0.114, s = odd < 0.9 ? squeeze(odd - Math.hypot(o.x - FOCUS[0], o.z - FOCUS[1]) * 0.009) : Math.floor(at) === skip ? 0 : squeeze(part(at) / Math.max(0.9, target) * Math.max(1, target)); o.sq = s * 0.13; o.lit = 0.02 * w.round + s * (stage === 'linked' ? 0.17 : 0.07); o.dim = lerp(o.dim, stage === 'linked' ? 0 : 0.5, ease(3, dt)); }
   };
-  w.peek = () => ({ stage, target, rate, phase: part(them), open }); // for automated checks
+  w.peek = () => ({ stage, target, rate, phase: part(them), them, open, need: need(), skip, odd, extraAt }); // for automated checks
 
   // ───────────────────────── the acts. In the last one two monitors run: a healthy heart and the sick one
   const well = rhythm(); let ecg, ex;
