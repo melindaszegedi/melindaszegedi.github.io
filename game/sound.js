@@ -83,6 +83,7 @@ export const Sound = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + d + 0.05);
   },
+  duck(v = 0.8) { if (this.ctx) this.music.gain.setTargetAtTime(v, this.ctx.currentTime, 0.5); },
   set(on) {
     this.on = on; if (!this.ctx) return;
     this.out.gain.setTargetAtTime(on ? 0.75 : 0, this.ctx.currentTime, 0.08);

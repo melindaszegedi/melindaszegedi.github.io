@@ -9,7 +9,7 @@ Plain HTML, CSS and JavaScript, no build step.
 | `index.html` | Start page |
 | `portfolio.html` | Projects, awards, press and CV |
 | `contact/` | Contact form |
-| `game/` | The game, made with three.js. All its text is in `game/data.js`, its look in `game/neon.js`. |
+| `game/` | The game, made with three.js. All its text is in `game/data.js`, the source of every scientific statement in `game/sources.js`, its look in `game/neon.js`, the cells' own worlds in `game/worlds/` (`game/worlds.js` runs them, `game/shapes.js` builds the organs and extra cells, `game/worlds/arena.js` and `game/worlds/bits.js` hold what several games share). |
 | `demos/` | Live copies of my browser projects |
 | `assets/` | Screenshots, styles and scripts |
 

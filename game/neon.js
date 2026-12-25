@@ -83,24 +83,24 @@ export function dressCell(id, color, group) {
 }
 
 // ───────────────────────── tissue floor, fibres, floating dust
-export function backdrop(scene, R0, { coarse, rand }) {
+export function backdrop(scene, R0, { coarse, rand, fibres = 300, dust: N = coarse ? 1200 : 2400, edge = null }) {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(R0 + 170, 96), new THREE.ShaderMaterial({
-    uniforms: { uTime: TIME, uR: { value: R0 } }, depthWrite: false,
+    uniforms: { uTime: TIME, uR: { value: R0 }, uEdge: { value: edge ? new THREE.Color(edge) : new THREE.Vector3(0.5, 0.22, 1) } }, depthWrite: false,
     vertexShader: 'varying vec2 p; void main(){ vec4 w = modelMatrix * vec4(position, 1.); p = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform float uTime, uR; varying vec2 p; ${NOISE}
+    fragmentShader: `uniform float uTime, uR; uniform vec3 uEdge; varying vec2 p; ${NOISE}
       float fbm(vec3 q){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * vn(q); q *= 2.03; a *= .5; } return s; }
       void main(){
         float r = length(p), inside = 1. - smoothstep(uR - 2., uR + 7., r);
         float n = fbm(vec3(p * .045, uTime * .02)), m = fbm(vec3(p * .11 + 7., uTime * .03)), b = smoothstep(.6, .88, fbm(vec3(p * .17, 3.)));
         vec3 c = vec3(.003, .004, .012) + (vec3(.008, .014, .045) * n * 1.4 + vec3(.018, .003, .024) * smoothstep(.5, .85, m) + vec3(0., .02, .055) * b) * inside;
-        c += vec3(.5, .22, 1.) * exp(-pow((r - uR) / 2.6, 2.)) * .16;
+        c += uEdge * exp(-pow((r - uR) / 2.6, 2.)) * .16;
         gl_FragColor = vec4(c * mix(.45, 1., inside), 1.);
       }`,
   }));
   floor.rotation.x = -Math.PI / 2; floor.renderOrder = -1; scene.add(floor);
 
   const pos = [], col = [], A = new THREE.Color('#c23aa0'), B = new THREE.Color('#2b86e0');
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < fibres; i++) {
     let x, z; do { x = rand(-R0, R0); z = rand(-R0, R0); } while (x * x + z * z > (R0 - 4) ** 2);
     let a = rand(0, TAU); const n = Math.floor(rand(8, 26)), y = rand(0.05, 0.5), c = (rand(0, 1) < 0.65 ? A : B).clone().multiplyScalar(rand(0.18, 0.5));
     for (let s = 0; s < n; s++) { const X = x + Math.cos(a) * 1.3, Z = z + Math.sin(a) * 1.3; if (X * X + Z * Z > (R0 - 3) ** 2) break; pos.push(x, y, z, X, y, Z); col.push(c.r, c.g, c.b, c.r, c.g, c.b); x = X; z = Z; a += rand(-0.32, 0.32); }
@@ -108,7 +108,7 @@ export function backdrop(scene, R0, { coarse, rand }) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
 
-  const N = coarse ? 1200 : 2400, dp = new Float32Array(N * 3), dc = new Float32Array(N * 3), ds = new Float32Array(N), pal = ['#46ff8f', '#ff5ce1', '#58b8ff', '#ffe14f', '#ff8f3d', '#ab8cff'].map((c) => new THREE.Color(c));
+  const dp = new Float32Array(N * 3), dc = new Float32Array(N * 3), ds = new Float32Array(N), pal = ['#46ff8f', '#ff5ce1', '#58b8ff', '#ffe14f', '#ff8f3d', '#ab8cff'].map((c) => new THREE.Color(c));
   for (let i = 0; i < N; i++) { const r = Math.sqrt(rand(0, 1)) * (R0 - 2), a = rand(0, TAU), c = pal[Math.floor(rand(0, 5.99))], k = rand(0.1, 0.4); dp.set([r * Math.cos(a), rand(0.4, 7), r * Math.sin(a)], i * 3); dc.set([c.r * k, c.g * k, c.b * k], i * 3); ds[i] = rand(0.12, 0.34); }
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); dg.setAttribute('aCol', new THREE.BufferAttribute(dc, 3)); dg.setAttribute('aSize', new THREE.BufferAttribute(ds, 1));
   const px = { value: 1 }, dust = new THREE.Points(dg, new THREE.ShaderMaterial({

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=9">
+<link rel="stylesheet" href="game.css?v=22">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
@@ -30,10 +30,16 @@
     <button id="face" data-open="cells" aria-label="Choose a cell type"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="46"/><circle class="p" cx="50" cy="50" r="46" pathLength="100"/></svg><img src="assets/cells/ipsc.webp" alt="" width="76" height="76"></button>
     <div><strong id="who">Stem cell</strong><span id="sub"></span></div>
     <button id="reset" hidden>Reset</button>
+    <button id="leave" hidden>Leave</button>
   </div>
   <button id="act" hidden><kbd>Space</kbd><span></span></button>
   <canvas id="map" aria-label="Map. Click to swim there."></canvas>
   <div id="note" role="status"></div>
+  <div id="goal" hidden><strong></strong><span class="pips" aria-hidden="true"></span><p role="status"></p><div class="cites"></div></div>
+  <div id="panel" hidden></div>
+  <section id="tale" hidden><div class="extra"></div><div aria-live="polite"><h2></h2><p></p></div><div class="cites"></div><div class="foot"><button class="do" hidden></button><div class="dots"></div><button class="skip"></button></div></section>
+  <button id="next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg><span></span></button>
+  <section id="win" aria-labelledby="wonh" hidden></section>
   <aside id="card" aria-live="polite" inert></aside>
 </div>
 
@@ -43,10 +49,11 @@
   <nav><button data-open="projects">Skip to the projects</button></nav>
 </main>
 
+<div id="veil"></div>
 <div id="iris"></div>
 
 <dialog id="projects"><header><h2>Projects</h2><button data-close aria-label="Close"></button></header><div class="body"></div></dialog>
-<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="papers">Papers</button><button data-open="help">How to play</button></footer></dialog>
+<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="sources">Sources</button><button data-open="help">How to play</button></footer></dialog>
 <dialog id="help"><header><h2>How to play</h2><button data-close aria-label="Close"></button></header>
   <dl>
     <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Swim, or hold and drag</dd></div>
@@ -54,12 +61,15 @@
     <div><dt><kbd>Space</kbd></dt><dd>Use your cell's ability</dd></div>
     <div><dt><kbd>R</kbd></dt><dd>Back to stem cell</dd></div>
     <div><dt>Molecules</dt><dd>Pick them up to become another cell. The bars show which one</dd></div>
+    <div><dt>The glowing gate</dt><dd>Every cell you can become has its own world. Swim into the protein that lights up</dd></div>
     <div><dt>The membrane</dt><dd>Swim through it to land at a random project</dd></div>
+    <div><dt>Sources</dt><dd>The small links under a text open the study it comes from</dd></div>
   </dl>
+  <footer><button data-open="sources">All sources</button></footer>
 </dialog>
-<dialog id="papers"><header><h2>Papers</h2><button data-close aria-label="Close"></button></header><p class="lead">The molecules come from published work. In the lab this takes weeks.</p><div class="body"></div></dialog>
+<dialog id="sources"><header><h2>Sources</h2><button data-close aria-label="Close"></button></header><p class="lead">Where every scientific statement in the game comes from. The recipes are real too, but in the lab they take weeks.</p><div class="body"></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=21"></script>
+<script type="module" src="game.js?v=42"></script>
 </body>
 </html>

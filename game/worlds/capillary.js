@@ -1,0 +1,121 @@
+// The brain's capillaries: the vessels, the cells around one, you with your feet on it, one busy moment step by step, the potassium game, then what goes wrong.
+import * as THREE from 'three';
+import { grow } from '../shapes.js?v=3';
+import { cortex } from './brain.js?v=6';
+
+export default function (w, K, S) {
+  const { P, Sound, R, V, TAU, clamp, lerp, ease, stain, place } = K, { panel, tell, hint, verb, buzz, chime, scored, pick, motes, gauge } = S;
+
+  // ───────────────────────── the organ, with its vessels lit
+  let organ; const first = { name: w.parts[0], text: w.organ, build() { organ = cortex(w, K, S, true); first.scene = organ.scene; first.shot = organ.shot; }, update: (dt, t) => { organ.blood.uniforms.uFlash.value = 0.12 + 0.3 * Math.max(0, Math.sin(t * 5.4)) ** 3; } };
+
+  // ───────────────────────── the cells around a capillary
+  const cells = S.lineup(w, {
+    astrocyte: ['astrocyte', 1.45, 0, (o, s) => motes(s, 22, '#c9b3ff', (i, t, q) => { const u = (t * 0.3 + i / 22) % 1, a = i * 2.4, r = 4.6 * (1 - u) + 0.4; q.x = o.x + Math.cos(a) * r; q.z = o.z + Math.sin(a) * r; q.y = 1.1; q.s = Math.min(1, u * 5) * Math.min(1, (1 - u) * 5) * 0.8; })],
+    endothelial: ['endothelial', 1.1, 0, S.vessel(w, '#2ff5d0', 2.35), 4.6],
+    pericyte: [() => grow(K, 'pericyte', '#ffb52e'), 1.35, 0, S.vessel(w, '#2ff5d0', 1.35, true), 4.6],
+    neuron: ['neuron', 1.15, 0, (o, s) => { let was = 0; const f = motes(s, 5, '#ffffff', (i, t, q) => { const u = (t * 0.55) % 1.6; q.x = o.x - 0.5 - u * 5.6 - i * 0.12; q.y = 1.1; q.z = o.z; q.s = u > 0.03 && u < 1 ? 1.5 - i * 0.25 : 0; }, 0.2); return (t) => { const u = (t * 0.55) % 1.6; if (u < was) o.flash = 1; was = u; f(t); }; }],
+    microglia: [() => grow(K, 'microglia', '#d4ff5c'), 1.7, 0, S.eat],
+  });
+
+  // ───────────────────────── the tissue: three neurons, you, and the vessel you hold
+  const VZ = 4.6, HZ = -4.6, TOPY = 4.7, REST = 3, N = K.coarse ? 80 : 130; w.home = [0, HZ, -Math.PI / 2];
+  const nerves = [[-13, -13.5], [0, -17], [13, -13.5]].map(([x, z]) => { const d = Math.hypot(x, HZ - 2 - z), o = w.cell('neuron', x, z, Math.atan2(HZ - 2 - z, x), 1.15); o.tx = x - (x / d) * 7; o.tz = z + ((HZ - 2 - z) / d) * 7; return o; });
+  const tube = new THREE.CylinderGeometry(2.4, 2.4, 80, 48, 40, true); tube.rotateZ(Math.PI / 2); const wallLook = stain('#2ff5d0', { fill: 0.035, rim: 0.85, pow: 1.9, wob: 0.12 }), wall = new THREE.Mesh(tube, wallLook); w.scene.add(wall);
+  const seamLook = stain('#2ff5d0', { fill: 0.5, rim: 0.4 }), seam = new THREE.InstancedMesh(new THREE.TorusGeometry(2.42, 0.05, 6, 48), seamLook, 13); for (let i = 0; i < 13; i++) seam.setMatrixAt(i, place((i - 6) * 6, 0, 0, Math.PI / 2)); seam.frustumCulled = false; wall.add(seam);
+  const red = new THREE.InstancedMesh(K.prop('prop_rbc')[0].geometry, K.bloodLook, 30), flow = Array.from({ length: 30 }, (_, i) => [i / 30 + R(-0.01, 0.01), R(-1.1, 1.1), R(-1, 1), R(0, TAU)]); red.frustumCulled = false; w.scene.add(red);
+  const holders = [-13.5, 13.5].map((x) => { const o = S.cell(w.scene, grow(K, 'pericyte', '#ffb52e'), x, VZ, 0, 2.3); o.y = TOPY - 0.12 + o.low * o.s; w.cells.push(o); return o; });
+  const feet = new THREE.Group(), skin = stain(w.color, { fill: 0.12, rim: 1.1, pow: 1.9 }), paths = [-4.6, 0, 4.6].map((x) => new THREE.CatmullRomCurve3([V(x * 0.12, 1.6, 1), V(x * 0.55, 2.2, 3.6), V(x * 0.95, 3.6, VZ - HZ - 2.3), V(x, 4.55, VZ - HZ - 0.6)]));
+  paths.forEach((c) => { feet.add(new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.36, 10), skin)); const pad = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), skin); pad.scale.set(1.75, 0.42, 1.25); pad.position.copy(c.getPoint(1)); pad.rotation.x = -0.18; feet.add(pad); }); feet.position.set(0, 0, HZ); w.scene.add(feet);
+  const clot = new THREE.Mesh(new THREE.IcosahedronGeometry(1.9, 4), stain('#b3122e', { solid: true, fill: 0.5, rim: 0.8, wob: 0.8 })); clot.position.set(-7.5, 2.3, VZ); clot.scale.setScalar(0); w.scene.add(clot);
+  // potassium: 0 away, 1 between the cells, 2 on its way into you
+  const ionI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.24, 1), stain('#c9b3ff', { fill: 0.7, rim: 0.7 }), N), ions = Array.from({ length: N }, () => ({ mode: 0, x: 0, y: 0, z: 0 })); ionI.frustumCulled = false; w.scene.add(ionI);
+  const label = document.createElement('div'); label.className = 'wl'; label.style.opacity = 0; label.textContent = 'K⁺'; K.$('#labels').append(label);
+  const water = motes(w.scene, 48, '#7fd4ff', (i, t, q) => { const u = (t * 0.4 + i * 0.37) % 1, x = [-4.6, 0, 4.6][i % 3], a = i * 2.4, d = i % 2 ? u : 1 - u; q.x = x + Math.cos(a) * 1.1; q.z = VZ - 0.6 + Math.sin(a) * 0.7 - (1 - d) * 3.2; q.y = 4.9 + (1 - d) * 1.6; q.s = wet * Math.sin(u * Math.PI); }, 0.15);
+  const leak = motes(w.scene, 46, '#ffd76a', (i, t, q) => { const u = (t * 0.17 + i * 0.61) % 1; q.x = -21 + ((i * 7.7) % 42); q.z = VZ - 1.6 - u * 7; q.y = 2.4 + Math.sin(i) * 0.8; q.s = leaky * Math.sin(u * Math.PI); }, 0.19);
+  let wide = 1, wideTo = 1, speed = 1, speedTo = 1, run = 0, wet = 0, leaky = 0, kNow = REST, shot = 0, turn = 0, rate = 0, k = REST;
+
+  // ───────────────────────── you, up close
+  const you = { name: w.parts[2], steps: true, shot: { x: 0, y: 1.8, z: 0.4, w: 17, h: 12.5, el: 0.82 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); wideTo = speedTo = 1; k = REST; } };
+  Object.assign(you.items[0], { at: () => [5.4, 5.6, 3.4] }); Object.assign(you.items[1], { at: () => [-5.4, 5.6, 3.4] }); Object.assign(you.items[2], { at: () => [-5.2, 2, HZ - 0.4] });
+
+  // ───────────────────────── one busy moment: the neurons fire, you clean up, recycle and call for blood. Without you the barrier leaks
+  const step = (a, b, x) => { const v = clamp((x - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }; let key = '', lost = 0, gone_ = 0, amp = { glu: 0, gln: 0, ca: 0 };
+  const spot = (i) => { const o = nerves[i % 3], a = i * 2.4, r = Math.sqrt(((i * 0.7549) % 1)); return [o.tx, o.tz, o.tx * 0.75 + Math.cos(a) * r * 5, o.tz + 1 + Math.sin(a) * r * 2.6]; };
+  const glu = motes(w.scene, 60, '#ffe14f', (i, t, q) => { // out of the synapses, then into you
+    const [ax, az, bx, bz] = spot(i), v = (t * 0.26 + i * 0.7549) % 1, k = key === 'leak' ? step(0, 0.4, v) : step(0.15, 0.95, v); if (key === 'leak') { q.x = lerp(ax, bx, k); q.z = lerp(az, bz, k); } else { q.x = lerp(bx, 0, k); q.z = lerp(bz, HZ - 0.6, k); } q.y = 1.7; q.s = amp.glu * step(0, 0.12, v) * (1 - step(0.86, 1, v)); }, 0.2);
+  const gln = motes(w.scene, 42, '#ff9adf', (i, t, q) => { const [ax, az] = spot(i), v = (t * 0.24 + i * 0.7549) % 1, k = step(0.05, 0.9, v), b = Math.sin(k * Math.PI) * ((i % 5) - 2) * 0.55; q.x = lerp(0, ax, k) + b; q.z = lerp(HZ - 0.8, az, k) + b * 0.4; q.y = 1.8; q.s = amp.gln * step(0, 0.12, v) * (1 - step(0.88, 1, v)); }, 0.2);
+  const calcium = motes(w.scene, 45, '#46ff8f', (i, t, q) => { const c = paths[i % 3], v = (t * 0.5 + i * 0.7549) % 1, p = c.getPoint(v, tmp); q.x = p.x + Math.sin(i * 2.4) * 0.3; q.y = p.y + 0.55; q.z = p.z + HZ + Math.cos(i * 1.7) * 0.2; q.s = amp.ca * Math.sin(v * Math.PI); }, 0.17), tmp = V();
+  const job = S.job(w, { x: 0, y: 1, z: -5, w: 40, h: 25, el: 0.86, drift: 0.02 }, {
+    leak: { tags: [['Glutamate', '#ffe14f', () => [-8.5, 2, -6.4]]] }, clean: { tags: [['Glutamate', '#ffe14f', () => [-8.5, 2, -6.4]]] }, recycle: { tags: [['Glutamine', '#ff9adf', () => [-6.5, 2, -5.6]]] },
+    call: { tags: [['Ca²⁺', '#46ff8f', () => [-4.6, 4, 0.6]], ['More blood', '#ff6b81', () => [12, 5, VZ + 3.4]]] }, why: { tags: [['Leaking barrier', '#ffd76a', () => [11, 4, -0.8]]] },
+  }); job.items.forEach((it) => (it.on = () => { lost = 0; k = it.key === 'clean' ? 7 : k; })); job.enter = () => w.reveal(true); job.leave = () => { key = ''; lost = 0; k = REST; wideTo = speedTo = 1; };
+  function moment(dt) {
+    lost = key === 'why' ? lost + dt : 0; const to = { leak: 7, clean: 3, recycle: 3, call: 4.6, why: lost > 2 ? 5 : 3.6 }[key]; rate = { leak: 2.4, clean: 1.2, recycle: 0.7, call: 1.9, why: 1 }[key]; k = lerp(k, to, ease(key === 'clean' ? 0.6 : 0.9, dt));
+    wideTo = key === 'call' && w.read > 1.4 ? 1.16 : 1; speedTo = key === 'call' && w.read > 1.4 ? 2.3 : 1; if (key === 'recycle' || key === 'clean') K.flash(0.18);
+  }
+
+  // ───────────────────────── the game: keep the potassium in the zone while the neurons fire
+  const MAX = 14, CEIL = 12, ZONES = [[2.4, 4.6], [2.5, 4.3], [2.6, 4.1]], FIRE = [1.5, 2.1, 2.7], TAKE = [4.2, 5.4, 6.6]; let g, stage = '', held = false, pump = 0, kept = 0, burst = 0;
+  const need = () => w.rounds[Math.min(w.round, 2)].time; w.sub = () => `${w.rounds[Math.min(w.round, 2)].name}, round ${Math.min(w.round + 1, 3)} of 3`;
+  const fire = () => { stage = 'fire'; held = false; k = REST; pump = kept = burst = 0; g.zone(...ZONES[w.round]); hint(w.hints.ready); };
+  w.begin = () => { w.focus = { x: 0, z: -4.6, w: 38, h: 27 }; w.reveal(true); wideTo = speedTo = 1; k = REST; stage = ''; verb(w, 'Hold'); tell(w, 'play'); g = gauge('Potassium', 'mM', MAX, 0, '<div class="held" aria-hidden="true"><i></i></div>'); g.zone(...ZONES[0]); w.after(1, fire); };
+  w.press = (down) => { held = down && stage === 'fire'; };
+  function play(dt, t) {
+    const [lo, hi] = ZONES[Math.min(w.round, 2)];
+    if (stage === 'fire') {
+      if ((burst -= dt) < -1.6) burst = R(0.7, 1.5); const busy = burst > 0 ? 1.9 : 0.75; rate = busy * FIRE[w.round]; pump = lerp(pump, held ? TAKE[w.round] : 0, ease(4.5, dt)); k = Math.max(0.8, k + (rate - pump) * dt); // your pumps need a moment to start and to stop
+      const ok = k >= lo && k <= hi; g.in(ok); if (ok) kept += dt; panel.querySelector('.held i').style.width = Math.min(100, (kept / need()) * 100) + '%'; hint(ok ? w.hints.good : k > hi ? w.hints.high : w.hints.low, ok); if (held) K.flash(0.2);
+      if (k > CEIL) { stage = 'wave'; held = false; hint(w.hints.wave); buzz(); K.kick(-8); front = -26; w.after(3.4, fire); }
+      else if (kept >= need()) { stage = 'calm'; held = false; g.in(false); wideTo = 1.08 + w.round * 0.05; speedTo = 1.6 + w.round * 0.5; hint(w.hints.hit, true); K.ring(0, VZ, '#2ff5d0', 16, 0.8); nerves.forEach((o) => { o.flash = 0.7; }); scored(w, () => { wideTo = 1.03; speedTo = 1.2; fire(); }, 2.8); }
+    } else if (stage === 'calm') { k = lerp(k, REST, ease(1.5, dt)); rate = 0.8; } else if (stage === 'wave') { k = front > -5 ? lerp(k, REST, ease(0.9, dt)) : Math.min(MAX, k + dt * 4); rate = 0; }
+    g.at(k, 1);
+  }
+
+  // ───────────────────────── a wave of neurons that lose their charge. It also ends a game that got out of hand
+  let front = 99; const zig = new THREE.BufferGeometry(), Z = 26; zig.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Z * 3), 3)); const zags = [0, 0.55, 1.1].map((d) => { const l = new THREE.Line(zig, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); l.frustumCulled = false; l.position.x = -d; w.scene.add(l); return l; });
+  function wave(dt, v) {
+    if (front > 30) { zags.forEach((l) => (l.visible = false)); return; } front += dt * v; const p = zig.attributes.position; for (let i = 0; i < Z; i++) p.setXYZ(i, front + (i % 2 ? 0.9 : -0.9) + Math.sin(i * 0.3) * 1.4, 1.6, -25 + i * 1.02); p.needsUpdate = true;
+    zags.forEach((l, i) => { l.visible = true; l.material.opacity = (0.95 - i * 0.3) * clamp((front + 26) / 4, 0, 1) * clamp((30 - front) / 6, 0, 1); });
+    nerves.forEach((o) => { if (o.hit !== undefined && Math.abs(front - o.x) < 0.6 && o.hit < 0.1) { o.flash = 1.6; o.hit = 1; } });
+  }
+
+  // ───────────────────────── health and disease
+  let mode = '', age = 0, gone = false; const cases = { name: w.parts[5], steps: true, flow: true, shot: { x: 0, y: 1, z: -5, w: 40, h: 25, el: 0.86, drift: 0.02 }, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; gone = false; front = key === 'migraine' ? -26 : 99; k = REST; nerves.forEach((o) => (o.hit = 0)); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; front = 99; k = REST; nerves.forEach((o) => { o.dim = o.hit = 0; }); holders.forEach((o) => (o.dim = 0)); } };
+  cases.items[2].press = () => { gone = true; age = 0; chime(1); K.burst(clot.position.x, 3, VZ, '#ff5470', 30, 12); };
+  function sick(dt, t) {
+    age += dt; let goal = REST; rate = 1.1; wideTo = speedTo = 1; const late = clamp(age / 5, 0, 1);
+    if (mode === 'healthy') { const u = (t * 0.22) % 1; rate = u < 0.45 ? 2.4 : 0.4; goal = u < 0.45 ? 5.2 : REST; wideTo = u > 0.25 && u < 0.8 ? 1.14 : 1; speedTo = wideTo > 1 ? 2 : 1; }
+    if (mode === 'migraine') { rate = 0; if (front > 29) front = -26; goal = front > -22 && front < 24 ? 11 : REST; speedTo = 0.8; }
+    if (mode === 'stroke') { speedTo = gone ? 1.5 : 0; rate = gone ? late * 1.1 : 1.1 * (1 - late); goal = gone ? lerp(11, REST, late) : lerp(REST, 11, late); }
+    if (mode === 'svd') { wideTo = 0.7; speedTo = 0.45; rate = 0.6; }
+    k = lerp(k, goal, ease(1.2, dt));
+    nerves.forEach((o, i) => { o.hit = Math.max(0, (o.hit || 0) - dt * 0.13); const d = mode === 'stroke' ? (gone ? (i === 1 ? 0.8 : 0.85 * (1 - late)) : late * 0.9) : mode === 'migraine' ? clamp(o.hit * 1.4, 0, 0.85) : mode === 'svd' ? [0.35, 0.6, 0.3][i] : 0; o.dim = lerp(o.dim, d, ease(2.5, dt)); }); holders.forEach((o) => (o.dim = lerp(o.dim, mode === 'svd' ? 0.6 : 0, ease(2, dt))));
+  }
+
+  w.quiet = () => K.screen(label, 0, 0, 0, 0);
+  w.update = (dt, t) => {
+    key = w.act === job && !w.done ? w.act.items[w.item].key : ''; const item = w.act === you ? w.you[w.item][0] : '', on = w.act.play || !!mode || !!key; if (key) moment(dt); gone_ = lerp(gone_, lost > 2 ? 1 : 0, ease(1.6, dt));
+    for (const [n, yes] of [['glu', key === 'leak' || key === 'clean'], ['gln', key === 'recycle'], ['ca', key === 'call']]) amp[n] = lerp(amp[n], +yes, ease(4, dt)); glu(t); gln(t); calcium(t); skin.uniforms.uFill.value = 0.12 * (1 - gone_); skin.uniforms.uRim.value = 1.1 * (1 - gone_ * 0.93); kNow = lerp(kNow, k, ease(6, dt)); wet = lerp(wet, item === 'water' ? 1 : 0, ease(4, dt)); leaky = lerp(leaky, mode === 'svd' || lost > 2.4 ? 1 : 0, ease(2, dt));
+    if (w.act.play) { play(dt, t); if (stage === 'wave') nerves.forEach((o) => { o.hit ??= 0; o.dim = lerp(o.dim, front > o.x ? 0.85 : 0, ease(5, dt)); }); else nerves.forEach((o) => { o.hit = 0; o.dim = lerp(o.dim, 0, ease(2.5, dt)); }); } else if (mode) sick(dt, t);
+    if (item) wideTo = speedTo = 1;
+    skin.uniforms.uFlash.value = item === 'feet' || item === 'water' || key === 'call' ? 0.18 + 0.16 * Math.sin(t * 4) : lerp(skin.uniforms.uFlash.value, stage === 'calm' && w.act.play ? 0.3 : 0, ease(4, dt)); wave(dt, stage === 'wave' && w.act.play ? 15 : 8.5);
+    if (on && rate > 0.05 && (shot -= dt) < 0) { shot = 0.95 / Math.max(0.6, rate); const o = nerves[turn++ % 3]; if (o.dim < 0.5) { o.flash = 0.9; if (w.act.play) Sound.tone(640 + (turn % 3) * 90, 0.07, 'square', 0.02); } }
+    // the vessel: it widens, narrows or gets blocked, and the blood follows
+    wide = lerp(wide, wideTo, ease(2.2, dt)); speed = lerp(speed, speedTo, ease(2.2, dt)); run += dt * 0.045 * speed; wall.scale.set(1, wide, wide); wall.position.set(0, TOPY - 2.4 * wide, VZ); wallLook.uniforms.uRim.value = 0.85 - leaky * 0.4; clot.scale.setScalar(lerp(clot.scale.x, mode === 'stroke' && !gone ? 1 : 0, ease(4, dt))); clot.position.y = wall.position.y;
+    flow.forEach(([u, y, z, q], i) => { const s = (u + run) % 1; let x = -39 + s * 78, big = 1.7; if (clot.scale.x > 0.3 && x > -9 && speed < 0.4) big *= clamp(1 - (x + 9) / 5, 0, 1); red.setMatrixAt(i, place(x, wall.position.y + y * wide * 0.95, VZ + z * wide * 0.95, q, big * Math.min(1, wide + 0.06), t * Math.min(1, speed) + q, q)); }); red.instanceMatrix.needsUpdate = true;
+    water(t); leak(t);
+    // potassium
+    const want = item === 'branches' ? 34 : on ? Math.round(clamp((kNow - 1.6) / (CEIL - 1.6), 0, 1) * N) : 5, sip = item === 'branches' || (w.act.play ? pump > 1.2 : (mode === 'healthy' && rate < 1) || key === 'clean'); let have = 0; for (const o of ions) have += o.mode === 1;
+    ions.forEach((o, i) => {
+      if (o.mode === 0) { if (have >= want) return ionI.setMatrixAt(i, place(0, 0, 0, 0, 0)); have++; const s = pick(nerves), a = R(0, TAU), r = Math.sqrt(R(0, 1)), close = !!item; Object.assign(o, { mode: 1, x: close ? Math.cos(a) * 8 : s.tx, y: 1.4, z: close ? HZ - 1 + Math.sin(a) * 5 : s.tz, hx: Math.cos(a) * r * (close ? 5.5 : 12), hy: R(0.5, 2.8), hz: (close ? HZ - 2 : -9.6) + Math.sin(a) * r * 3.4, ph: R(0, TAU) }); }
+      else if (o.mode === 1 && (have > want || (sip && Math.random() < dt * 0.5))) { have--; o.mode = 2; o.v = 4; }
+      if (o.mode === 1) { const e = ease(2.2, dt); o.x += (o.hx + Math.sin(t * 0.9 + o.ph) * 0.5 - o.x) * e; o.y += (o.hy - o.y) * e; o.z += (o.hz + Math.cos(t * 0.8 + o.ph) * 0.5 - o.z) * e; }
+      else if (o.mode === 2) { o.v += dt * 40; const dx = -o.x, dz = HZ - o.z, d = Math.hypot(dx, dz); if (d < 1.4) o.mode = 0; else { o.x += (dx / d) * o.v * dt; o.z += (dz / d) * o.v * dt; o.y = lerp(o.y, 1.6, ease(4, dt)); } }
+      ionI.setMatrixAt(i, place(o.x, o.y, o.z, 0, o.mode ? 1 : 0));
+    }); ionI.instanceMatrix.needsUpdate = true;
+    K.screen(label, 0, 3.4, item ? HZ - 4 : -9.6, on ? clamp((kNow - 3.4) / 2, 0, 1) : 0);
+  };
+  w.peek = () => ({ k, zone: ZONES[Math.min(w.round, 2)], stage, kept, held, front }); // for automated checks
+  w.acts = [first, cells, you, job, { name: w.parts[4], play: true, flow: true, leave() { stage = ''; held = false; front = 99; w.reveal(true, true); } }, cases];
+}

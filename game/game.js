@@ -1,12 +1,14 @@
-// The game. Words live in data.js, the look in neon.js, models are built in blender/, sound in sound.js.
+// The game. Words live in data.js, the look in neon.js, the cells' own worlds in worlds.js, models are built in blender/, sound in sound.js.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=2';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, SCIENCE } from './data.js?v=8';
-import { Sound, PENTA } from './sound.js?v=2';
+import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, WORDS } from './data.js?v=21';
+import { REFS, RECIPES, CITE } from './sources.js?v=7';
+import { Sound, PENTA } from './sound.js?v=3';
+import { makeWorlds } from './worlds.js?v=18';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);
@@ -23,6 +25,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse =
 const WORLD_R = 90;           // radius of the big cell membrane
 const ESCAPE_R = WORLD_R + 9; // this far out, you get teleported
 const PS = 1.6;               // the player is this much bigger than its neighbours
+const GLOW = 1.5, FADE = 1.5; // cells you bump into light up this much, for this many seconds
 const IDS = Object.keys(CELLS), IMMUNE = IDS.filter((k) => CELLS[k].from);
 {
   let i = 0;
@@ -35,17 +38,22 @@ const IDS = Object.keys(CELLS), IMMUNE = IDS.filter((k) => CELLS[k].from);
 
 const KEY = 'ms-organoid-v1';
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-const visited = new Set((saved.visited || []).filter((id) => PROJECTS.some((p) => p.id === id))), found = new Set((saved.found || []).filter((k) => CELLS[k]));
+const visited = new Set((saved.visited || []).filter((id) => PROJECTS.some((p) => p.id === id))), found = new Set((saved.found || []).filter((k) => CELLS[k])), won = new Set((saved.worlds || []).filter((k) => WORLDS[k]));
 found.add('ipsc');
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ visited: [...visited], found: [...found] })); } catch {} };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ visited: [...visited], found: [...found], worlds: [...won] })); } catch {} };
 
 // ───────────────────────── interface
-let started = false, cardFor = null, dismissed = null, noteT = 0;
+let started = false, cardFor = null, dismissed = null, noteT = 0, world = null; // world: the one you are in, or null in the tissue
 const fate = { cur: 'ipsc', s: {}, goal: null, done: {} };
 const clearScores = () => { for (const k of IDS) fate.s[k] = 0; }; clearScores();
 
-function note(title, text = '', ms = 3600) {
-  const n = $('#note'); n.innerHTML = `<b>${esc(title)}</b>${esc(text)}`; n.classList.add('on');
+// Sources. cite('huxley caire') gives short links, one for each key in sources.js
+const listed = (keys) => (keys || '').split(' ').filter(Boolean).map((k) => REFS[k]);
+const short = (r) => `${r.authors.replace(/ \p{Lu}{1,4}(,.*| et al\.)?$/u, '')} ${r.year}`.trim();
+const citeHTML = (keys) => { const l = listed(keys); return l.length ? `<div class="src">Source${l.length > 1 ? 's' : ''} ${l.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(`${r.title}. ${r.journal}`)}">${esc(short(r))}</a>`).join(' ')}</div>` : ''; };
+
+function note(title, text = '', ms = 3600, src = '') {
+  const n = $('#note'); n.innerHTML = `<b>${esc(title)}</b>${esc(text)}${citeHTML(src)}`; n.classList.add('on');
   clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('on'), ms);
 }
 // the bars: how far each molecule has pushed you towards every cell you can become from here
@@ -73,19 +81,20 @@ function renderFates(open, top) {
 function cue(text) { const p = $('#fates p'); if (!p || $('#fates').hidden) return; p.textContent = text; cueT = performance.now() + 3200; setTimeout(() => { if (performance.now() >= cueT) renderMe(); }, 3300); }
 const leader = () => IDS.reduce((a, k) => (fate.s[k] > fate.s[a] ? k : a), 'ipsc');
 function renderMe() {
-  const C = CELLS[fate.cur], open = fate.cur === 'ipsc' || fate.cur === 'hsc', top = leader(), pct = open ? fate.s[top] : 0;
+  const C = CELLS[fate.cur], open = !world && (fate.cur === 'ipsc' || fate.cur === 'hsc'), top = leader(), pct = open ? fate.s[top] : 0;
   $('#who').textContent = C.name; $('#face img').src = `assets/cells/${fate.cur}.webp`;
   document.documentElement.style.setProperty('--c', pct ? CELLS[top].color : C.color);
   $('#face .p').style.strokeDasharray = `${open ? pct : 100} 100`;
   const goal = fate.goal && fate.goal !== fate.cur ? CELLS[fate.goal].name : '';
-  $('#sub').textContent = goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${inLine(top)}` : C.prey ? `${fate.done[fate.cur] || 0} ${C.did}` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : `${visited.size} of ${PROJECTS.length} found`;
+  $('#sub').textContent = world ? world.sub() : goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${inLine(top)}` : C.prey ? `${fate.done[fate.cur] || 0} ${C.did}` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : WORLDS[fate.cur] && !gate.quiet ? `Gate: ${WORLDS[fate.cur].name}` : `${visited.size} of ${PROJECTS.length} found`;
   $('#reset').hidden = fate.cur === 'ipsc' && !pct;
-  $('#act').hidden = false; $('#act span').textContent = C.act;
+  $('#reset').textContent = world ? 'Stem cell' : 'Reset'; $('#leave').hidden = !world;
+  const does = world ? world.verb : C.act; $('#act').hidden = !does; $('#act span').textContent = does || '';
   renderFates(open, top);
 }
 const linksHTML = (l) => (l?.length ? `<div class="links">${l.map((x) => `<a href="${esc(x.url)}"${x.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(x.label)}</a>`).join('')}</div>` : '');
 const linksOf = (p) => (p.profile ? (p.id === 'contact' ? [...PROFILE.links].reverse() : PROFILE.links) : p.links);
-const moreHTML = (p) => (p.more ? `<details><summary>Details</summary><div class="long">${p.more.map((m) => `<p>${esc(m)}</p>`).join('')}</div></details>` : '');
+const moreHTML = (p) => (p.more ? `<details><summary>Details</summary><div class="long">${p.more.map((m) => `<p>${esc(m)}</p>`).join('')}${citeHTML(CITE.projects[p.id])}</div></details>` : '');
 const card = $('#card');
 function openCard(p) {
   if (cardFor === p) return;
@@ -103,18 +112,40 @@ card.addEventListener('click', (e) => { if (e.target.closest('.x')) { dismissed 
 
 $('#projects .body').innerHTML = Object.entries(ZONES).map(([k, z]) => `<h3 style="--c:${z.color}">${esc(z.name)}</h3>` + PROJECTS.filter((p) => p.zone === k).map((p) => `<article class="row"><h4>${esc(p.id === 'about' ? p.label : p.title)}</h4><p>${esc(p.summary)}</p><button class="go" data-go="${p.id}">Visit</button>${moreHTML(p)}${linksHTML(linksOf(p))}</article>`).join('')).join('');
 function renderCells() {
-  const grid = (ids) => `<div class="cellgrid">${ids.map((k) => `<button data-cell="${k}" class="${found.has(k) ? '' : 'new'}${k === fate.cur ? ' cur' : ''}"><img src="assets/cells/${k}.webp" alt="" loading="lazy"><b>${esc(CELLS[k].name)}</b>${esc(CELLS[k].recipe)}</button>`).join('')}</div>`;
-  $('#cells .body').innerHTML = grid(IDS.filter((k) => !CELLS[k].from)) + `<h3 style="--c:#fff">Immune cells, from a blood stem cell</h3>` + grid(IMMUNE);
+  const grid = (ids) => `<div class="cellgrid">${ids.map((k) => `<button data-cell="${k}" class="${found.has(k) ? '' : 'new'}${k === fate.cur ? ' cur' : ''}${won.has(k) ? ' won' : ''}"><img src="assets/cells/${k}.webp" alt="" loading="lazy"><b>${esc(CELLS[k].name)}</b>${esc(CELLS[k].recipe)}${WORLDS[k] ? `<em>${won.has(k) ? 'World finished' : `World: ${esc(WORLDS[k].name)}`}</em>` : ''}</button>`).join('')}</div>`;
+  const again = IDS.filter((k) => won.has(k) && WORLDS[k]);
+  $('#cells .body').innerHTML = (again.length ? `<h3 style="--c:#fff">Play a world again</h3><div class="again">${again.map((k) => `<button data-world="${k}" style="--k:${CELLS[k].color}">${esc(WORLDS[k].name)}</button>`).join('')}</div>` : '') + grid(IDS.filter((k) => !CELLS[k].from)) + `<h3 style="--c:#fff">Immune cells, from a blood stem cell</h3>` + grid(IMMUNE);
 }
-$('#papers .body').innerHTML = SCIENCE.map((s) => `<section class="paper"><b>${esc(CELLS[s.cell].name)}</b> ${esc(s.why)}<ul>${s.refs.map((r) => `<li>${esc(r.authors)} (${r.year}). <a href="${esc(r.url || 'https://doi.org/' + r.doi)}" target="_blank" rel="noopener">${esc(r.title)}</a>. ${esc(r.journal)}.</li>`).join('')}</ul></section>`).join('');
+// every statement with its sources, cell by cell, then the full list of what was used for it
+function renderSources() {
+  const box = $('#sources .body'); if (box.firstChild) return;
+  const row = (name, text, keys) => (keys ? `<li>${name ? `<b>${esc(name)}</b> ` : ''}${esc(text)}${citeHTML(keys)}</li>` : '');
+  const full = (rows) => { const seen = [...new Set(rows.flatMap((r) => (r[2] || '').split(' ')).filter(Boolean))].map((k) => REFS[k]).sort((a, b) => a.authors.localeCompare(b.authors)); return `<h4>Full references</h4><ul class="refs">${seen.map((r) => `<li>${esc(r.authors)}${r.year ? ` (${r.year})` : ''}. <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>. ${esc(r.journal)}.</li>`).join('')}</ul>`; };
+  const part = (id, color, name, rows) => `<details class="paper" id="src-${id}" style="--c:${color}"><summary>${esc(name)}<span>${rows.length} statement${rows.length > 1 ? 's' : ''}</span></summary><ul class="facts">${rows.map((r) => row(...r)).join('')}</ul>${full(rows)}</details>`;
+  const cells = Object.keys(CELLS).map((k) => {
+    const w = WORLDS[k], c = CITE.worlds[k], rows = [['Recipe', ...RECIPES[k]]]; if (CELLS[k].fact) rows.push(['', CELLS[k].fact, CITE.fact[k]]);
+    if (w) {
+      rows.push([w.parts[0], w.organ, c.organ], ...w.who.map(([key, name, text]) => [name, text, c.who[key]]), ...w.you.map(([key, name, text]) => [name, text, c.you[key]]), ...w.job.map(([key, name, text]) => [name, text, c.job[key]]), ...Object.entries(c.steps).map(([key, keys]) => ['In the game', w.told[key], keys]));
+      if (k === 'neuron') rows.push(...WORDS.map(([word, clue]) => [word === 'GABA' ? word : word[0] + word.slice(1).toLowerCase(), clue + '.', CITE.words[word]]));
+      rows.push(...w.cases.flatMap(([key, name, text, , after]) => [[name, text, c.cases[key]], ...(after ? [[name, after, c.after[key]]] : [])]), [w.win[0], w.win[1], c.win]);
+    }
+    return part(k, CELLS[k].color, w ? `${CELLS[k].name} and its world` : CELLS[k].name, rows);
+  });
+  const work = PROJECTS.filter((p) => CITE.projects[p.id]).map((p) => [p.title, p.when || '', CITE.projects[p.id]]);
+  box.innerHTML = cells.join('') + part('projects', '#fff', 'Background to my projects', work);
+}
 
 const anyDialog = () => !!document.querySelector('dialog[open]');
 const outside = (e) => { const r = e.target.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
-function openDialog(id) { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); if (id === 'cells') renderCells(); keys.clear(); $('#' + id).showModal(); }
+function openDialog(id, at) {
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close()); if (id === 'cells') renderCells(); if (id === 'sources') renderSources(); keys.clear(); $('#' + id).showModal(); $('#' + id).scrollTop = 0;
+  const el = at && $('#src-' + at); if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); }
+}
 document.addEventListener('click', (e) => {
-  const o = e.target.closest('[data-open]'); if (o) return openDialog(o.dataset.open);
+  const o = e.target.closest('[data-open]'); if (o) return openDialog(o.dataset.open, o.dataset.at);
   if (e.target.closest('[data-close]') || (e.target.tagName === 'DIALOG' && outside(e))) return e.target.closest('dialog').close();
   const go = e.target.closest('[data-go]'); if (go) { go.closest('dialog').close(); if (ready) { start(); swimTo(PROJECTS.find((p) => p.id === go.dataset.go)); } return; }
+  const w = e.target.closest('[data-world]'); if (w) { w.closest('dialog').close(); if (ready) { start(); replay(w.dataset.world); } return; }
   const c = e.target.closest('[data-cell]'); if (c) { c.closest('dialog').close(); if (ready) { start(); setGoal(c.dataset.cell); } }
 });
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => started && !anyDialog() && $('#scene').focus()));
@@ -134,7 +165,7 @@ renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(INK);
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 1, 420);
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4 }));
-composer.addPass(new RenderPass(scene, camera)); composer.addPass(new Bloom());
+const view = new RenderPass(scene, camera); composer.addPass(view); composer.addPass(new Bloom());
 
 // ───────────────────────── models
 function tune(mesh) {
@@ -197,8 +228,23 @@ function updateLipids(dt) {
   for (const l of lipids.live) { l.v += (((l.t || 0) - l.o) * 90 - l.v * 11) * dt; l.o += l.v * dt; l.t = 0; lipids.put(l); l.parts.forEach((p) => dirty.add(p)); if (Math.abs(l.o) < 0.004 && Math.abs(l.v) < 0.02) lipids.live.delete(l); }
   dirty.forEach((p) => (p.instanceMatrix.needsUpdate = true));
 }
-{ // channel proteins sit in the membrane, blood cells drift outside
-  const n = 9, ch = instanced('prop_channel', n, stain('#2ff5d0', { solid: true, fill: 0.1, rim: 1, pow: 2, edge: 0.7 })); for (let i = 0; i < n; i++) { const a = ((i + 0.37) / n) * TAU; place(Math.cos(a) * WORLD_R, 1.7, Math.sin(a) * WORLD_R, -a, 1.35); ch.set(i, _m); }
+// channel proteins sit in the membrane; the one nearest to you becomes the gate to your cell's own world
+const TEAL = new THREE.Color('#2ff5d0'), chanI = instanced('prop_channel', 9, stain('#ffffff', { solid: true, fill: 0.1, rim: 1, pow: 2, edge: 0.7 }));
+const channels = Array.from({ length: 9 }, (_, i) => { const a = ((i + 0.37) / 9) * TAU; place(Math.cos(a) * WORLD_R, 1.7, Math.sin(a) * WORLD_R, -a, 1.35); chanI.set(i, _m); chanI.color(i, TEAL); return { i, a, x: Math.cos(a) * (WORLD_R - 1.5), z: Math.sin(a) * (WORLD_R - 1.5) }; });
+const gate = { at: null, id: '', quiet: false, armed: false, wait: 0, beat: 0, glow: pool('#ffffff'), label: document.createElement('div') };
+gate.glow.visible = false; scene.add(gate.glow); gate.label.className = 'lm gate'; $('#labels').append(gate.label);
+function setGate(id) { // no id, or a cell without a world: all channels closed
+  gate.at = null; gate.id = id; gate.quiet = false; channels.forEach((c) => chanI.color(c.i, TEAL)); chanI.dirty(true); gate.glow.visible = false; if (!WORLDS[id]) return;
+  gate.at = channels.map((c) => [Math.hypot(c.x - P.x, c.z - P.z), c]).sort((a, b) => a[0] - b[0])[0][1]; gate.armed = false; gate.wait = 2.5; gate.beat = 0; // if you are standing in it, you get a moment to see it first
+  gate.label.textContent = WORLDS[id].name; gate.glow.position.set(gate.at.x, 0.07, gate.at.z); gate.glow.scale.setScalar(1.9); gate.glow.material.uniforms.uC.value.set(CELLS[id].color); gate.glow.visible = true; worlds.load(id).catch(() => {}); // its code is there before you are
+}
+function updateGate(dt, t) {
+  const g = gate.at; screen(gate.label, 0, 0, 0, 0); if (!g) return;
+  const d = Math.hypot(P.x - g.x, P.z - g.z), pulse = 0.5 + 0.5 * Math.sin(t * 3.6);
+  chanI.color(g.i, _c.set(CELLS[gate.id].color).multiplyScalar(1.3 + pulse * 1.3)); chanI.dirty(true);
+  if ((gate.beat -= dt) < 0) { gate.beat = 1.75; if (d < 50) ring(g.x, g.z, CELLS[gate.id].color, 8, 0.8); }
+  if (started && !warp) screen(gate.label, g.x, 6.4, g.z, clamp(2.4 - d / 26, 0, 1));
+  if (d > 10 || (gate.wait -= dt) <= 0) gate.armed = true; if (d < 4.8 && gate.armed && started && !warp) enter(gate.id);
 }
 const drift = Array.from({ length: 90 }, () => ({ a: R(0, TAU), r: R(WORLD_R + 7, WORLD_R + 48), y: R(0.6, 3), s: R(1.6, 3), w: R(0.2, 0.7), p: R(0, TAU) }));
 const bloodLook = stain('#ff3d5a', { solid: true, fill: 0.09, rim: 1, pow: 1.8, edge: 0.25 }), bloodI = instanced('prop_rbc', drift.length, bloodLook);
@@ -215,7 +261,7 @@ const neighbours = [];
     if (rng() < 0.72) { const h = hubs[Math.floor(rng() * hubs.length)]; x = h[0] + R(-1, 1) * R(0, 10); z = h[1] + R(-1, 1) * R(0, 10); }
     else { const q = Math.sqrt(rng()) * (WORLD_R - 7), a = R(0, TAU); x = q * Math.cos(a); z = q * Math.sin(a); }
     if (Math.hypot(x, z) > WORLD_R - 6 - r || !clear(x, z, r) || neighbours.some((c) => Math.hypot(c.hx - x, c.hz - z) < c.r + r + 0.15)) continue;
-    neighbours.push({ hx: x, hz: z, ox: 0, oz: 0, vx: 0, vz: 0, r, rot: R(0, TAU), q: 0, state: '', tag: 0, into: 0, dead: 0 });
+    neighbours.push({ hx: x, hz: z, ox: 0, oz: 0, vx: 0, vz: 0, r, rot: R(0, TAU), q: 0, glow: 0, state: '', tag: 0, into: 0, dead: 0 });
   }
 }
 const nbI = instanced('prop_tissue', neighbours.length, stain('#ffffff', { fill: 0.02, rim: 0.8, pow: 2.5, wob: 0.14 })), nuI = instanced('prop_nucleus', neighbours.length, stain('#ffffff', { fill: 0.6, rim: 0.35, pow: 1.6, marker: '#4a5cff' }));
@@ -226,7 +272,8 @@ function putNeighbour(i) {
   place(x, c.r * 0.62, z, c.rot, _s.set(c.r * sq * k, c.r * 0.78 * k * (2 - sq), c.r * k).clone()); nbI.set(i, _m);
   place(x, c.r * 0.6, z, c.rot, _s.set(c.r * 0.46 * k * n, c.r * 0.4 * k * n, c.r * 0.46 * k * n).clone()); nuI.set(i, _m);
 }
-const tintNeighbour = (i) => { const c = neighbours[i], s = STAIN[c.tag ? 'tagged' : c.state]; nbI.color(i, s ? _c.set(s[0]) : c.col); nuI.color(i, s ? _c.set(s[1]) : NUCC); };
+const lit = (c, glow) => c.multiplyScalar(1 + GLOW * glow * glow), litBy = (c, col) => lit(typeof col === 'string' ? _c.set(col) : _c.copy(col), c.glow);
+const tintNeighbour = (i) => { const c = neighbours[i], s = STAIN[c.tag ? 'tagged' : c.state]; nbI.color(i, litBy(c, s ? s[0] : c.col)); nuI.color(i, litBy(c, s ? s[1] : NUCC)); };
 // Work for the immune cells. Infected cells show viral protein; dying cells shrink, bleb and condense their nucleus.
 const targets = Array.from({ length: 20 }, (_, slot) => ({ slot, state: slot % 2 ? 'dying' : 'infected', i: -1, wait: 0 }));
 const BLEBS = 8, blebI = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), stain('#aab4e8', { fill: 0.05, rim: 0.9, pow: 2 }), (targets.length / 2) * BLEBS); blebI.frustumCulled = false; scene.add(blebI);
@@ -243,22 +290,23 @@ const beads = (() => {
     const px = k.getImageData(0, 0, c.width, H).data, S = 44 / w, ends = [...word].map((_, i) => 10 + k.measureText(word.slice(0, i + 1)).width);
     for (let y = 0; y < H; y += gap) for (let x = (y / gap) % 2 ? gap / 2 : 0; x < c.width; x += gap) {
       if (px[(y * c.width + Math.floor(x)) * 4 + 3] < 140) continue; const letter = Math.max(0, ends.findIndex((e) => x < e));
-      pts.push({ hx: (x - c.width / 2) * S, hz: -16.5 + row * 10 + (y - H / 2) * S, ox: 0, oy: 0, oz: 0, vx: 0, vy: 0, vz: 0, letter, col: pal[(letter + row * 3) % pal.length] });
+      pts.push({ hx: (x - c.width / 2) * S, hz: -16.5 + row * 10 + (y - H / 2) * S, ox: 0, oy: 0, oz: 0, vx: 0, vy: 0, vz: 0, glow: 0, letter, col: new THREE.Color(pal[(letter + row * 3) % pal.length]).multiplyScalar(R(0.75, 1.05)) });
     }
   });
   const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), stain('#ffffff', { fill: 0.16, rim: 0.95, pow: 1.8 }), pts.length); mesh.frustumCulled = false; scene.add(mesh);
   const put = (b, i) => mesh.setMatrixAt(i, place(b.hx + b.ox, 0.3 + b.oy, b.hz + b.oz, 0, 0.27));
-  pts.forEach((b, i) => { mesh.setColorAt(i, _c.set(b.col).multiplyScalar(R(0.75, 1.05))); put(b, i); });
+  pts.forEach((b, i) => { mesh.setColorAt(i, b.col); put(b, i); });
   return { pts, mesh, put, rang: 0 };
 })();
 function updateBeads(dt) {
-  const pr = P.radius + 0.3; let moved = false; beads.rang -= dt;
+  const pr = P.radius + 0.3; let moved = false, tinted = false; beads.rang -= dt;
   if (Math.abs(P.z + 11.5) < 12 && Math.abs(P.x) < 28) for (const b of beads.pts) {
-    const dx = b.hx + b.ox - P.x, dz = b.hz + b.oz - P.z, d = Math.hypot(dx, dz) || 0.01; if (d > pr) continue;
+    const dx = b.hx + b.ox - P.x, dz = b.hz + b.oz - P.z, d = Math.hypot(dx, dz) || 0.01; if (d > pr) continue; b.glow = 1;
     const sp = 4 + P.speed * 0.6; b.vx += (dx / d) * sp + P.vx * 0.4; b.vz += (dz / d) * sp + P.vz * 0.4; b.vy += 2 + P.speed * 0.25; b.ox += (dx / d) * (pr - d); b.oz += (dz / d) * (pr - d);
     if (beads.rang <= 0) { beads.rang = 0.12; Sound.tone(PENTA[b.letter % PENTA.length], 0.12, 'sine', 0.05); }
   }
   beads.pts.forEach((b, i) => {
+    if (b.glow) { b.glow = Math.max(0, b.glow - dt / FADE); beads.mesh.setColorAt(i, lit(_c.copy(b.col), b.glow)); tinted = true; }
     if (!(b.ox || b.oy || b.oz || b.vx || b.vy || b.vz)) return; moved = true;
     b.vy -= 22 * dt; b.oy += b.vy * dt; if (b.oy < 0) { b.oy = 0; b.vy *= -0.35; if (Math.abs(b.vy) < 0.4) b.vy = 0; }
     const low = b.oy < 0.05, k = low ? 3.2 : 0.6, damp = low ? 2.6 : 0.4; b.vx += (-k * b.ox - damp * b.vx) * dt; b.vz += (-k * b.oz - damp * b.vz) * dt; b.ox += b.vx * dt; b.oz += b.vz * dt;
@@ -266,6 +314,7 @@ function updateBeads(dt) {
     beads.put(b, i);
   });
   if (moved) beads.mesh.instanceMatrix.needsUpdate = true;
+  if (tinted) beads.mesh.instanceColor.needsUpdate = true;
 }
 
 // ───────────────────────── landmarks
@@ -327,8 +376,9 @@ function burst(x, y, z, color, n = 16, sp = 8) {
   for (let k = 0; k < n; k++) { const i = fxH; fxH = (fxH + 1) % FXN; const a = Math.random() * TAU, v = sp * (0.35 + Math.random() * 0.75); fx[i] = { x, y, z, vx: Math.cos(a) * v, vy: 3 + Math.random() * sp * 0.8, vz: Math.sin(a) * v, t: 1, d: 0.9 + Math.random() * 0.8, s: 0.6 + Math.random() * 1.2 }; fxI.setColorAt(i, _c.set(k % 4 ? color : '#ffffff')); }
   fxI.instanceColor.needsUpdate = true;
 }
-const rings = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64), light('#ffffff', 0)); m.rotation.x = -Math.PI / 2; m.position.y = 0.12; m.userData.t = 1; scene.add(m); return m; }); let ringH = 0;
-function ring(x, z, color, size = 6, sp = 1.6) { const r = rings[ringH]; ringH = (ringH + 1) % rings.length; r.position.x = x; r.position.z = z; r.material.color.set(color); r.userData = { t: 0, size, sp }; }
+const bands = [new THREE.RingGeometry(0.86, 1, 64), new THREE.RingGeometry(0.965, 1, 96)]; // wide waves get a thin line
+const rings = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(bands[0], light('#ffffff', 0)); m.rotation.x = -Math.PI / 2; m.position.y = 0.12; m.userData.t = 1; scene.add(m); return m; }); let ringH = 0;
+function ring(x, z, color, size = 6, sp = 1.6) { const r = rings[ringH]; ringH = (ringH + 1) % rings.length; r.geometry = bands[+(size > 12.5)]; r.position.x = x; r.position.z = z; r.material.color.set(color); r.userData = { t: 0, size, sp }; }
 // arrow to the next molecule you need, or to the nearest cell that needs you
 const arrow = (() => { const s = new THREE.Shape(); s.moveTo(1.1, 0); s.lineTo(-0.5, 0.75); s.lineTo(-0.15, 0); s.lineTo(-0.5, -0.75); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.18, bevelSize: 0.1, bevelThickness: 0.1, bevelSegments: 3 }), light('#ffffff', 0.85)); m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); g.visible = false; scene.add(g); return g; })();
 
@@ -340,6 +390,7 @@ for (const id of IDS) {
   const g = cellsG.scene.getObjectByName('cell_' + id); g.removeFromParent(); g.position.set(0, 0, 0); g.updateMatrixWorld(true);
   const skin = dressCell(id, CELLS[id].color, g); g.visible = id === 'ipsc'; body.add(g); rig[id] = { g, skin, low: new THREE.Box3().setFromObject(g).min.y };
 }
+const cloneCell = (id) => { const g = rig[id].g.clone(true), mats = []; g.visible = true; dressCell(id, CELLS[id].color, g); g.traverse((o) => o.isMesh && mats.push(o.material)); return { g, mats, low: rig[id].low }; };
 let morph = 1, morphTo = 'ipsc', shown = 'ipsc', sq = 0, sqv = 0, flash = 0, grow = 1;
 function setMorph(id) { morphTo = id; morph = 0; }
 
@@ -348,8 +399,9 @@ function commit(k) {
   const C = CELLS[k], first = !found.has(k); fate.cur = k; clearScores(); found.add(k); persist(); setMorph(k); if (!(k === 'hsc' && CELLS[fate.goal]?.from)) fate.goal = null;
   burst(P.x, 2.5, P.z, C.color, 44, 13); ring(P.x, P.z, C.color, 13); flash = 0.7;
   [0, 2, 4, 6].forEach((n, i) => Sound.tone(PENTA[n] * 0.5, 0.9, 'triangle', 0.12, i * 0.09));
-  note(C.name, C.fact, first ? 4600 : 3000);
+  note(C.name, C.fact, first ? 6000 : 4200, CITE.fact[k]);
   if (k === 'hsc') restock('hsc');
+  setGate(k); if (gate.at) setTimeout(() => { if (gate.id === k && !world && !warp) note('A gate opened', `Follow the arrow to the membrane: ${WORLDS[k].name}.`, 5200); }, first ? 6100 : 4300);
   if (first && found.size === IDS.length) setTimeout(() => note('You found all 14 cells', '', 6000), 5000);
   renderMe();
 }
@@ -363,17 +415,29 @@ function collect(m) {
   renderMe();
 }
 function reset(quiet) {
+  if (later(() => reset(quiet))) return;
+  if (world) return leave(() => { Object.assign(P, { x: 0, z: 9 }); revert(quiet); }); // back to the middle, where the molecules are
+  revert(quiet);
+}
+function revert(quiet) {
   if (fate.cur === 'ipsc' && !fate.s[leader()]) { sqv += 6; return; }
-  const was = fate.cur; fate.cur = 'ipsc'; clearScores(); if (stock !== 'ipsc') restock('ipsc');
+  const was = fate.cur; fate.cur = 'ipsc'; clearScores(); setGate(''); if (stock !== 'ipsc') restock('ipsc');
   if (was !== 'ipsc') { setMorph('ipsc'); burst(P.x, 2.5, P.z, CELLS.ipsc.color, 34, 10); ring(P.x, P.z, CELLS.ipsc.color, 10); Sound.tone(220, 1.1, 'triangle', 0.12, 0, 4); if (!quiet) note('Stem cell again', 'Reprogrammed with four factors.', 2600); }
   renderMe();
 }
 $('#reset').onclick = () => { fate.goal = null; reset(); canvas.focus(); };
 function setGoal(k) {
+  if (later(() => setGoal(k))) return;
+  if (world) return k === fate.cur ? null : leave(() => setGoal(k));
   if (k === fate.cur) return; fate.goal = null;
   if (k === 'ipsc') return reset();
   if (!(fate.cur === 'ipsc' || (fate.cur === 'hsc' && CELLS[k].from))) reset(true);
   fate.goal = k; renderMe(); note(CELLS[k].name, CELLS[k].from && fate.cur !== 'hsc' ? 'Collect SCF to become a blood stem cell first.' : `Collect ${CELLS[k].recipe}.`, 4200); canvas.focus();
+}
+function replay(id) { // straight into a world you finished before
+  if (later(() => replay(id))) return;
+  const go = () => { fate.goal = null; if (fate.cur !== id) commit(id); enter(id); };
+  world ? leave(go) : go();
 }
 const step = () => (!fate.goal ? null : CELLS[fate.goal].from && fate.cur === 'ipsc' ? 'hsc' : fate.goal);
 
@@ -392,7 +456,7 @@ function meet(c) { // you touch a target
 }
 const closest = (state, range) => targets.map((q) => neighbours[q.i]).filter((c) => c && c.state === state && !c.into && !c.tag).map((c) => [Math.hypot(c.hx + c.ox - P.x, c.hz + c.oz - P.z), c]).filter((a) => a[0] < range).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
 function act() {
-  if (cool > 0 || !started || warp) return;
+  if (cool > 0 || !started || warp || world) return;
   sqv -= 9; flash = 0.35; cool = 0.35; const c = CELLS[fate.cur].color;
   Sound.tone(150, 0.2, 'sine', 0.25, 0, 0.55);
   switch (fate.cur) {
@@ -407,30 +471,72 @@ function act() {
     default: ring(P.x, P.z, c, 5);
   }
 }
-$('#act').onclick = () => { act(); canvas.focus(); };
+$('#act').onclick = (e) => { if (!world) act(); else if (!e.detail) { press(true); press(false); } canvas.focus(); }; // in a world the button also knows holding down
+const press = (down) => { if (world && (!down || (!warp && !anyDialog()))) world.press?.(down); };
+$('#act').addEventListener('pointerdown', () => press(true)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('#act').addEventListener(n, () => press(false));
 
 // ───────────────────────── out through the membrane, in somewhere else
 let warp = null, lastWarp = null;
 const iris = $('#iris');
+const later = (fn) => { if (warp) warp.next = fn; return !!warp; }; // asked for something while the iris is closed: do it right after
+function warpTo(color, land) { // the iris closes, land() moves you, the iris opens again
+  if (warp) return;
+  warp = { t: 0, color, land, moved: false, next: null }; autopilot = null; steer = null; closeCard();
+  Sound.tone(700, 0.7, 'sine', 0.16, 0, 0.18); burst(P.x, 2, P.z, '#ffffff', 20, 9);
+}
+function landAt(s) { // at a landmark, with its card open
+  P.x = s.p.x; P.z = s.p.z + 9.6; if (Math.hypot(P.x, P.z) > WORLD_R - 6) P.z = s.p.z - 9.6; dismissed = null;
+}
 function escape() {
   if (warp) return;
   const pick = stations.filter((s) => s !== lastWarp), to = pick[Math.floor(Math.random() * pick.length)]; lastWarp = to;
-  warp = { t: 0, to, moved: false }; autopilot = null; steer = null; closeCard();
-  Sound.tone(700, 0.7, 'sine', 0.16, 0, 0.18); burst(P.x, 2, P.z, '#ffffff', 20, 9);
+  warpTo(to.p.color, () => landAt(to));
 }
+const crew = [player, fxI, arrow, ...rings]; // these come along into a world
+function setScene(s, me = true) { // the picture you see; you come along, or stay out of it
+  crew.forEach((o) => s.add(o)); view.scene = s; player.visible = me; cam.turn = 0; cam.snap = true;
+  fx.forEach((f, i) => { f.t = 0; fxI.setMatrixAt(i, _m.makeScale(0, 0, 0)); }); fxI.instanceMatrix.needsUpdate = true; rings.forEach((r) => (r.userData.t = 1)); s.userData.back?.resize(innerHeight * renderer.getPixelRatio(), camera.fov);
+}
+function stage(w) {
+  world = w; document.body.classList.toggle('inworld', !!w); if (!w) setScene(scene);
+  $('#note').classList.remove('on'); P.vx = P.vz = 0; autopilot = steer = null; keys.clear(); endCut();
+}
+function enter(id) {
+  if (later(() => enter(id)) || enter.busy) return;
+  const inside = () => warpTo(CELLS[id].color, () => { stage(worlds.open(id)); renderMe(); });
+  if (worlds.ready(id)) return inside();
+  enter.busy = true; worlds.load(id).then(() => { enter.busy = false; if (fate.cur === id && !world) inside(); }, () => { enter.busy = false; gate.armed = false; gate.wait = 8; note('This world did not load', 'Check your connection and swim in again.', 4200); });
+}
+function leave(then) { // back to the tissue, next to the gate
+  if (later(() => leave(then)) || !world) return;
+  warpTo(CELLS[fate.cur].color, () => {
+    gate.quiet = world.done; worlds.close(world); stage(null); const g = gate.at; if (g) { P.x = Math.cos(g.a) * (WORLD_R - 14); P.z = Math.sin(g.a) * (WORLD_R - 14); }
+    then?.(); renderMe();
+  });
+}
+$('#leave').onclick = () => { leave(); canvas.focus(); };
 function updateWarp(dt) {
   if (!warp) return;
   warp.t += dt; const OUT = reduced ? 0.05 : 0.6, HOLD = 0.15, IN = reduced ? 0.05 : 0.7, t = warp.t;
   let k = t < OUT ? 1 - t / OUT : t < OUT + HOLD ? 0 : (t - OUT - HOLD) / IN;
   grow = t < OUT ? Math.max(0.02, 1 - (t / OUT) ** 2) : t < OUT + HOLD ? 0.02 : Math.min(1, k * 1.15);
   if (t > OUT && !warp.moved) {
-    warp.moved = true; const s = warp.to.p, a = Math.atan2(s.z, s.x) + Math.PI; // land on the side facing the middle
-    P.x = s.x + Math.cos(a) * 0.01; P.z = s.z + 9.6; if (Math.hypot(P.x, P.z) > WORLD_R - 6) P.z = s.z - 9.6; P.vx = P.vz = 0; P.heading = -Math.PI / 2; dismissed = null; cam.look.set(P.x, 0.8, P.z);
-    Sound.tone(180, 0.7, 'sine', 0.16, 0, 4.5); ring(P.x, P.z, warp.to.p.color, 12);
+    warp.moved = true; warp.t = OUT; P.vx = P.vz = 0; P.heading = -Math.PI / 2; warp.land(); cam.look.set(P.x, 0.8, P.z);
+    Sound.tone(180, 0.7, 'sine', 0.16, 0, 4.5); ring(P.x, P.z, warp.color, 12);
   }
-  if (t > OUT + HOLD + IN) { warp = null; grow = 1; sqv = 7; iris.style.visibility = 'hidden'; burst(P.x, 2, P.z, lastWarp.p.color, 24, 10); return; }
+  if (t > OUT + HOLD + IN) { const { color, next } = warp; warp = null; grow = 1; sqv = 7; iris.style.visibility = 'hidden'; burst(P.x, 2, P.z, color, 24, 10); return next?.(); }
   _p.set(P.x, 1.6, P.z).project(camera); const R0 = Math.hypot(innerWidth, innerHeight) * 0.75 * k * k, x = (_p.x * 0.5 + 0.5) * innerWidth, y = (-_p.y * 0.5 + 0.5) * innerHeight;
   iris.style.visibility = 'visible'; iris.style.background = `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, transparent ${R0.toFixed(1)}px, #9b6bff ${(R0 + 2).toFixed(1)}px, ${INK} ${(R0 + 5).toFixed(1)}px)`;
+}
+
+// a soft cut between two scenes of a world: the picture dives in, goes dark and opens again
+let cut = null; const veil = $('#veil');
+const endCut = () => { if (cut) { cut = null; veil.style.opacity = 0; cam.push = 1; } };
+function updateCut(dt) {
+  if (!cut) return; cut.t += dt; const A = 0.34, B = 0.6;
+  if (cut.t < A) { const u = cut.t / A; veil.style.opacity = u; cam.push = 1 - 0.4 * u * u; return; }
+  if (cut.fn) { const fn = cut.fn; cut.fn = null; cut.t = A; fn(); }
+  const u = Math.min(1, (cut.t - A) / B); veil.style.opacity = 1 - u; cam.push = 1 + 0.35 * (1 - u) ** 3; if (u === 1) endCut();
 }
 
 // ───────────────────────── input
@@ -438,30 +544,34 @@ let steer = null, autopilot = null, pinch = null; const pointers = new Map();
 addEventListener('keydown', (e) => {
   if (anyDialog() || e.metaKey || e.ctrlKey || e.altKey || !started) return;
   const k = e.key.toLowerCase();
-  if (k === 'escape') { if (cardFor) { dismissed = cardFor; closeCard(); } return; }
-  if (e.target.closest?.('button,a,summary') && (k === ' ' || k === 'enter')) return;
-  if (k === ' ') { e.preventDefault(); if (!e.repeat) act(); return; }
+  if (k === 'escape') { if (world) leave(); else if (cardFor) { dismissed = cardFor; closeCard(); } return; }
+  if (e.target.closest?.('button,a,summary') && (k === ' ' || k === 'enter') && !(world && k === ' ' && e.target.id === 'act')) return;
+  if (world && !warp && world.key?.(k)) return e.preventDefault(); // letters of a word, or the heart rate
+  if (k === ' ') { e.preventDefault(); if (!e.repeat) world ? press(true) : act(); return; }
   if (k === 'r') { fate.goal = null; return reset(); }
   if (k.startsWith('arrow')) e.preventDefault();
   if (/^(arrow(up|down|left|right)|[wasd]|shift)$/.test(k)) { keys.add(k); if (k !== 'shift') autopilot = null; }
 });
-addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
+addEventListener('keyup', (e) => { keys.delete(e.key.toLowerCase()); if (e.key === ' ') press(false); }); addEventListener('blur', () => { keys.clear(); press(false); });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(UP, 0), hitV = V();
 const floorAt = (x, y) => { ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(ground, hitV); };
 canvas.addEventListener('pointerdown', (e) => {
   if (!started) return; canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); Sound.init();
+  if (world?.shot) { cam.grab = [e.clientX, e.clientY, 0]; return; } // in the story you turn the model
+  if (world?.hold) return press(true); // anywhere on the picture works
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.zoom }; steer = null; return; }
   const f = floorAt(e.clientX, e.clientY); if (f && Math.hypot(f.x - P.x, f.z - P.z + 1) < P.radius + 0.9) return act();
   steer = [e.clientX, e.clientY]; autopilot = null;
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (cam.grab && pointers.has(e.pointerId)) { const dx = e.clientX - cam.grab[0]; cam.grab[2] += Math.abs(dx) + Math.abs(e.clientY - cam.grab[1]); cam.grab[0] = e.clientX; cam.grab[1] = e.clientY; if (world?.shot?.turn) cam.turn -= dx * 0.007; return; }
   if (!pointers.has(e.pointerId)) return; pointers.set(e.pointerId, [e.clientX, e.clientY]);
   if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; cam.zoom = clamp(pinch.z * (pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))), 24, 90); } else if (steer) steer = [e.clientX, e.clientY];
 });
-const lift = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) steer = null; };
+const lift = (e) => { pointers.delete(e.pointerId); if (cam.grab) { const [x, y, far] = cam.grab; cam.grab = null; if (far < 8 && e.type === 'pointerup') world?.tap?.(x, y); return; } if (world) press(false); if (pointers.size < 2) pinch = null; if (!pointers.size) steer = null; };
 canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(e.deltaY * 0.0012), 24, 90); }, { passive: false });
-function swimTo(p) { autopilot = { x: p.x, z: p.z + 9.3, p }; dismissed = null; closeCard(); canvas.focus(); }
+function swimTo(p) { if (later(() => swimTo(p))) return; if (world) return leave(() => landAt(stations.find((s) => s.p === p))); autopilot = { x: p.x, z: p.z + 9.3, p }; dismissed = null; closeCard(); canvas.focus(); }
 
 // ───────────────────────── map
 const map = $('#map'), mx = map.getContext('2d');
@@ -473,6 +583,7 @@ function drawMap() {
   for (const st of stations) { dot(st.p.x, st.p.z, 4.6, st.p.color); if (!visited.has(st.p.id)) dot(st.p.x, st.p.z, 3, '#080a16'); }
   const g = step(); if (g) for (const m of mols) if (m.on && m.f.fx[g]) dot(m.x, m.z, 1.8, CELLS[g].color);
   const prey = CELLS[fate.cur].prey; if (prey) for (const c of closest(prey, 1e9)) dot(c.hx, c.hz, 2, prey === 'dying' ? '#fff' : STAIN.infected[0]);
+  if (gate.at && !gate.quiet) { const r = 5 + Math.sin(TIME.value * 3.6) * 1.5; dot(gate.at.x, gate.at.z, r, CELLS[gate.id].color); }
   const q = Math.min(1, (WORLD_R + 6) / Math.max(1, Math.hypot(P.x, P.z)));
   mx.save(); mx.translate(c + P.x * q * s, c + P.z * q * s); mx.rotate(-P.heading); mx.fillStyle = '#fff'; mx.beginPath(); mx.moveTo(8 * u, 0); mx.lineTo(-5 * u, 5 * u); mx.lineTo(-2.5 * u, 0); mx.lineTo(-5 * u, -5 * u); mx.fill(); mx.restore();
 }
@@ -483,54 +594,75 @@ map.addEventListener('click', (e) => {
 
 // ───────────────────────── camera
 const portrait = () => innerWidth / innerHeight < 0.8;
-const cam = { zoom: portrait() ? 58 : 46, d: 60, el: 0.62, look: V(0, 1, -4), sway: 0 };
-function resize() {
+const cam = { zoom: portrait() ? 58 : 46, d: 60, el: 0.62, look: V(0, 1, -4), sway: 0, turn: 0, push: 1, snap: false, grab: null };
+let sized = ''; // the window size the picture was last made for
+function resize() { sized = innerWidth + ' ' + innerHeight;
   renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); back.resize(innerHeight * renderer.getPixelRatio(), camera.fov); sizeMap();
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const b of [back, view.scene.userData.back]) b?.resize(innerHeight * renderer.getPixelRatio(), camera.fov); sizeMap();
 }
 addEventListener('resize', resize);
 
 // ───────────────────────── every frame
 const molLabel = document.createElement('div'); molLabel.className = 'pick'; $('#labels').append(molLabel);
 let frameN = 0, idle = 0, shear = 0; const tmp = V(), dummy = V();
-function screen(el, x, y, z, op, dy = -100) {
+function screen(el, x, y, z, op, dy = -100, keep = false) { // `keep` holds a label inside the window
   _p.set(x, y, z).project(camera); if (_p.z > 1 || op < 0.02) { if (el._o !== 0) { el.style.opacity = 0; el._o = 0; } return; }
-  el.style.opacity = op.toFixed(2); el._o = op; el.style.transform = `translate(${((_p.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((-_p.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%,${dy}%)`;
+  const half = keep ? el.offsetWidth / 2 + 8 : 0, sx = (_p.x * 0.5 + 0.5) * innerWidth; el.style.opacity = op.toFixed(2); el._o = op; el.style.transform = `translate(${(keep ? clamp(sx, half, innerWidth - half) : sx).toFixed(1)}px,${((-_p.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%,${dy}%)`;
+}
+function pointAt(want, color, t) {
+  arrow.visible = !!want && started && !warp; if (!want) return;
+  const a = Math.atan2(want.z - P.z, want.x - P.x), r = P.radius + 2.6 + Math.sin(t * 5) * 0.25; arrow.position.set(P.x + Math.cos(a) * r, 0.7, P.z + Math.sin(a) * r); arrow.rotation.y = -a; arrow.children[0].material.color.set(color);
 }
 function update(dt) {
-  const t = (TIME.value += dt), C = CELLS[fate.cur]; cool = Math.max(0, cool - dt); $('#act').classList.toggle('cool', cool > 0.36);
+  const t = (TIME.value += dt); swim(dt, t); drawMe(dt, t);
+  if (!world) tissue(dt, t); else if (!anyDialog()) world.update(dt, t); // an open dialog pauses a round
+  effects(dt, t); updateCut(dt); film(dt, t); updateWarp(dt);
+}
+function swim(dt, t) {
+  const C = CELLS[fate.cur]; cool = Math.max(0, cool - dt); $('#act').classList.toggle('cool', cool > 0.36);
   // steering
   let ix = 0, iz = 0, fast = keys.has('shift');
-  if (started && !anyDialog() && !warp) {
+  if (world?.hold) { const h = world.hold; P.vx = P.vz = 0; P.x = lerp(P.x, h.x, ease(5, dt)); P.z = lerp(P.z, h.z, ease(5, dt)); P.heading = angLerp(P.heading, h.h, ease(4, dt)); }
+  else if (started && !anyDialog() && !warp) {
     ix = (keys.has('d') || keys.has('arrowright')) - (keys.has('a') || keys.has('arrowleft')); iz = (keys.has('s') || keys.has('arrowdown')) - (keys.has('w') || keys.has('arrowup'));
     if (steer) { const f = floorAt(...steer); if (f) { const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz); if (d > 0.8) { const k = clamp(d / 6, 0, 1); ix = (dx / d) * k; iz = (dz / d) * k; if (d > 15) fast = true; } } }
     if (autopilot && !ix && !iz) {
       const dx = autopilot.x - P.x, dz = autopilot.z - P.z, d = Math.hypot(dx, dz);
       if (d < 1.6 || (autopilot.p && Math.hypot(autopilot.p.x - P.x, autopilot.p.z - P.z) < 9.9)) autopilot = null;
-      else { ix = dx / d; iz = dz / d; fast = d > 14; for (const s of stations) { const ax = P.x - s.p.x, az = P.z - s.p.z, q = Math.hypot(ax, az); if (s.p !== autopilot.p && q < 11 && ax * ix + az * iz < 0) { const side = Math.sign(ax * -iz + az * ix) || 1; ix += -iz * side * 1.3; iz += dx / d * side * 1.3; } } }
+      else { ix = dx / d; iz = dz / d; fast = d > 14; if (!world) for (const s of stations) { const ax = P.x - s.p.x, az = P.z - s.p.z, q = Math.hypot(ax, az); if (s.p !== autopilot.p && q < 11 && ax * ix + az * iz < 0) { const side = Math.sign(ax * -iz + az * ix) || 1; ix += -iz * side * 1.3; iz += dx / d * side * 1.3; } } }
     }
   }
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; } idle = il > 0.1 ? 0 : idle + dt;
-  let rr = Math.hypot(P.x, P.z); const thick = Math.abs(rr - WORLD_R) < 3.5 ? 0.62 : 1; // pushing through lipids is hard work
+  let rr = Math.hypot(P.x, P.z); const thick = !world && Math.abs(rr - WORLD_R) < 3.5 ? 0.62 : 1; // pushing through lipids is hard work
   const A = 78 * C.speed * (fast ? 1.75 : 1) * thick; P.vx += ix * A * dt; P.vz += iz * A * dt;
   const damp = Math.exp(-5.2 * dt); P.vx *= damp; P.vz *= damp; P.x += P.vx * dt; P.z += P.vz * dt; P.speed = Math.hypot(P.vx, P.vz);
-  if (P.speed > 0.8) P.heading = angLerp(P.heading, Math.atan2(-P.vz, P.vx), ease(8, dt)); else if (idle > 1.6 || !started) P.heading = angLerp(P.heading, -Math.PI / 2 + Math.sin(t * 0.5) * 0.35, ease(2, dt));
+  if (P.speed > 0.8) P.heading = angLerp(P.heading, Math.atan2(-P.vz, P.vx), ease(8, dt)); else if ((idle > 1.6 || !started) && !world?.hold) P.heading = angLerp(P.heading, -Math.PI / 2 + Math.sin(t * 0.5) * 0.35, ease(2, dt));
   if (P.speed > 20 && fate.cur === 'ipsc' && (keys.has('shift') || steer)) { push('endothelial', 5 * dt); if ((shear += dt) > 0.4) { shear = 0; renderMe(); } }
-  rr = Math.hypot(P.x, P.z); if (rr > ESCAPE_R && started) escape();
-  P.radius = lerp(P.radius, C.r, ease(5, dt));
+  P.radius = lerp(P.radius, C.r, ease(5, dt)); rr = Math.hypot(P.x, P.z);
+  if (world) {
+    if (rr > world.R - 3) { P.x *= (world.R - 3) / rr; P.z *= (world.R - 3) / rr; }
+    if (!world.hold) for (const s of world.solids) { const dx = P.x - s.x, dz = P.z - s.z, d = Math.hypot(dx, dz) || 0.01, min = s.r + P.radius * 0.8; if (d < min) { P.x += (dx / d) * (min - d); P.z += (dz / d) * (min - d); if (!s.q) s.flash = 0.45; s.q = 0.4; } }
+    return;
+  }
+  if (rr > ESCAPE_R && started) escape();
   for (const s of stations) { const dx = P.x - s.p.x, dz = P.z - s.p.z, d = Math.hypot(dx, dz) || 0.01, min = 6.3 + P.radius * 0.8; if (d < min) { P.x += (dx / d) * (min - d); P.z += (dz / d) * (min - d); } }
 
-  // your body
-  if (morph < 1) { morph = Math.min(1, morph + dt * 3.2); if (morph > 0.4 && shown !== morphTo) { rig[shown].g.visible = false; shown = morphTo; rig[shown].g.visible = true; sqv = 13; flash = 0.8; } }
+}
+function drawMe(dt, t) { // your body
+  const C = CELLS[fate.cur]; if (morph < 1) { morph = Math.min(1, morph + dt * 3.2); if (morph > 0.4 && shown !== morphTo) { rig[shown].g.visible = false; shown = morphTo; rig[shown].g.visible = true; sqv = 13; flash = 0.8; } }
   sqv += (-170 * sq - 11 * sqv) * dt; sq = clamp(sq + sqv * dt, -0.5, 0.6); flash *= Math.exp(-5 * dt);
-  const me = rig[shown], beat = shown === 'cardio' ? Math.max(0, Math.sin(t * 7)) ** 6 * 0.12 : 0, mk = (morph < 0.4 ? 1 - morph * 1.4 : 0.44 + (morph - 0.4) * 0.94) * grow, st = clamp(P.speed / 30, 0, 1) * 0.16, br = Math.sin(t * 2.2) * 0.015;
+  const me = rig[shown], beat = shown === 'cardio' ? (world ? world.beat || 0 : Math.max(0, Math.sin(t * 7)) ** 6) * 0.12 : 0, mk = (morph < 0.4 ? 1 - morph * 1.4 : 0.44 + (morph - 0.4) * 0.94) * grow, st = clamp(P.speed / 30, 0, 1) * 0.16, br = Math.sin(t * 2.2) * 0.015;
   player.position.set(P.x, 0, P.z); body.rotation.y = P.heading; body.scale.set(PS * mk * (1 - sq * 0.4 + st - beat), PS * mk * (1 + sq * 0.7 - st * 0.4 + br), PS * mk * (1 - sq * 0.4 - st * 0.5 + beat));
   body.position.y = -me.low * body.scale.y + 0.12 + Math.sin(t * 1.8) * 0.06; body.rotation.z = Math.sin(t * 9) * Math.min(0.05, P.speed * 0.002);
   me.skin.uniforms.uFlash.value = flash * 0.5; halo.material.uniforms.uC.value.lerp(_c.set(C.color), ease(6, dt)); halo.scale.setScalar(grow * (1 + flash * 0.5));
 
+}
+function tissue(dt, t) {
+  const C = CELLS[fate.cur];
   // neighbours make room
-  let moved = false;
+  let moved = false, tinted = false;
   neighbours.forEach((c, i) => {
+    if (c.glow) { c.glow = Math.max(0, c.glow - dt / FADE); tintNeighbour(i); tinted = true; }
     const dx = c.hx + c.ox - P.x, dz = c.hz + c.oz - P.z, min = P.radius + c.r * 0.88, d2 = dx * dx + dz * dz;
     if (c.into) { // swallowed
       c.into = Math.min(1, c.into + dt * 1.9); c.ox = lerp(c.ox, P.x - c.hx, ease(7, dt)); c.oz = lerp(c.oz, P.z - c.hz, ease(7, dt)); putNeighbour(i); moved = true;
@@ -538,7 +670,7 @@ function update(dt) {
     }
     if (d2 < min * min && !c.dead) {
       const d = Math.sqrt(d2) || 0.01, k = min - d; c.ox += (dx / d) * k * 0.7; c.oz += (dz / d) * k * 0.7; c.vx += (dx / d) * k * 3; c.vz += (dz / d) * k * 3; P.x -= (dx / d) * k * 0.22; P.z -= (dz / d) * k * 0.22;
-      if (!c.q) Sound.tone(R(280, 360), 0.08, 'sine', 0.025); c.q = 0.5;
+      if (!c.q) Sound.tone(R(280, 360), 0.08, 'sine', 0.025); c.q = 0.5; c.glow = 1;
       if (c.state) meet(c);
     }
     if (c.q) c.q = Math.max(0, c.q - dt);
@@ -548,7 +680,7 @@ function update(dt) {
       if (Math.abs(c.ox) + Math.abs(c.oz) + Math.abs(c.vx) + Math.abs(c.vz) < 0.004) c.ox = c.oz = c.vx = c.vz = 0; putNeighbour(i); moved = true;
     }
   });
-  if (moved) { nbI.dirty(); nuI.dirty(); }
+  if (moved || tinted) { nbI.dirty(tinted); nuI.dirty(tinted); }
   targets.forEach((q, s) => { // blebs swell and pinch off a dying cell
     if (q.i < 0 && (q.wait -= dt) <= 0) fallIll(q);
     const c = neighbours[q.i]; if (c?.tag && (c.tag -= dt) <= 0) { burst(c.hx, 1.4, c.hz, STAIN.tagged[0], 12, 7); clear(c); }
@@ -558,7 +690,7 @@ function update(dt) {
   updateLipids(dt);
   drift.forEach((d, i) => { d.a += (d.w / d.r) * dt * 2; bloodI.set(i, place(Math.cos(d.a) * d.r, d.y + Math.sin(t * 0.7 + d.p) * 0.4, Math.sin(d.a) * d.r, d.p + t * 0.2, d.s, Math.sin(t * 0.4 + d.p) * 0.9)); }); bloodI.dirty();
 
-  updateBeads(dt);
+  updateBeads(dt); updateGate(dt, t);
 
   // pickups
   let near = null, nd = 8, want = null, wd = 1e9; const g = step();
@@ -577,7 +709,8 @@ function update(dt) {
   if (job && jd < 13 && jd < nd + 4) { const n = job.state === 'dying' ? 'Dying cell' : 'Infected cell'; if (molLabel._n !== n) molLabel.textContent = molLabel._n = n; screen(molLabel, job.hx + job.ox, job.r * 1.5 + 0.6, job.hz + job.oz, 1); }
   else if (near && started) { if (molLabel._n !== near.f.name) molLabel.textContent = molLabel._n = near.f.name; screen(molLabel, near.x, 3, near.z, 1.4 - nd / 7); } else screen(molLabel, 0, 0, 0, 0);
   if (job && jd > 6) want = { x: job.hx, z: job.hz };
-  arrow.visible = !!want && started && !warp; if (want) { const a = Math.atan2(want.z - P.z, want.x - P.x), r = P.radius + 2.6 + Math.sin(t * 5) * 0.25; arrow.position.set(P.x + Math.cos(a) * r, 0.7, P.z + Math.sin(a) * r); arrow.rotation.y = -a; arrow.children[0].material.color.set(CELLS[g || fate.cur].color); }
+  if (!want && gate.at && !gate.quiet) want = gate.at;
+  pointAt(want, CELLS[g || fate.cur].color, t);
 
   // antibodies diffuse outward and stick to whatever infected cell they bump into
   shots.forEach((s, i) => {
@@ -599,29 +732,49 @@ function update(dt) {
   }
   if (started && !warp) { if (cd < 10.6) { if (dismissed !== close.p) openCard(close.p); } else if (cd > 13) { closeCard(); dismissed = null; } }
 
-  // effects
+}
+function effects(dt, t) {
+  if (world) pointAt(world.hold ? null : world.want, CELLS[fate.cur].color, t);
   for (let i = 0; i < FXN; i++) { const f = fx[i]; if (f.t <= 0) continue; f.t -= dt / f.d; f.vy -= 16 * dt; f.x += f.vx * dt; f.y = Math.max(0.15, f.y + f.vy * dt); f.z += f.vz * dt; f.vx *= 0.97; f.vz *= 0.97; fxI.setMatrixAt(i, place(f.x, f.y, f.z, 0, Math.max(0, f.s * Math.min(1, f.t * 2)))); } fxI.instanceMatrix.needsUpdate = true;
   for (const r of rings) { const u = r.userData; if (u.t >= 1) { r.visible = false; continue; } r.visible = true; u.t = Math.min(1, u.t + dt * u.sp); r.scale.setScalar(1 + (1 - (1 - u.t) ** 2) * u.size); r.material.opacity = (1 - u.t) * 0.75; }
   for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t += dt; if (p.t > 1.1) { p.el.remove(); pops.splice(i, 1); } else screen(p.el, p.x, 4 + p.t * 2.4, p.z, Math.min(1, (1.1 - p.t) * 3)); }
 
-  // camera: a low title shot of the name, then above and behind you
-  const titleD = Math.max(58, 74 / Math.max(0.42, camera.aspect)), k = ease(started ? 2.6 : 1.5, dt);
-  cam.d = lerp(cam.d, started ? cam.zoom : titleD, k); cam.el = lerp(cam.el, started ? 0.9 : 0.72, k); cam.sway = lerp(cam.sway, started || reduced ? 0 : Math.sin(t * 0.25) * 0.05, k);
-  dummy.set(started ? P.x + P.vx * 0.22 : 0, 0.8, started ? P.z + P.vz * 0.22 + (cardFor && innerWidth <= 640 ? cam.d * 0.14 : 0) : portrait() ? 2 : 0.5); cam.look.lerp(dummy, ease(started ? 5 : 2, dt));
-  camera.position.set(cam.look.x + Math.sin(cam.sway) * Math.cos(cam.el) * cam.d, cam.look.y + Math.sin(cam.el) * cam.d, cam.look.z + Math.cos(cam.sway) * Math.cos(cam.el) * cam.d); camera.lookAt(cam.look);
-  updateWarp(dt);
 }
+// the part of the screen that is free between the goal on top and the panel below, as fractions of the height
+const room = { mid: 0.4, size: 0.5, wait: 0 };
+function measure() { const H = innerHeight, a = $('#goal').getBoundingClientRect().bottom + 6, low = ['#tale', '#panel'].map($).find((e) => !e.hidden), small = innerWidth <= 830 && low?.id === 'tale', top = low?.getBoundingClientRect().top; if (small) $('#next').style.setProperty('--tale', H - top + 'px'); const b = low ? top - (small ? 74 : 6) : H - 120; room.mid = (a + b) / 2 / H; room.size = Math.max(0.2, (b - a) / H); }
+function film(dt, t) { // the camera: a low title shot of the name, then above and behind you; in a world it can frame a scene
+  const f = world?.focus, s = world?.shot || (f?.el ? f : null); if (world && (room.wait -= dt) <= 0) { room.wait = 0.25; measure(); }
+  if (s) { // a scene of the story: s.w by s.h around a point, in the free part of the screen
+    const k = cam.snap ? 1 : ease(s.k || 2.4, dt), up = (room.mid - 0.5) * 0.611; cam.snap = false;
+    cam.d = lerp(cam.d, Math.max(s.w / (0.611 * camera.aspect), s.h / (0.611 * room.size)), k); cam.el = lerp(cam.el, s.el ?? 0.5, k); cam.sway = lerp(cam.sway, (s.az || 0) + cam.turn + (reduced ? 0 : Math.sin(t * 0.4) * (s.drift ?? 0.07)), k);
+    const S = Math.sin(cam.el), C = Math.cos(cam.el), u = up * cam.d, D = cam.d * cam.push; cam.look.lerp(dummy.set(s.x - Math.sin(cam.sway) * S * u, s.y + C * u, s.z - Math.cos(cam.sway) * S * u), k);
+    camera.position.set(cam.look.x + Math.sin(cam.sway) * C * D, cam.look.y + S * D, cam.look.z + Math.cos(cam.sway) * C * D); return camera.lookAt(cam.look);
+  }
+  cam.snap = false;
+  const titleD = Math.max(58, 74 / Math.max(0.42, camera.aspect)), k = ease(started ? 2.6 : 1.5, dt);
+  cam.d = lerp(cam.d, f ? Math.max(36, f.w / (0.611 * camera.aspect), f.h / (0.78 * room.size)) : started ? cam.zoom : titleD, k); cam.el = lerp(cam.el, started ? 0.9 : 0.72, k); cam.sway = lerp(cam.sway, started || reduced ? 0 : Math.sin(t * 0.25) * 0.05, k);
+  if (f) dummy.set(f.x, 0.8, f.z + cam.d * 0.78 * (0.5 - room.mid));
+  else dummy.set(started ? P.x + P.vx * 0.22 : 0, 0.8, started ? P.z + P.vz * 0.22 + (world ? cam.d * 0.78 * (0.5 - room.mid) : cardFor && innerWidth <= 640 ? cam.d * 0.14 : 0) : portrait() ? 2 : 0.5); cam.look.lerp(dummy, ease(started ? 5 : 2, dt));
+  camera.position.set(cam.look.x + Math.sin(cam.sway) * Math.cos(cam.el) * cam.d, cam.look.y + Math.sin(cam.el) * cam.d, cam.look.z + Math.cos(cam.sway) * Math.cos(cam.el) * cam.d); camera.lookAt(cam.look);
+}
+
+// ───────────────────────── the cells' own worlds
+const worlds = makeWorlds({ WORLDS, WORDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R, V, TAU, clamp, lerp, ease, coarse, reduced, esc, $, cite: citeHTML, CITE, stain, light, disc, pool, backdrop, place, prop, bloodLook, cloneCell, burst, ring, screen, renderMe, scene: setScene, busy: () => !!warp || !!cut, cut: (fn) => { if (!cut) cut = { t: 0, fn }; }, measure: () => { room.wait = 0; },
+  kick: (v) => { sqv += v; }, flash: (v) => { flash = Math.max(flash, v); }, floor: floorAt, focus: () => canvas.focus(), leave: () => leave(),
+  visit: (id) => swimTo(PROJECTS.find((p) => p.id === id)), win: (id) => { const first = !won.has(id); won.add(id); persist(); return first; } });
 
 const drawFrame = () => composer.render();
 let last = 0, slowN = 0, slowT = 0;
 function frame(now) {
   const raw = (now - last) / 1000; last = now; frameN++;
   if (started && slowN >= 0 && raw < 0.5) { slowN++; slowT += raw; if (slowN === 120) { if (slowT / slowN > 0.021 && sharp) { sharp = false; resize(); } slowN = -1; } }
-  update(Math.min(0.05, raw)); if (frameN % 2) drawMap(); drawFrame(); requestAnimationFrame(frame);
+  if (sized !== innerWidth + ' ' + innerHeight) resize(); // some browsers skip the event
+  update(Math.min(0.05, raw)); if (frameN % 2 && !world) drawMap(); drawFrame(); requestAnimationFrame(frame);
 }
 function start() {
   if (started) return; started = true; document.body.classList.remove('title'); $('#intro').inert = true; Sound.init(); canvas.focus(); sqv = 9;
-  setTimeout(() => { if (!autopilot && !fate.goal) note(coarse ? 'Hold and drag to swim' : 'WASD or drag to swim', 'Pick up molecules to become another cell.', 4500); }, 900);
+  setTimeout(() => { if (!autopilot && !fate.goal && fate.cur === 'ipsc') note(coarse ? 'Hold and drag to swim' : 'WASD or drag to swim', 'Pick up molecules to become another cell.', 4500); }, 900);
 }
 
 neighbours.forEach((_, i) => { putNeighbour(i); tintNeighbour(i); }); nbI.dirty(true); nuI.dirty(true); targets.forEach(fallIll);
@@ -630,4 +783,4 @@ $('#play').textContent = 'Play'; $('#play').disabled = false; $('#play').onclick
 requestAnimationFrame((n) => { last = n; frame(n); });
 
 // for automated checks
-window.game = { P, fate, cam, stations, targets, closest, neighbours, mols, shots, keys, arrow, step, visited, found, pops, lipids, beads, Sound, rig, renderer, scene, composer, escape, commit, setGoal, reset, act, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, state: () => ({ warp: !!warp, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, done: { ...fate.done }, stock }), info: () => renderer.info.render };
+window.game = { P, fate, cam, gate, won, enter, leave, press, worlds, stations, targets, closest, neighbours, mols, shots, keys, arrow, step, visited, found, pops, lipids, beads, Sound, rig, renderer, scene, composer, escape, commit, setGoal, reset, act, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, world: () => world, state: () => ({ warp: !!warp, world: world?.id, phase: world?.phase, round: world?.round, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, done: { ...fate.done }, stock }), info: () => renderer.info.render };
