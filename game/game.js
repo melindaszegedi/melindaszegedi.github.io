@@ -487,7 +487,7 @@ function setScene(s, me = true) { // the picture you see; you come along, or sta
 function stage(w) {
   if (w) lesson.stop();
   world = w; document.body.classList.toggle('inworld', !!w); if (!w) setScene(scene);
-  $('#note').classList.remove('on'); P.vx = P.vz = 0; autopilot = steer = null; dropStick(); keys.clear(); endCut();
+  $('#note').classList.remove('on'); P.vx = P.vz = squeeze = 0; autopilot = steer = null; dropStick(); keys.clear(); endCut(); // out of the gap you are round again
 }
 function enter(id) {
   if (later(() => enter(id)) || enter.busy) return;
