@@ -10,9 +10,9 @@
 // A world file sets w.acts, w.home, w.update(dt, t) for the tissue, w.begin() to start the game, and w.press, w.key, w.sub for it.
 import * as THREE from 'three';
 
-const FILES = { cardio: () => import('./worlds/heart.js?v=9'), neuron: () => import('./worlds/brain.js?v=9'), chondro: () => import('./worlds/cartilage.js?v=7'), astrocyte: () => import('./worlds/capillary.js?v=9'),
-  macrophage: () => import('./worlds/macrophage.js?v=3'), neutrophil: () => import('./worlds/neutrophil.js?v=3'), dendritic: () => import('./worlds/dendritic.js?v=3'), tcell: () => import('./worlds/tcell.js?v=3'), nk: () => import('./worlds/nk.js?v=3'), bcell: () => import('./worlds/bcell.js?v=3'),
-  endothelial: () => import('./worlds/barrier.js?v=10'), entero: () => import('./worlds/gut.js?v=8'), hsc: () => import('./worlds/marrow.js?v=8') };
+const FILES = { cardio: () => import('./worlds/heart.js?v=10'), neuron: () => import('./worlds/brain.js?v=10'), chondro: () => import('./worlds/cartilage.js?v=8'), astrocyte: () => import('./worlds/capillary.js?v=10'),
+  macrophage: () => import('./worlds/macrophage.js?v=4'), neutrophil: () => import('./worlds/neutrophil.js?v=4'), dendritic: () => import('./worlds/dendritic.js?v=4'), tcell: () => import('./worlds/tcell.js?v=4'), nk: () => import('./worlds/nk.js?v=4'), bcell: () => import('./worlds/bcell.js?v=4'),
+  endothelial: () => import('./worlds/barrier.js?v=11'), entero: () => import('./worlds/gut.js?v=8'), hsc: () => import('./worlds/marrow.js?v=9') };
 
 export function makeWorlds(K) {
   const { $, P, Sound, PENTA, CELLS, WORLDS, R, V, TAU, clamp, lerp, ease, stain, place, esc } = K;

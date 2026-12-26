@@ -5,10 +5,10 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS } from './data.js?v=24';
-import { REFS, RECIPES, CITE } from './sources.js?v=9';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS } from './data.js?v=25';
+import { REFS, RECIPES, CITE } from './sources.js?v=10';
 import { Sound, PENTA } from './sound.js?v=3';
-import { makeWorlds } from './worlds.js?v=23';
+import { makeWorlds } from './worlds.js?v=24';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);
@@ -609,6 +609,7 @@ function screen(el, x, y, z, op, dy = -100, keep = false) { // `keep` holds a la
   _p.set(x, y, z).project(camera); if (_p.z > 1 || op < 0.02) { if (el._o !== 0) { el.style.opacity = 0; el._o = 0; } return; }
   const half = keep ? el.offsetWidth / 2 + 8 : 0, sx = (_p.x * 0.5 + 0.5) * innerWidth; el.style.opacity = op.toFixed(2); el._o = op; el.style.transform = `translate(${(keep ? clamp(sx, half, innerWidth - half) : sx).toFixed(1)}px,${((-_p.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%,${dy}%)`;
 }
+const point = (x, y, z) => { _p.set(x, y, z).project(camera); return [(_p.x * 0.5 + 0.5) * innerWidth, (-_p.y * 0.5 + 0.5) * innerHeight]; }; // where a place in the scene is on the screen, in pixels
 let aim = null; // where the arrow points. It turns, it does not jump
 function pointAt(want, color, t, dt) {
   arrow.visible = !!want && started && !warp; if (!want) return (aim = null);
@@ -761,7 +762,7 @@ function film(dt, t) { // the camera: a low title shot of the name, then above a
 }
 
 // ───────────────────────── the cells' own worlds
-const worlds = makeWorlds({ WORLDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R, V, TAU, clamp, lerp, ease, coarse, reduced, esc, $, cite: citeHTML, CITE, stain, light, disc, pool, backdrop, place, prop, bloodLook, cloneCell, burst, ring, screen, renderMe, scene: setScene, busy: () => !!warp || !!cut, cut: (fn) => { if (!cut) cut = { t: 0, fn }; }, measure: () => { room.wait = 0; },
+const worlds = makeWorlds({ WORLDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R, V, TAU, clamp, lerp, ease, coarse, reduced, esc, $, cite: citeHTML, CITE, stain, light, disc, pool, backdrop, place, prop, bloodLook, cloneCell, burst, ring, screen, point, renderMe, scene: setScene, busy: () => !!warp || !!cut, cut: (fn) => { if (!cut) cut = { t: 0, fn }; }, measure: () => { room.wait = 0; },
   kick: (v) => { sqv += v; }, flash: (v) => { flash = Math.max(flash, v); }, floor: floorAt, focus: () => canvas.focus(), leave: () => leave(),
   visit: (id) => swimTo(PROJECTS.find((p) => p.id === id)), win: (id) => { const first = !won.has(id); won.add(id); persist(); return first; } });
 

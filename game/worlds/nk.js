@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { liver, grow } from '../shapes.js?v=4';
 import { crowd, hex, step, stream, legend, chase, PIN } from './arena.js?v=2';
 import { swarm } from './bits.js?v=2';
-import { bodyCast, tricks, troupe } from './cast.js?v=1';
+import { bodyCast, tricks, troupe } from './cast.js?v=2';
 
 export default function (w, K, S) {
   const { P, Sound, PENTA, R, TAU, clamp, lerp, ease, stain } = K, { panel, tell, hint, buzz, scored, motes, pick } = S, { hypot, sin, cos, PI } = Math, L = w.labels;

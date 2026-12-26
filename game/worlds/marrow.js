@@ -1,7 +1,7 @@
 // The bone marrow: the bone, the cells of the niche, you, the way home after a transplant, the game "find a niche, then keep the blood going", then what happens when the supply fails.
 import * as THREE from 'three';
 import { pelvis, grow } from '../shapes.js?v=4';
-import { marrowCast } from './cast.js?v=1';
+import { marrowCast } from './cast.js?v=2';
 import { crowd, hex, tinted } from './arena.js?v=2';
 import { swarm, flow, bars, tag, step } from './bits.js?v=2';
 

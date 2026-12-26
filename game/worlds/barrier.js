@@ -1,8 +1,8 @@
 // The blood-brain barrier: the brain and its vessels, the cells around the wall, you in the wall, one delivery step by step, the game at the size of molecules, then what happens when the wall fails.
 import * as THREE from 'three';
 import { grow } from '../shapes.js?v=4';
-import { cortex } from './brain.js?v=9';
-import { brainCast } from './cast.js?v=1';
+import { cortex } from './brain.js?v=10';
+import { brainCast } from './cast.js?v=2';
 import { tinted } from './arena.js?v=2';
 import { swarm, flow, membrane, bars, step, tag } from './bits.js?v=2';
 

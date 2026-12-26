@@ -1,8 +1,8 @@
 // The brain's capillaries: the vessels, the cells around one, you with your feet on it, one busy moment step by step, the potassium game, then what goes wrong.
 import * as THREE from 'three';
 import { grow } from '../shapes.js?v=4';
-import { cortex } from './brain.js?v=9';
-import { brainCast } from './cast.js?v=1';
+import { cortex } from './brain.js?v=10';
+import { brainCast } from './cast.js?v=2';
 import { flow as stream } from './bits.js?v=2';
 import { flock } from './arena.js?v=2';
 

@@ -1,7 +1,7 @@
 // The infected lung: the bone marrow, its cells, you, everything you do step by step, a battle with three weapons (stop, swallow, net), then what happens when one is missing.
 import * as THREE from 'three';
 import { femur, grow } from '../shapes.js?v=4';
-import { marrowCast } from './cast.js?v=1';
+import { marrowCast } from './cast.js?v=2';
 import { crowd, hex, step, stream, bar, flock } from './arena.js?v=2';
 
 export default function (w, K, S) {
