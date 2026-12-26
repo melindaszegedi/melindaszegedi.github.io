@@ -1,8 +1,8 @@
 // The brain's capillaries: the vessels, the cells around one, you with your feet on it, one busy moment step by step, the potassium game, then what goes wrong.
 import * as THREE from 'three';
 import { grow } from '../shapes.js?v=4';
-import { cortex } from './brain.js?v=9';
-import { brainCast } from './cast.js?v=1';
+import { cortex } from './brain.js?v=11';
+import { brainCast } from './cast.js?v=2';
 import { flow as stream } from './bits.js?v=2';
 import { flock } from './arena.js?v=2';
 
@@ -33,7 +33,7 @@ export default function (w, K, S) {
   let wide = 1, wideTo = 1, speed = 1, speedTo = 1, run = 0, wet = 0, leaky = 0, kNow = REST, shot = 0, turn = 0, rate = 0, k = REST;
 
   // ───────────────────────── you, up close
-  const you = { name: w.parts[2], steps: true, shot: { x: 0, y: 1.8, z: 0.4, w: 17, h: 12.5, el: 0.82 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); wideTo = speedTo = 1; k = REST; } };
+  const you = { name: w.parts[2], shot: { x: 0, y: 1.8, z: 0.4, w: 17, h: 12.5, el: 0.82 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); wideTo = speedTo = 1; k = REST; } };
   Object.assign(you.items[0], { at: () => [5.4, 5.6, 3.4] }); Object.assign(you.items[1], { at: () => [-5.4, 5.6, 3.4] }); Object.assign(you.items[2], { at: () => [-5.2, 2, HZ - 0.4] }); Object.assign(you.items[3], { at: () => [5.4, 2, HZ - 0.4] });
 
   // ───────────────────────── one busy moment: the neurons fire, you clean up, recycle and call for blood. Without you the barrier leaks
@@ -134,7 +134,7 @@ export default function (w, K, S) {
   }
 
   // ───────────────────────── health and disease
-  let mode = '', age = 0, gone = false, hurt = 0; const cases = { name: w.parts[5], steps: true, flow: true, shot: { x: 0, y: 1, z: -5, w: 40, h: 25, el: 0.86, drift: 0.02 }, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = hurt = 0; gone = false; front = key === 'migraine' ? -26 : 99; k = REST; nerves.forEach((o) => (o.hit = 0)); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; hurt = 0; front = 99; k = REST; nerves.forEach((o) => { o.dim = o.hit = 0; }); holders.forEach((o) => (o.dim = 0)); } };
+  let mode = '', age = 0, gone = false, hurt = 0; const cases = { name: w.parts[5], flow: true, shot: { x: 0, y: 1, z: -5, w: 40, h: 25, el: 0.86, drift: 0.02 }, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = hurt = 0; gone = false; front = key === 'migraine' ? -26 : 99; k = REST; nerves.forEach((o) => (o.hit = 0)); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; hurt = 0; front = 99; k = REST; nerves.forEach((o) => { o.dim = o.hit = 0; }); holders.forEach((o) => (o.dim = 0)); } };
   cases.items.find((q) => q.key === 'nmo').press = () => { gone = true; age = 0; chime(1); K.ring(0, 2.6, '#7af0ff', 9, 0.9); K.burst(0, 5, 3, '#ff4d62', 30, 12); };
   cases.items.find((q) => q.key === 'stroke').press = () => { gone = true; age = 0; chime(1); K.burst(clot.position.x, 3, VZ, '#ff5470', 30, 12); };
   function sick(dt, t) {

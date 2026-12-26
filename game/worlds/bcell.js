@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { lymphnode, grow } from '../shapes.js?v=4';
 import { crowd, hex, step, stream, flock, chase, tinted, PIN } from './arena.js?v=2';
 import { swarm } from './bits.js?v=2';
-import { bodyCast, tricks, troupe } from './cast.js?v=1';
+import { bodyCast, tricks, troupe } from './cast.js?v=2';
 
 export default function (w, K, S) {
   const { P, Sound, PENTA, R, TAU, clamp, lerp, ease, stain } = K, { panel, tell, hint, verb, buzz, scored, motes, pick } = S, { hypot, sin, cos, PI } = Math, VIRUS = '#ff5c7a', PART = '#ffe14f';
@@ -35,7 +35,7 @@ export default function (w, K, S) {
   const catchIt = stream(K, S, w.scene, 22, PART, { speed: 0.35, wide: 1.4, size: 0.2 }), sparks = stream(K, S, w.scene, 26, '#ffffff', { speed: 0.7, r0: 0.1, r1: 1, from: [0, 1.9, 0], size: 0.11 }), help = stream(K, S, w.scene, 24, '#5dffa0', { speed: 0.6, wide: 1 }), bits = stream(K, S, w.scene, 12, PIN.mhc, { speed: 0.05, r0: 1.9, r1: 2.1, from: [0, 1.5, 0], size: 0.18 });
 
   // ───────────────────────── you, up close
-  const you = { name: w.parts[2], steps: true, shot: { x: 0, y: 1, z: 0, w: 12, h: 8.4, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); hideKin(); }, leave() { rimTo = 0; sparks.on = bits.on = 0; } };
+  const you = { name: w.parts[2], shot: { x: 0, y: 1, z: 0, w: 12, h: 8.4, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); hideKin(); }, leave() { rimTo = 0; sparks.on = bits.on = 0; } };
   Object.assign(you.items[0], { at: () => [4, 1, 1.8] }); Object.assign(you.items[1], { at: () => [0, 2, -3.4] }); Object.assign(you.items[2], { at: () => [-3.8, 1.5, 1] });
 
   // ───────────────────────── one antibody, step by step
@@ -145,7 +145,7 @@ export default function (w, K, S) {
   // ───────────────────────── health and disease
   const cars = [[-15, -8], [-16, 6], [-6, -13], [-5, 14]].map(([x, z]) => Object.assign(S.cell(w.scene, tinted(K, 'tcell', '#8fa0ff')(), x, z, 0, 1.5), { x0: x, z0: z, seen: false, show: 0 }));
   const clumps = flock(K, w.scene, 60, '#ffd75e', (i, t, q) => { const c = C.list[i % Math.max(1, C.list.length)]; if (!c || mode !== 'lupus') { q.s = 0; return; } const a = i * 2.4 + t * 0.1, k = clamp(age / 5 - (i % 7) * 0.08, 0, 1), r = lerp(12, 2.4 + (i % 3) * 0.5, k); q.x = c.x + cos(a) * r; q.z = c.z + sin(a) * r; q.y = 2.4; q.a = PI - a; q.s = Math.min(1, age); }, 1.15), dust = motes(w.scene, 46, '#ff3050', (i, t, q) => { const c = C.list[i % Math.max(1, C.list.length)], a = i * 1.9; if (!c || mode !== 'lupus') { q.s = 0; return; } const k = clamp(age / 5, 0, 1); q.x = c.x + cos(a) * 2.7; q.z = c.z + sin(a) * 2.7; q.y = 2.7; q.s = k; }, 0.24);
-  const cases = { name: w.parts[5], steps: true, flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = tick = 0; open = false; still(); X.send(true); setup(); } })), enter() { w.reveal(false, true); }, leave() { mode = ''; still(); X.send(true); pourTo = 0; C.clear(); hideKin(); cars.forEach((m) => (m.seen = false)); } };
+  const cases = { name: w.parts[5], flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = tick = 0; open = false; still(); X.send(true); setup(); } })), enter() { w.reveal(false, true); }, leave() { mode = ''; still(); X.send(true); pourTo = 0; C.clear(); hideKin(); cars.forEach((m) => (m.seen = false)); } };
   const pressed = (k, fn) => (cases.items.find((q) => q.key === k).press = fn), names = { ms: [['Myelin', '#fff3dc', () => [-17, 0, 14]], ['Antibodies', '#ffd75e', () => (open && age > 3 ? null : [15.6, 2, -4.4])], ['B cells', '#ffb52e', () => (open && age > 3 ? null : [-12, 2, -13])], ['Ocrelizumab', '#ffffff', () => (open && age < 4 ? [8, 2, -13] : null)]] }; cases.items.forEach((it) => (it.tags = names[it.key]));
   pressed('ms', () => { open = true; age = 0; K.ring(0, -9, '#ffffff', 26, 0.8); }); pressed('lymphoma', () => { open = true; age = 0; cars.forEach((m) => { m.seen = true; m.show = 0; m.x = m.x0; m.z = m.z0; m.t = null; m.flash = 1; }); K.ring(0, 0, '#8fa0ff', 26, 0.8); }); pressed('xla', () => { open = true; age = 0; pourTo = 1; K.ring(0, 0, '#ffd75e', 26, 0.8); });
   function setup() {

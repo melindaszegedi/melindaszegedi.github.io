@@ -1,7 +1,7 @@
 // The bone marrow: the bone, the cells of the niche, you, the way home after a transplant, the game "find a niche, then keep the blood going", then what happens when the supply fails.
 import * as THREE from 'three';
 import { pelvis, grow } from '../shapes.js?v=4';
-import { marrowCast } from './cast.js?v=1';
+import { marrowCast } from './cast.js?v=2';
 import { crowd, hex, tinted } from './arena.js?v=2';
 import { swarm, flow, bars, tag, step } from './bits.js?v=2';
 
@@ -51,7 +51,7 @@ export default function (w, K, S) {
 
   // ───────────────────────── you, up close
   const NEAR = { x: 0, y: 1.2, z: 0.4, w: 12, h: 8.4, el: 0.85, drift: 0.03 }, MID = { x: 0, y: 1, z: -2.6, w: 23, h: 15, el: 0.88, drift: 0.02 }, WIDE = { x: 0, y: 1, z: -1.6, w: 36, h: 24, el: 0.92, drift: 0.02 };
-  const you = { name: w.parts[2], steps: true, shot: NEAR, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { wipe(); whole(); w.reveal(false, true); C.clear(); } }, future = [[4.4, -1.6], [4.9, 1.4], [3.4, 3.6]];
+  const you = { name: w.parts[2], shot: NEAR, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { wipe(); whole(); w.reveal(false, true); C.clear(); } }, future = [[4.4, -1.6], [4.9, 1.4], [3.4, 3.6]];
   Object.assign(you.items[0], { at: () => [-3.3, 1.8, -1.6] }); Object.assign(you.items[1], { at: () => [0, 1, 3.7] }); Object.assign(you.items[2], { at: () => [4.6, 2, -2.6] }); Object.assign(you.items[3], { at: () => [3.5, 1.4, 1.9] });
   const kinds = [0, 1, 2].map((k) => { const m = k ? new THREE.Mesh(k === 1 ? new THREE.SphereGeometry(0.42, 16, 12).scale(1, 0.5, 1) : new THREE.IcosahedronGeometry(0.78, 3), stain(TINT[k], { fill: 0.25, rim: 1, wob: k === 2 ? 0.12 : 0 })) : new THREE.Mesh(K.prop('prop_rbc')[0].geometry, stain(TINT[0], { solid: true, fill: 0.25, rim: 0.9 })); m.v = 0; w.scene.add(m); return m; });
 
@@ -151,7 +151,7 @@ export default function (w, K, S) {
   // ───────────────────────── health and disease
   let fatTo = 0; const raid = Array.from({ length: 5 }, (_, i) => { const o = S.cell(w.scene, tinted(K, 'tcell', '#8fa0ff')(), 0, 0, 0, 0.95); o.seen = false; o.show = 0; o.g.visible = false; o.a = i * 1.26; return o; }), FAT = [[-7.2, -3, 2.3], [7.2, -2.8, 2.5], [-8.4, 3.4, 2.6], [8.2, 3.6, 2.4], [0.2, 6.4, 2.4], [-11, 9, 2.6], [11, 9.4, 2.4], [-3.6, 2.6, 1.6], [3.8, 2.4, 1.7], [-13, 0.2, 2.2], [12.6, 0.2, 2.1]];
   const fat = FAT.map(([x, z, r], i) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 4), stain('#ffe9b0', { fill: 0.05, rim: 1, pow: 2.3 })); m.position.set(x, r * 0.7, z); m.scale.setScalar(0); m.r = r; m.d = i * 0.3; w.scene.add(m); return m; }), odd = new THREE.Color('#ff4fc3'), plate = new THREE.Color(TINT[1]), donor = new THREE.Color(SCF);
-  const cases = { name: w.parts[5], steps: true, flow: true, shot: WIDE, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; due = 0.3; open = false; wipe(); whole(); rings.forEach((d) => (d.to = 1)); pool.forEach((o) => { o.odd = 0; o.gift = 0; }); raid.forEach((o, i) => { o.seen = key === 'aplastic'; o.show = 0; o.x = -9 + i * 4.4; o.z = VZ + 3.6; }); } })), enter() { fill(); w.reveal(true, true); }, leave() { mode = ''; raid.forEach((o) => (o.seen = false)); wipe(); whole(); } };
+  const cases = { name: w.parts[5], flow: true, shot: WIDE, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; due = 0.3; open = false; wipe(); whole(); rings.forEach((d) => (d.to = 1)); pool.forEach((o) => { o.odd = 0; o.gift = 0; }); raid.forEach((o, i) => { o.seen = key === 'aplastic'; o.show = 0; o.x = -9 + i * 4.4; o.z = VZ + 3.6; }); } })), enter() { fill(); w.reveal(true, true); }, leave() { mode = ''; raid.forEach((o) => (o.seen = false)); wipe(); whole(); } };
   const pressed = (k, fn) => (cases.items.find((q) => q.key === k).press = fn); pressed('aplastic', () => { open = true; age = 0; chime(1); pool.forEach((o, i) => { o.gift = 1; o.x = -12 + i * 5; o.z = VZ; o.seen = false; o.show = 0; }); }); pressed('sickle', () => { open = true; age = 0; chime(1); pool.forEach((o) => { o.flash = 1.6; K.ring(o.x, o.z, '#ffffff', 5); }); }); pressed('aml', () => { open = true; age = 0; chime(1); blasts.forEach((b) => K.burst(b.x, 2, b.z, GENES[0], 6, 6)); });
   function sick(dt, t) {
     age += dt; bendTo = mode === 'sickle' ? (open ? 1 - step(1.5, 5, age) : 1) : 0; clog = mode === 'sickle' && !open ? 1 : 0; fatTo = mode === 'aplastic' ? (open ? 0 : 1) : 0; C.list.forEach((c, i) => (c.seen = !(fatTo && i % 4 && age > 1 + i * 0.12)));

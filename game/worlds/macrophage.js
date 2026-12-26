@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { lungs, grow } from '../shapes.js?v=4';
 import { crowd, hex, step, stream, bar, gifts, chase, flock, PIN } from './arena.js?v=2';
 import { swarm } from './bits.js?v=2';
-import { bodyCast, tricks, troupe } from './cast.js?v=1';
+import { bodyCast, tricks, troupe } from './cast.js?v=2';
 
 export default function (w, K, S) {
   const { P, Sound, PENTA, R, TAU, clamp, lerp, ease, stain, place } = K, { panel, tell, hint, verb, buzz, scored, motes, pick } = S, { hypot, sin, cos, PI } = Math;
@@ -43,7 +43,7 @@ export default function (w, K, S) {
 
   // ───────────────────────── you, up close
   const rim = stream(K, S, w.scene, 34, '#4aa8ff', { speed: 0.05, r0: 3, r1: 3.3, from: [0, 1.7, 0], size: 0.15 }), prey = { t: 0 };
-  const you = { name: w.parts[2], steps: true, shot: { x: 0, y: 1.2, z: 0, w: 15, h: 10.5, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text, on() { prey.t = 0; } })), enter() { w.reveal(false); C.clear(); }, leave() { C.clear(); rim.on = acid.on = 0; } };
+  const you = { name: w.parts[2], shot: { x: 0, y: 1.2, z: 0, w: 15, h: 10.5, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text, on() { prey.t = 0; } })), enter() { w.reveal(false); C.clear(); }, leave() { C.clear(); rim.on = acid.on = 0; } };
   Object.assign(you.items[0], { at: () => [4.6, 1.8, -2.6] }); Object.assign(you.items[1], { at: () => [-4.8, 1.8, -1.6] }); Object.assign(you.items[2], { at: () => [0.4, 1.8, 4.6] });
 
   // ───────────────────────── everything you do, step by step
@@ -121,7 +121,7 @@ export default function (w, K, S) {
   }
 
   // ───────────────────────── health and disease
-  let mode = '', age = 0, open = false; const WALL = { x: 9, z: 0 }, cases = { name: w.parts[5], steps: true, flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; open = false; wait = 0.5; meals.length = 0; still(); T.send(true); lay(); mates.forEach((m) => { m.t = null; m.x = m.x0; m.z = m.z0; m.seen = key !== 'tb'; }); set(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; flood = 0; still(); T.send(true); meals.length = 0; C.clear(); mates.forEach((m) => (m.dim = 0)); } };
+  let mode = '', age = 0, open = false; const WALL = { x: 9, z: 0 }, cases = { name: w.parts[5], flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; open = false; wait = 0.5; meals.length = 0; still(); T.send(true); lay(); mates.forEach((m) => { m.t = null; m.x = m.x0; m.z = m.z0; m.seen = key !== 'tb'; }); set(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; flood = 0; still(); T.send(true); meals.length = 0; C.clear(); mates.forEach((m) => (m.dim = 0)); } };
   const pressed = (k, fn) => (cases.items.find((q) => q.key === k).press = () => { open = true; age = 0; fn(); }); pressed('pap', () => K.ring(0, 0, '#7ad7ff', 26, 0.8)); pressed('tb', () => K.ring(WALL.x, WALL.z, '#ffffff', 12, 0.8)); pressed('ipf', () => K.ring(0, 0, '#ffffff', 26, 0.8));
   pressed('cancer', () => { open = true; age = 0; C.list.forEach((c) => { if (c.look === 'tumour') { c.pins = { ab: 1.2, ps: 0.8 }; c.flash = 1; c.soft = Math.random() < 0.5; } }); K.ring(0, 0, '#ffffff', 26, 0.8); });
   function set() {

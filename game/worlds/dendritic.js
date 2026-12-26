@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { lymphnode, grow } from '../shapes.js?v=4';
 import { crowd, hex, step, stream, flock } from './arena.js?v=2';
 import { swarm } from './bits.js?v=2';
-import { bodyCast, tricks, troupe } from './cast.js?v=1';
+import { bodyCast, tricks, troupe } from './cast.js?v=2';
 
 export default function (w, K, S) {
   const { P, Sound, PENTA, R, TAU, clamp, lerp, ease, stain, place } = K, { panel, tell, hint, verb, buzz, scored, motes, pick } = S, { hypot, sin, cos, PI } = Math, VIRUS = '#ffe14f';
@@ -37,7 +37,7 @@ export default function (w, K, S) {
   function divide(dt) { if (!clones) return; clones.t += dt; const { t, n, x, z } = clones, have = Math.min(n, Math.round(2 ** (t * 2.1)) - 1); kids.forEach((k, i) => { k.seen = i < have && t < 5; if (!k.seen) return; const a = i * 2.39996, r = 2 + Math.sqrt(i + 1) * 1.9 + Math.max(0, t - 2.6) * 14; k.x = lerp(k.x, x + cos(a) * r, ease(4, dt)); k.z = lerp(k.z, z + sin(a) * r, ease(4, dt)); k.lit = 0.18; }); if (t > 6) clones = null; }
 
   // ───────────────────────── you, up close
-  const you = { name: w.parts[2], steps: true, shot: { x: 0, y: 1, z: 0, w: 15, h: 10.5, el: 0.82 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); show(0); }, leave() { carryTo = 0; germ.on = 0; } };
+  const you = { name: w.parts[2], shot: { x: 0, y: 1, z: 0, w: 15, h: 10.5, el: 0.82 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); show(0); }, leave() { carryTo = 0; germ.on = 0; } };
   Object.assign(you.items[0], { at: () => [4.9, 1.6, -1.8] }); Object.assign(you.items[1], { at: () => [-4.8, 1.8, -1.6] }); Object.assign(you.items[2], { at: () => [0.4, 1.8, 4.8] });
 
   // ───────────────────────── one message, step by step
@@ -132,7 +132,7 @@ export default function (w, K, S) {
 
   // ───────────────────────── health and disease
   const wall = Array.from({ length: 14 }, (_, i) => i), pollen = motes(w.scene, 30, '#ffb52e', (i, t, q) => { const v = (t * 0.12 + i * 0.7549) % 1, a = i * 2.4; q.x = cos(a) * lerp(20, 2.6, v); q.z = sin(a) * lerp(15, 2, v); q.y = 1.6 + sin(t + i) * 0.4; q.s = dusty * Math.min(1, v * 6, (1 - v) * 6); }, 0.36); let dusty = 0, beat = 0;
-  const cases = { name: w.parts[5], steps: true, flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; given = false; setup(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; w.away = false; still(); X.send(true); carryTo = loadedTo = 0; talk.on = 0; clones = null; kids.forEach((k) => (k.seen = false)); C.clear(); T.forEach((o) => { o.lit = o.dim = 0; }); } };
+  const cases = { name: w.parts[5], flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; given = false; setup(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; w.away = false; still(); X.send(true); carryTo = loadedTo = 0; talk.on = 0; clones = null; kids.forEach((k) => (k.seen = false)); C.clear(); T.forEach((o) => { o.lit = o.dim = 0; }); } };
   const pressed = (k, fn) => (cases.items.find((q) => q.key === k).press = () => { given = true; age = 0; fn(); }); pressed('cancer', () => { loadedTo = 1; carryTo = 1; K.flash(1); K.ring(P.x, P.z, w.color, 20, 0.8); }); pressed('psoriasis', () => K.ring(P.x, P.z, '#ffffff', 26, 0.8));
   const names = { psoriasis: [['Th17 cells', '#ff8f5c', () => [-12.6, 2.4, -4.4]], ['Skin cells', '#ffffff', () => [16, 2.4, 6.4]]], gata2: [['Waiting T cells', '#8fa0ff', () => [0, 2.4, -7]], ['Microbes', VIRUS, () => [-13, 2, 3]]] }; cases.items.forEach((it) => (it.tags = names[it.key]));
   const skin = (n) => { for (let i = C.list.length; i < n; i++) { const row = Math.floor(i / 9); C.add({ x: -17.6 + (i % 9) * 4.4 + (row % 2) * 1.6, z: 10.4 - row * 3.3, r: 2, look: 'well', pins: {} }).flash = 1; } };

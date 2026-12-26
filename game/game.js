@@ -5,10 +5,13 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS } from './data.js?v=24';
-import { REFS, RECIPES, CITE } from './sources.js?v=9';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS } from './data.js?v=26';
+import { REFS, RECIPES, CITE } from './sources.js?v=11';
 import { Sound, PENTA } from './sound.js?v=3';
-import { makeWorlds } from './worlds.js?v=23';
+import { makeWorlds } from './worlds.js?v=25';
+import { makeWall, makeSignal, turnTo } from './wall.js?v=1';
+import { makeLesson } from './lesson.js?v=1';
+import { makeParty } from './party.js?v=1';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);
@@ -22,8 +25,7 @@ const R = (a, b) => a + rng() * (b - a);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
 
-const WORLD_R = 90;           // radius of the big cell membrane
-const ESCAPE_R = WORLD_R + 9; // this far out, you get teleported
+const WORLD_R = 90;           // radius of the wall of cells around the tissue
 const PS = 1.6;               // the player is this much bigger than its neighbours
 const GLOW = 1.5, FADE = 1.5; // cells you bump into light up this much, for this many seconds
 const IDS = Object.keys(CELLS), IMMUNE = IDS.filter((k) => CELLS[k].from);
@@ -36,11 +38,11 @@ const IDS = Object.keys(CELLS), IMMUNE = IDS.filter((k) => CELLS[k].from);
   }
 }
 
-const KEY = 'ms-organoid-v1';
+const KEY = 'ms-organoid-v1'; let lesson, party; // made further down
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-const visited = new Set((saved.visited || []).filter((id) => PROJECTS.some((p) => p.id === id))), found = new Set((saved.found || []).filter((k) => CELLS[k])), won = new Set((saved.worlds || []).filter((k) => WORLDS[k]));
+const visited = new Set((saved.visited || []).filter((id) => PROJECTS.some((p) => p.id === id))), found = new Set((saved.found || []).filter((k) => CELLS[k])), won = new Set((saved.worlds || []).filter((k) => WORLDS[k])), played = new Set([...won, ...(saved.played || []).filter((k) => WORLDS[k])]); // won: the whole story, played: the game in it
 found.add('ipsc');
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ visited: [...visited], found: [...found], worlds: [...won] })); } catch {} };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ visited: [...visited], found: [...found], worlds: [...won], played: [...played], taught: lesson?.taught, invited: party?.invited, cheered: party?.cheered })); } catch {} };
 
 // ───────────────────────── interface
 let started = false, cardFor = null, dismissed = null, noteT = 0, world = null; // world: the one you are in, or null in the tissue
@@ -86,10 +88,10 @@ function renderMe() {
   document.documentElement.style.setProperty('--c', pct ? CELLS[top].color : C.color);
   $('#face .p').style.strokeDasharray = `${open ? pct : 100} 100`;
   const goal = fate.goal && fate.goal !== fate.cur ? CELLS[fate.goal].name : '';
-  $('#sub').textContent = world ? world.sub() : goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${inLine(top)}` : C.prey ? `${fate.done[fate.cur] || 0} ${C.did}` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : WORLDS[fate.cur] && !gate.quiet ? `Gate: ${WORLDS[fate.cur].name}` : `${visited.size} of ${PROJECTS.length} found`;
+  $('#sub').textContent = world ? world.sub() : goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${inLine(top)}` : C.prey && gate.quiet ? `${fate.done[fate.cur] || 0} ${C.did}` : gate.at && !gate.quiet ? `${WORLDS[fate.cur].signal[0]} signal ${strength()}%` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : `${visited.size} of ${PROJECTS.length} found`;
   $('#reset').hidden = fate.cur === 'ipsc' && !pct;
   $('#reset').textContent = world ? 'Stem cell' : 'Reset'; $('#leave').hidden = !world;
-  const does = world ? world.verb : C.act; $('#act').hidden = !does; $('#act span').textContent = does || '';
+  const does = world?.verb; $('#act').hidden = !does; $('#act span').textContent = does || '';
   renderFates(open, top);
 }
 const linksHTML = (l) => (l?.length ? `<div class="links">${l.map((x) => `<a href="${esc(x.url)}"${x.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(x.label)}</a>`).join('')}</div>` : '');
@@ -126,7 +128,7 @@ function renderSources() {
     const w = WORLDS[k], c = CITE.worlds[k], rows = [['Recipe', ...RECIPES[k]]]; if (CELLS[k].fact) rows.push(['', CELLS[k].fact, CITE.fact[k]]);
     if (w) {
       const list = (part) => w[part].flatMap(([key, name, text, , after]) => [[name, text, c[part][key]], ...(after ? [[name, after, c.after[key]]] : []), ...(w.more?.[part]?.[key] ? [[name, w.more[part][key], c.more[part][key]]] : [])]); // the caption, what follows a button, and the details
-      rows.push([w.parts[0], w.organ, c.organ], ...(w.more?.organ ? [[w.parts[0], w.more.organ, c.more.organ]] : []), ...list('who'), ...list('you'), ...list('job'), ...Object.entries(c.steps).map(([key, keys]) => ['In the game', w.told[key], keys]));
+      rows.push([w.signal[0], w.signal[1], c.signal], [w.parts[0], w.organ, c.organ], ...(w.more?.organ ? [[w.parts[0], w.more.organ, c.more.organ]] : []), ...list('who'), ...list('you'), ...list('job'), ...Object.entries(c.steps).map(([key, keys]) => ['In the game', w.told[key], keys]));
       rows.push(...list('cases'), [w.win[0], w.win[1], c.win]);
     }
     return part(k, CELLS[k].color, w ? `${CELLS[k].name} and its world` : CELLS[k].name, rows);
@@ -200,51 +202,44 @@ const zoneAt = Object.keys(ZONES).map((k) => { const ps = PROJECTS.filter((p) =>
 zoneAt.forEach((z) => floorText(scene, z.name, z.x, z.z, { color: z.color, opacity: 0.26 }));
 floorText(scene, PROFILE.role, 0, 0.8, { size: 1.15, color: '#c9d0ff', opacity: 0.5 });
 
-// ───────────────────────── the big membrane: a real bilayer, heads out, tails in
-const lipids = (() => {
-  const S = 1.5, per = Math.floor((TAU * WORLD_R) / (1.06 * S)), tiers = coarse ? 1 : 2, SECT = 14, list = [], secs = [];
-  for (let t = 0; t < tiers; t++) for (const side of [1, -1]) for (let i = 0; i < per; i++) list.push({ a: ((i + (t % 2) * 0.5) / per) * TAU, side, y: 0.75 + t * 1.45, r: WORLD_R + side * 1.65, o: 0, v: 0 });
-  list.forEach((l) => { l.sec = Math.floor((l.a / TAU) * SECT) % SECT; });
-  const src = prop('prop_lipid'), looks = new Map(src.map((o) => [o, o.userData.hex === '#8B6BE8' ? stain('#9b6bff', { solid: true, fill: 0.16, rim: 1.3, pow: 1.8 }) : stain('#ff5ce1', { solid: true, fill: 0.1, rim: 0.5, pow: 1.4 })]));
-  for (let s = 0; s < SECT; s++) {
-    const own = list.filter((l) => l.sec === s), a = ((s + 0.5) / SECT) * TAU;
-    const parts = src.map((o) => { const m = new THREE.InstancedMesh(o.geometry, looks.get(o), own.length); m.boundingSphere = new THREE.Sphere(V(Math.cos(a) * WORLD_R, 1, Math.sin(a) * WORLD_R), (WORLD_R * TAU) / SECT / 2 + 6); scene.add(m); return m; });
-    own.forEach((l, i) => { l.i = i; l.parts = parts; }); secs.push({ own, parts });
-  }
-  const put = (l) => { // l.o parts the lipids along the membrane when something pushes through
-    const a = l.a + l.o / WORLD_R; place(Math.cos(a) * l.r, l.y, Math.sin(a) * l.r, -a + (l.side > 0 ? 0 : Math.PI), S * 0.98);
-    for (const p of l.parts) p.setMatrixAt(l.i, _m);
-  };
-  list.forEach(put);
-  return { list, put, live: new Set() };
-})();
-function updateLipids(dt) {
-  const rr = Math.hypot(P.x, P.z);
-  if (rr > WORLD_R - 9) {
-    const a0 = Math.atan2(P.z, P.x), gap = (P.radius + 1.5) * clamp(1 - Math.abs(rr - WORLD_R) / 7, 0, 1) * 1.5;
-    for (const l of lipids.list) { const d = ((((l.a - a0 + Math.PI) % TAU) + TAU) % TAU - Math.PI) * WORLD_R; if (Math.abs(d) < 12) { l.t = Math.sign(d || 1) * gap * Math.exp(-Math.abs(d) / 4); lipids.live.add(l); } }
-  }
-  const dirty = new Set();
-  for (const l of lipids.live) { l.v += (((l.t || 0) - l.o) * 90 - l.v * 11) * dt; l.o += l.v * dt; l.t = 0; lipids.put(l); l.parts.forEach((p) => dirty.add(p)); if (Math.abs(l.o) < 0.004 && Math.abs(l.v) < 0.02) lipids.live.delete(l); }
-  dirty.forEach((p) => (p.instanceMatrix.needsUpdate = true));
-}
-// channel proteins sit in the membrane; the one nearest to you becomes the gate to your cell's own world
-const TEAL = new THREE.Color('#2ff5d0'), chanI = instanced('prop_channel', 9, stain('#ffffff', { solid: true, fill: 0.1, rim: 1, pow: 2, edge: 0.7 }));
-const channels = Array.from({ length: 9 }, (_, i) => { const a = ((i + 0.37) / 9) * TAU; place(Math.cos(a) * WORLD_R, 1.7, Math.sin(a) * WORLD_R, -a, 1.35); chanI.set(i, _m); chanI.color(i, TEAL); return { i, a, x: Math.cos(a) * (WORLD_R - 1.5), z: Math.sin(a) * (WORLD_R - 1.5) }; });
-const gate = { at: null, id: '', quiet: false, armed: false, wait: 0, beat: 0, glow: pool('#ffffff'), label: document.createElement('div') };
-gate.glow.visible = false; scene.add(gate.glow); gate.label.className = 'lm gate'; $('#labels').append(gate.label);
-function setGate(id) { // no id, or a cell without a world: all channels closed
-  gate.at = null; gate.id = id; gate.quiet = false; channels.forEach((c) => chanI.color(c.i, TEAL)); chanI.dirty(true); gate.glow.visible = false; if (!WORLDS[id]) return;
-  gate.at = channels.map((c) => [Math.hypot(c.x - P.x, c.z - P.z), c]).sort((a, b) => a[0] - b[0])[0][1]; gate.armed = false; gate.wait = 2.5; gate.beat = 0; // if you are standing in it, you get a moment to see it first
-  gate.label.textContent = WORLDS[id].name; gate.glow.position.set(gate.at.x, 0.07, gate.at.z); gate.glow.scale.setScalar(1.9); gate.glow.material.uniforms.uC.value.set(CELLS[id].color); gate.glow.visible = true; worlds.load(id).catch(() => {}); // its code is there before you are
+// ───────────────────────── the way out: a gap in the wall of cells (wall.js) that leads to your cell's own world. A signal shows where it is
+const gate = { at: null, id: '', quiet: false, armed: false, wait: 0, beat: 0, best: 0, lost: 0, level: 0, glow: pool('#ffffff'), label: document.createElement('div'), name: document.createElement('div') };
+gate.glow.visible = false; scene.add(gate.glow); gate.label.className = 'lm gate'; gate.name.className = 'pick sig-name'; $('#labels').append(gate.label, gate.name);
+const reach = () => (gate.at ? Math.hypot(P.x - gate.at.x, P.z - gate.at.z) : 1e9), strength = () => Math.round(clamp(Math.exp(-(reach() - 5) / 42), 0.03, 1) * 100); // how much of the signal you sense here
+function setGate(id) { // no id, or a cell without a world: the wall is closed
+  gate.at = null; gate.id = id; gate.quiet = false; gate.glow.visible = false; wall.gap = null; const w = WORLDS[id]; if (!w) return;
+  const a = wall.between(Math.atan2(P.z, P.x) + (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.35)), r = wall.inner - 1.2; gate.at = { a, x: Math.cos(a) * r, z: Math.sin(a) * r }; wall.gap = a; // not right in front of you, so there is something to find
+  Object.assign(gate, { armed: false, wait: 2.5, beat: 0, lost: 0, best: reach(), level: 0 }); signal.color(CELLS[id].color);
+  gate.label.textContent = w.name; gate.name.textContent = w.signal[0]; gate.glow.position.set(gate.at.x, 0.07, gate.at.z); gate.glow.scale.setScalar(1.7); gate.glow.material.uniforms.uC.value.set(CELLS[id].color); gate.glow.visible = true; worlds.load(id).catch(() => {}); // its code is there before you are
 }
 function updateGate(dt, t) {
-  const g = gate.at; screen(gate.label, 0, 0, 0, 0); if (!g) return;
-  const d = Math.hypot(P.x - g.x, P.z - g.z), pulse = 0.5 + 0.5 * Math.sin(t * 3.6);
-  chanI.color(g.i, _c.set(CELLS[gate.id].color).multiplyScalar(1.3 + pulse * 1.3)); chanI.dirty(true);
-  if ((gate.beat -= dt) < 0) { gate.beat = 1.75; if (d < 50) ring(g.x, g.z, CELLS[gate.id].color, 8, 0.8); }
-  if (started && !warp) screen(gate.label, g.x, 6.4, g.z, clamp(2.4 - d / 26, 0, 1));
-  if (d > 10 || (gate.wait -= dt) <= 0) gate.armed = true; if (d < 4.8 && gate.armed && started && !warp) enter(gate.id);
+  wall.wide = lerp(wall.wide, gate.at ? 1.15 + squeeze * P.radius * 0.35 : 0, ease(5, dt)); wall.update(dt); signal.update(dt, t, gate.at, P, gate.at && started ? (gate.quiet ? 0.35 : 1) : 0);
+  const g = gate.at; screen(gate.label, 0, 0, 0, 0); if (!g) return screen(gate.name, 0, 0, 0, 0); const d = reach();
+  if ((gate.beat -= dt) < 0) { gate.beat = 1.75; if (d < 50) ring(g.x, g.z, CELLS[gate.id].color, 6, 0.8); }
+  if (started && !warp) screen(gate.label, Math.cos(g.a) * WORLD_R, 6.6, Math.sin(g.a) * WORLD_R, clamp(2.4 - d / 26, 0, 1));
+  const q = started && !warp && !gate.quiet && d > 13 && signal.ahead(g, d - 7.5); if (q) screen(gate.name, q[0], 3.4, q[1], 0.95); else screen(gate.name, 0, 0, 0, 0); // the name of the signal, in the stream just ahead of you
+  if (d > 10 || (gate.wait -= dt) <= 0) gate.armed = true;
+  if (d < gate.best - 4) { gate.best = d; gate.lost = 0; } else if (started && !warp && !cardFor && !anyDialog()) gate.lost += dt; // the arrow only helps when you lose the trail
+  const n = Math.floor(strength() / 7); if (n !== gate.level) { if (n > gate.level && gate.level && !gate.quiet) Sound.tone(PENTA[n % PENTA.length] * (n > 5 ? 2 : 1), 0.16, 'sine', 0.05); gate.level = n; renderMe(); }
+}
+// the wall holds, except in the gap: there you get thin and slip through
+let squeeze = 0, leaning = 0, hinted = -99;
+function atWall(dt, t, ix, iz) {
+  const rr = Math.hypot(P.x, P.z), a = Math.atan2(P.z, P.x), nx = Math.cos(a), nz = Math.sin(a), lim = wall.inner - P.radius * 0.85, out = ix * nx + iz * nz, d = gate.at ? turnTo(a, gate.at.a) * rr : 1e9; let thin = 0;
+  if (rr > lim && gate.at && gate.armed && Math.abs(d) < 2.6) {
+    thin = clamp((rr - lim) / 2, 0, 1); const b = a - (d / rr) * ease(8, dt), slow = Math.exp(-3.2 * thin * dt), deep = Math.min(rr, wall.outer + 4); P.x = Math.cos(b) * deep; P.z = Math.sin(b) * deep; P.vx *= slow; P.vz *= slow;
+    if (out > -0.2) { P.vx += nx * 34 * dt; P.vz += nz * 34 * dt; } P.heading = angLerp(P.heading, -a, ease(9, dt)); if (squeeze < 0.05 && thin > 0.05) Sound.tone(190, 0.5, 'sine', 0.14, 0, 2.2);
+    if (rr > wall.outer + P.radius * 0.5) enter(gate.id);
+  } else if (rr > lim) {
+    P.x = nx * lim; P.z = nz * lim; const v = P.vx * nx + P.vz * nz; if (v > 0) { P.vx -= v * nx * 1.15; P.vz -= v * nz * 1.15; } wall.press(a, clamp(v * 0.14 + Math.max(0, out) * 0.7, 0, 1.6)); if (v > 7) { sqv += v * 0.35; Sound.tone(130, 0.14, 'sine', 0.1, 0, 0.7); }
+    if (out > 0.35) {
+      leaning += dt; sq = Math.max(sq, 0.1);
+      if (fate.cur === 'ipsc') { push('chondro', 16 * dt); if ((shear += dt) > 0.3) { shear = 0; renderMe(); cue('Pressure pushes you towards a cartilage cell.'); } }
+      else if (leaning > 0.5 && t - hinted > 9 && gate.at) { hinted = t; note('The cells hold tight here', `Follow ${WORLDS[gate.id].signal[0]} to the gap.`, 3000); }
+    }
+  }
+  if (rr < lim - 0.5 || out <= 0) leaning = 0;
+  squeeze = lerp(squeeze, thin, ease(9, dt));
 }
 const drift = Array.from({ length: 90 }, () => ({ a: R(0, TAU), r: R(WORLD_R + 7, WORLD_R + 48), y: R(0.6, 3), s: R(1.6, 3), w: R(0.2, 0.7), p: R(0, TAU) }));
 const bloodLook = stain('#ff3d5a', { solid: true, fill: 0.09, rim: 1, pow: 1.8, edge: 0.25 }), bloodI = instanced('prop_rbc', drift.length, bloodLook);
@@ -391,6 +386,7 @@ for (const id of IDS) {
   const skin = dressCell(id, CELLS[id].color, g); g.visible = id === 'ipsc'; body.add(g); rig[id] = { g, skin, low: new THREE.Box3().setFromObject(g).min.y };
 }
 const cloneCell = (id) => { const g = rig[id].g.clone(true), mats = []; g.visible = true; dressCell(id, CELLS[id].color, g); g.traverse((o) => o.isMesh && mats.push(o.material)); return { g, mats, low: rig[id].low }; };
+const wall = makeWall({ scene, R0: WORLD_R, cloneCell, coarse, clamp, ease }), signal = makeSignal({ scene, coarse, lerp, ease }); wall.become('ipsc', 0, true);
 let morph = 1, morphTo = 'ipsc', shown = 'ipsc', sq = 0, sqv = 0, flash = 0, grow = 1, here = 1; // here: 0 when a disease leaves you out
 function setMorph(id) { morphTo = id; morph = 0; }
 
@@ -401,12 +397,13 @@ function commit(k) {
   [0, 2, 4, 6].forEach((n, i) => Sound.tone(PENTA[n] * 0.5, 0.9, 'triangle', 0.12, i * 0.09));
   note(C.name, C.fact, first ? 6000 : 4200, CITE.fact[k]);
   if (k === 'hsc') restock('hsc');
-  setGate(k); if (gate.at) setTimeout(() => { if (gate.id === k && !world && !warp) note('A gate opened', `Follow the arrow to the membrane: ${WORLDS[k].name}.`, 5200); }, first ? 6100 : 4300);
+  hinted = TIME.value + 8; wall.become(k, Math.atan2(P.z, P.x)); setGate(k); if (gate.at) { const [name, text] = WORLDS[k].signal; setTimeout(() => { if (gate.id === k && !world && !warp) note(`Follow ${name}`, `${text} Swim to where there is more of it, and through the gap in the wall.`, 9000, CITE.worlds[k].signal); }, first ? 6100 : 4300); }
   if (first && found.size === IDS.length) setTimeout(() => note('You found all 14 cells', '', 6000), 5000);
   renderMe();
 }
 function push(k, v) { const to = step(); if (to && k !== to) return; if (!(k in fate.s) || (CELLS[k].from || 'ipsc') !== fate.cur) return; fate.s[k] = clamp(fate.s[k] + v, 0, 100); if (fate.s[k] >= 100) commit(k); }
 function collect(m) {
+  lesson.took(m.f.name, CELLS[m.k].name);
   m.on = false; m.wait = R(6, 12); const c = CELLS[m.k].color;
   burst(m.x, 1.6, m.z, c, 12, 7); pop(m.f.name, c); flash = Math.max(flash, 0.3); sqv += 4;
   const n = PENTA[IDS.indexOf(m.k) % PENTA.length]; Sound.tone(n, 0.22, 'sine', 0.15); Sound.tone(n * 2, 0.18, 'sine', 0.05, 0.04);
@@ -414,6 +411,14 @@ function collect(m) {
     const to = Object.keys(m.f.fx).filter((k) => !step() || k === step()); if (fate.cur === was && to.length) cue(`${m.f.name} pushes you towards ${to.map(aCell).join(' and ')}.`); }
   renderMe();
 }
+// press on your own cell and it is squeezed. A stem cell under pressure turns into a cartilage cell
+let hug = null, hugged = 0;
+const onMe = (x, y) => { const [a, b] = point(P.x, 1, P.z), r = Math.abs(point(P.x + P.radius * 1.15, 1, P.z)[0] - a); return Math.hypot(x - a, y - b) < Math.max(r, coarse ? 34 : 18); };
+function pressure(v) {
+  if (fate.cur !== 'ipsc') return; const was = fate.s.chondro; push('chondro', v);
+  if (fate.cur === 'chondro') { hug = null; return lesson.stop(); } if (fate.s.chondro > was && TIME.value - hugged > 0.2) { hugged = TIME.value; renderMe(); cue('Pressure pushes you towards a cartilage cell.'); }
+}
+function hugMe(x, y) { hug = { x, y }; hugged = -9; autopilot = null; ring(P.x, P.z, fate.cur === 'ipsc' ? CELLS.chondro.color : '#ffffff', 4.5); Sound.tone(150, 0.25, 'sine', 0.14, 0, 0.7); pressure(10); }
 function reset(quiet) {
   if (later(() => reset(quiet))) return;
   if (world) return leave(() => { Object.assign(P, { x: 0, z: 9 }); revert(quiet); }); // back to the middle, where the molecules are
@@ -421,12 +426,13 @@ function reset(quiet) {
 }
 function revert(quiet) {
   if (fate.cur === 'ipsc' && !fate.s[leader()]) { sqv += 6; return; }
-  const was = fate.cur; fate.cur = 'ipsc'; clearScores(); setGate(''); if (stock !== 'ipsc') restock('ipsc');
+  const was = fate.cur; fate.cur = 'ipsc'; clearScores(); setGate(''); wall.become('ipsc', Math.atan2(P.z, P.x)); if (stock !== 'ipsc') restock('ipsc');
   if (was !== 'ipsc') { setMorph('ipsc'); burst(P.x, 2.5, P.z, CELLS.ipsc.color, 34, 10); ring(P.x, P.z, CELLS.ipsc.color, 10); Sound.tone(220, 1.1, 'triangle', 0.12, 0, 4); if (!quiet) note('Stem cell again', 'Reprogrammed with four factors.', 2600); }
   renderMe();
 }
 $('#reset').onclick = () => { fate.goal = null; reset(); canvas.focus(); };
 function setGoal(k) {
+  lesson.stop();
   if (later(() => setGoal(k))) return;
   if (world) return k === fate.cur ? null : leave(() => setGoal(k));
   if (k === fate.cur) return; fate.goal = null;
@@ -444,7 +450,7 @@ const step = () => (!fate.goal ? null : CELLS[fate.goal].from && fate.cur === 'i
 const pops = [];
 function pop(text, color) { const el = document.createElement('div'); el.className = 'pop'; el.textContent = text; $('#labels').append(el); pops.push({ el, t: 0, x: P.x, z: P.z }); }
 
-// ───────────────────────── abilities
+// ───────────────────────── what immune cells do in the tissue
 let cool = 0;
 function score(c, color) { fate.done[fate.cur] = (fate.done[fate.cur] || 0) + 1; burst(c.hx + c.ox, 1.4, c.hz + c.oz, color, 14, 8); ring(c.hx + c.ox, c.hz + c.oz, color, 3); Sound.tone(PENTA[Math.floor(Math.random() * 5)] / 2, 0.16, 'square', 0.05, 0, 1.6); renderMe(); }
 const slotOf = (c) => targets.find((q) => neighbours[q.i] === c);
@@ -455,42 +461,23 @@ function meet(c) { // you touch a target
   if (c.state === 'dying') c.into = 0.001; else { score(c, STAIN.infected[0]); clear(c); }
 }
 const closest = (state, range) => targets.map((q) => neighbours[q.i]).filter((c) => c && c.state === state && !c.into && !c.tag).map((c) => [Math.hypot(c.hx + c.ox - P.x, c.hz + c.oz - P.z), c]).filter((a) => a[0] < range).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
-function act() {
-  if (cool > 0 || !started || warp || world) return;
-  sqv -= 9; flash = 0.35; cool = 0.35; const c = CELLS[fate.cur].color;
-  Sound.tone(150, 0.2, 'sine', 0.25, 0, 0.55);
-  switch (fate.cur) {
-    case 'ipsc': ring(P.x, P.z, '#ffffff', 5); push('chondro', 9); renderMe(); break;
-    case 'neuron': cool = 0.6; ring(P.x, P.z, c, 9, 2.4); Sound.tone(880, 0.12, 'square', 0.04); break;
-    case 'cardio': ring(P.x, P.z, c, 7); Sound.tone(70, 0.25, 'sine', 0.3); Sound.tone(60, 0.25, 'sine', 0.25, 0.18); break;
-    case 'macrophage': case 'dendritic': cool = 1.2; ring(P.x, P.z, c, 9); closest('dying', 9 + P.radius).forEach(meet); break; // arms reach out and pull dying cells in
-    case 'neutrophil': case 'tcell': case 'nk': { // crawl fast toward the nearest target
-      cool = 0.8; const b = closest(CELLS[fate.cur].prey, 34)[0], a = b ? Math.atan2(b.hz - P.z, b.hx - P.x) : -P.heading; P.vx += Math.cos(a) * 56; P.vz += Math.sin(a) * 56; ring(P.x, P.z, c, 5); break;
-    }
-    case 'bcell': cool = 1; for (let n = 0; n < 12; n++) { const s = shots.find((q) => q.t <= 0); if (s) Object.assign(s, { t: 4.5, x: P.x, z: P.z, a: (n / 12) * TAU + Math.random() * 0.4, v: 16 + Math.random() * 8, on: null, spin: Math.random() * TAU }); } break; // they only drift, no homing
-    default: ring(P.x, P.z, c, 5);
-  }
-}
-$('#act').onclick = (e) => { if (!world) act(); else if (!e.detail) { press(true); press(false); } canvas.focus(); }; // in a world the button also knows holding down
+// B cells work from a distance: near an infected cell they let antibodies go. The other immune cells touch their target
+function release() { cool = 2.4; sqv -= 5; for (let n = 0; n < 10; n++) { const s = shots.find((q) => q.t <= 0); if (s) Object.assign(s, { t: 4.5, x: P.x, z: P.z, a: (n / 10) * TAU + Math.random() * 0.4, v: 16 + Math.random() * 8, on: null, spin: Math.random() * TAU }); } } // they only drift, no homing
+$('#act').onclick = (e) => { if (world && !e.detail) { press(true); press(false); } canvas.focus(); }; // in a world the button also knows holding down
 const press = (down) => { if (world && (!down || (!warp && !anyDialog()))) world.press?.(down); };
 $('#act').addEventListener('pointerdown', () => press(true)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('#act').addEventListener(n, () => press(false));
 
-// ───────────────────────── out through the membrane, in somewhere else
-let warp = null, lastWarp = null;
+// ───────────────────────── from the tissue to another world and back
+let warp = null;
 const iris = $('#iris');
 const later = (fn) => { if (warp) warp.next = fn; return !!warp; }; // asked for something while the iris is closed: do it right after
 function warpTo(color, land) { // the iris closes, land() moves you, the iris opens again
   if (warp) return;
-  warp = { t: 0, color, land, moved: false, next: null }; autopilot = null; steer = null; closeCard();
+  warp = { t: 0, color, land, moved: false, next: null }; autopilot = null; steer = null; dropStick(); closeCard();
   Sound.tone(700, 0.7, 'sine', 0.16, 0, 0.18); burst(P.x, 2, P.z, '#ffffff', 20, 9);
 }
 function landAt(s) { // at a landmark, with its card open
   P.x = s.p.x; P.z = s.p.z + 9.6; if (Math.hypot(P.x, P.z) > WORLD_R - 6) P.z = s.p.z - 9.6; dismissed = null;
-}
-function escape() {
-  if (warp) return;
-  const pick = stations.filter((s) => s !== lastWarp), to = pick[Math.floor(Math.random() * pick.length)]; lastWarp = to;
-  warpTo(to.p.color, () => landAt(to));
 }
 const crew = [player, fxI, arrow, ...rings]; // these come along into a world
 function setScene(s, me = true) { // the picture you see; you come along, or stay out of it
@@ -498,8 +485,9 @@ function setScene(s, me = true) { // the picture you see; you come along, or sta
   fx.forEach((f, i) => { f.t = 0; fxI.setMatrixAt(i, _m.makeScale(0, 0, 0)); }); fxI.instanceMatrix.needsUpdate = true; rings.forEach((r) => (r.userData.t = 1)); s.userData.back?.resize(innerHeight * renderer.getPixelRatio(), camera.fov);
 }
 function stage(w) {
+  if (w) lesson.stop();
   world = w; document.body.classList.toggle('inworld', !!w); if (!w) setScene(scene);
-  $('#note').classList.remove('on'); P.vx = P.vz = 0; autopilot = steer = null; keys.clear(); endCut();
+  $('#note').classList.remove('on'); P.vx = P.vz = 0; autopilot = steer = null; dropStick(); keys.clear(); endCut();
 }
 function enter(id) {
   if (later(() => enter(id)) || enter.busy) return;
@@ -540,35 +528,43 @@ function updateCut(dt) {
 }
 
 // ───────────────────────── input
-let steer = null, autopilot = null, pinch = null; const pointers = new Map();
+let steer = null, autopilot = null, pinch = null, stick = null, tapped = null; const pointers = new Map(), stickEl = $('#stick'); // stick: the joystick that appears under your thumb
+const STICK = 38; // pixels until you swim at normal speed. Further out you swim fast
+function moveStick(x, y) { stick.dx = x - stick.x; stick.dy = y - stick.y; const l = Math.hypot(stick.dx, stick.dy), far = STICK * 1.9; if (l > far) { stick.x += stick.dx * (1 - far / l); stick.y += stick.dy * (1 - far / l); stick.dx *= far / l; stick.dy *= far / l; } stick.far = Math.max(stick.far, l); // it follows a thumb that wanders off
+  stickEl.hidden = stick.far < 8; stickEl.style.transform = `translate(${stick.x}px,${stick.y}px)`; stickEl.firstElementChild.style.transform = `translate(${stick.dx}px,${stick.dy}px)`; stickEl.classList.toggle('fast', Math.hypot(stick.dx, stick.dy) > STICK * 1.55); }
+const dropStick = () => { stick = null; stickEl.hidden = true; };
 addEventListener('keydown', (e) => {
   if (anyDialog() || e.metaKey || e.ctrlKey || e.altKey || !started) return;
   const k = e.key.toLowerCase();
   if (k === 'escape') { if (world) leave(); else if (cardFor) { dismissed = cardFor; closeCard(); } return; }
   if (e.target.closest?.('button,a,summary') && (k === ' ' || k === 'enter') && !(world && k === ' ' && e.target.id === 'act')) return;
   if (world && !warp && world.key?.(k)) return e.preventDefault(); // the number of a signal, or the heart rate
-  if (k === ' ') { e.preventDefault(); if (!e.repeat) world ? press(true) : act(); return; }
+  if (k === ' ') { e.preventDefault(); if (!e.repeat) world ? press(true) : !warp && hugMe(); return; }
   if (k === 'r') { fate.goal = null; return reset(); }
   if (k.startsWith('arrow')) e.preventDefault();
   if (/^(arrow(up|down|left|right)|[wasd]|shift)$/.test(k)) { keys.add(k); if (k !== 'shift') autopilot = null; }
 });
-addEventListener('keyup', (e) => { keys.delete(e.key.toLowerCase()); if (e.key === ' ') press(false); }); addEventListener('blur', () => { keys.clear(); press(false); });
+addEventListener('keyup', (e) => { keys.delete(e.key.toLowerCase()); if (e.key === ' ') { hug = null; press(false); } }); addEventListener('blur', () => { keys.clear(); hug = null; press(false); });
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(UP, 0), hitV = V();
 const floorAt = (x, y) => { ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(ground, hitV); };
 canvas.addEventListener('pointerdown', (e) => {
   if (!started) return; canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); Sound.init();
   if (world?.shot) { cam.grab = [e.clientX, e.clientY, 0]; return; } // in the story you turn the model
   if (world?.hold) { world.tap?.(e.clientX, e.clientY); return press(true); } // anywhere on the picture works, and some games look at what you hit
-  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.zoom }; steer = null; return; }
-  const f = floorAt(e.clientX, e.clientY); if (f && Math.hypot(f.x - P.x, f.z - P.z + 1) < P.radius + 0.9) return act();
-  steer = [e.clientX, e.clientY]; autopilot = null;
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.zoom }; steer = tapped = hug = null; dropStick(); return; }
+  if (!world && !warp && onMe(e.clientX, e.clientY)) return hugMe(e.clientX, e.clientY);
+  tapped = { x: e.clientX, y: e.clientY, at: performance.now() }; autopilot = null;
+  if (e.pointerType === 'touch') { stick = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, far: 0 }; moveStick(e.clientX, e.clientY); } else steer = [e.clientX, e.clientY];
 });
 canvas.addEventListener('pointermove', (e) => {
   if (cam.grab && pointers.has(e.pointerId)) { const dx = e.clientX - cam.grab[0]; cam.grab[2] += Math.abs(dx) + Math.abs(e.clientY - cam.grab[1]); cam.grab[0] = e.clientX; cam.grab[1] = e.clientY; if (world?.shot?.turn) cam.turn -= dx * 0.007; return; }
-  if (!pointers.has(e.pointerId)) return; pointers.set(e.pointerId, [e.clientX, e.clientY]);
-  if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; cam.zoom = clamp(pinch.z * (pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))), 24, 90); } else if (steer) steer = [e.clientX, e.clientY];
+  if (!pointers.has(e.pointerId)) { if (e.pointerType === 'mouse') canvas.style.cursor = started && !world && !warp && onMe(e.clientX, e.clientY) ? 'pointer' : ''; return; } pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (hug) { if (Math.hypot(e.clientX - hug.x, e.clientY - hug.y) < 14) return; if (e.pointerType === 'touch') stick = { x: hug.x, y: hug.y, dx: 0, dy: 0, far: 0 }; else steer = [e.clientX, e.clientY]; hug = null; } // you drag away from your cell: swim
+  if (pinch && pointers.size === 2) { const [a, b] = [...pointers.values()]; cam.zoom = clamp(pinch.z * (pinch.d / Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1]))), 24, 90); } else if (stick) moveStick(e.clientX, e.clientY); else if (steer) steer = [e.clientX, e.clientY];
 });
-const lift = (e) => { pointers.delete(e.pointerId); if (cam.grab) { const [x, y, far] = cam.grab; cam.grab = null; if (far < 8 && e.type === 'pointerup') world?.tap?.(x, y); return; } if (world) press(false); if (pointers.size < 2) pinch = null; if (!pointers.size) steer = null; };
+const lift = (e) => { pointers.delete(e.pointerId); if (cam.grab) { const [x, y, far] = cam.grab; cam.grab = null; if (far < 8 && e.type === 'pointerup') world?.tap?.(x, y); return; } if (world) press(false); if (pointers.size < 2) pinch = null; if (pointers.size) return; steer = hug = null; dropStick();
+  const q = tapped; tapped = null; if (!q || e.type !== 'pointerup' || warp || world?.hold || world?.shot || performance.now() - q.at > 280 || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 12) return; // a quick tap: swim there
+  const f = floorAt(e.clientX, e.clientY); if (f) { autopilot = { x: f.x, z: f.z, left: 5 }; ring(f.x, f.z, '#ffffff', 1.6, 1.8); } };
 canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(e.deltaY * 0.0012), 24, 90); }, { passive: false });
 function swimTo(p) { if (later(() => swimTo(p))) return; if (world) return leave(() => landAt(stations.find((s) => s.p === p))); autopilot = { x: p.x, z: p.z + 9.3, p }; dismissed = null; closeCard(); canvas.focus(); }
@@ -579,7 +575,7 @@ function sizeMap() { const d = Math.min(2, devicePixelRatio || 1); map.width = m
 function drawMap() {
   const w = map.width, c = w / 2, s = (c - w * 0.05) / WORLD_R, u = w / 150, dot = (x, z, r, col) => { mx.fillStyle = col; mx.beginPath(); mx.arc(c + x * s, c + z * s, r * u, 0, TAU); mx.fill(); };
   mx.clearRect(0, 0, w, w); mx.fillStyle = 'rgba(6,8,18,.82)'; mx.beginPath(); mx.arc(c, c, c, 0, TAU); mx.fill();
-  mx.strokeStyle = '#9b6bff'; mx.lineWidth = 2 * u; mx.beginPath(); mx.arc(c, c, WORLD_R * s, 0, TAU); mx.stroke();
+  mx.strokeStyle = CELLS[fate.cur].color; mx.lineWidth = 3 * u; mx.beginPath(); gate.at ? mx.arc(c, c, WORLD_R * s, gate.at.a + 0.12, gate.at.a - 0.12 + TAU) : mx.arc(c, c, WORLD_R * s, 0, TAU); mx.stroke();
   for (const st of stations) { dot(st.p.x, st.p.z, 4.6, st.p.color); if (!visited.has(st.p.id)) dot(st.p.x, st.p.z, 3, '#080a16'); }
   const g = step(); if (g) for (const m of mols) if (m.on && m.f.fx[g]) dot(m.x, m.z, 1.8, CELLS[g].color);
   const prey = CELLS[fate.cur].prey; if (prey) for (const c of closest(prey, 1e9)) dot(c.hx, c.hz, 2, prey === 'dying' ? '#fff' : STAIN.infected[0]);
@@ -602,6 +598,10 @@ function resize() { sized = innerWidth + ' ' + innerHeight;
 }
 addEventListener('resize', resize);
 
+// ───────────────────────── the first steps, and what happens when you win
+lesson = makeLesson({ $, coarse, reduced, keys, taught: saved.taught, done: () => persist(), tone: (n) => Sound.tone(PENTA[n], 0.22, 'sine', 0.12) });
+party = makeParty({ $, reduced, saved, persist, tone: (n, at = 0) => Sound.tone(PENTA[n % PENTA.length] * (n >= PENTA.length ? 2 : 1), 0.5, 'triangle', 0.1, at), open: openDialog, leaving: () => !!warp });
+
 // ───────────────────────── every frame
 const molLabel = document.createElement('div'); molLabel.className = 'pick'; $('#labels').append(molLabel);
 let frameN = 0, idle = 0, shear = 0; const tmp = V(), dummy = V();
@@ -609,51 +609,53 @@ function screen(el, x, y, z, op, dy = -100, keep = false) { // `keep` holds a la
   _p.set(x, y, z).project(camera); if (_p.z > 1 || op < 0.02) { if (el._o !== 0) { el.style.opacity = 0; el._o = 0; } return; }
   const half = keep ? el.offsetWidth / 2 + 8 : 0, sx = (_p.x * 0.5 + 0.5) * innerWidth; el.style.opacity = op.toFixed(2); el._o = op; el.style.transform = `translate(${(keep ? clamp(sx, half, innerWidth - half) : sx).toFixed(1)}px,${((-_p.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px) translate(-50%,${dy}%)`;
 }
+const point = (x, y, z) => { _p.set(x, y, z).project(camera); return [(_p.x * 0.5 + 0.5) * innerWidth, (-_p.y * 0.5 + 0.5) * innerHeight]; }; // where a place in the scene is on the screen, in pixels
 let aim = null; // where the arrow points. It turns, it does not jump
 function pointAt(want, color, t, dt) {
   arrow.visible = !!want && started && !warp; if (!want) return (aim = null);
   const to = Math.atan2(want.z - P.z, want.x - P.x), a = (aim = aim === null ? to : angLerp(aim, to, ease(9, dt))), r = P.radius + 2.6 + Math.sin(t * 5) * 0.25; arrow.position.set(P.x + Math.cos(a) * r, 0.7, P.z + Math.sin(a) * r); arrow.rotation.y = -a; arrow.children[0].material.color.set(color);
 }
+const flat = () => coarse && innerHeight < 480 && innerWidth > innerHeight;
 function update(dt) {
   const t = (TIME.value += dt); swim(dt, t); drawMe(dt, t);
-  if (!world) tissue(dt, t); else if (!anyDialog()) world.update(dt, t); // an open dialog pauses a round
+  if (!world) tissue(dt, t); else if (!anyDialog() && !flat()) world.update(dt, t); // an open dialog pauses a round, and so does a phone on its side
   effects(dt, t); updateCut(dt); film(dt, t); updateWarp(dt);
 }
 function swim(dt, t) {
-  const C = CELLS[fate.cur]; cool = Math.max(0, cool - dt); $('#act').classList.toggle('cool', cool > 0.36);
+  const C = CELLS[fate.cur]; cool = Math.max(0, cool - dt);
   // steering
   let ix = 0, iz = 0, fast = keys.has('shift');
   if (world?.hold) { const h = world.hold; P.vx = P.vz = 0; P.x = lerp(P.x, h.x, ease(5, dt)); P.z = lerp(P.z, h.z, ease(5, dt)); P.heading = angLerp(P.heading, h.h, ease(4, dt)); }
   else if (started && !anyDialog() && !warp) {
     ix = (keys.has('d') || keys.has('arrowright')) - (keys.has('a') || keys.has('arrowleft')); iz = (keys.has('s') || keys.has('arrowdown')) - (keys.has('w') || keys.has('arrowup'));
     if (steer) { const f = floorAt(...steer); if (f) { const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz); if (d > 0.8) { const k = clamp(d / 6, 0, 1); ix = (dx / d) * k; iz = (dz / d) * k; if (d > 15) fast = true; } } }
+    if (stick) { const l = Math.hypot(stick.dx, stick.dy); if (l > 7) { const k = clamp(l / STICK, 0.25, 1); ix = (stick.dx / l) * k; iz = (stick.dy / l) * k; if (l > STICK * 1.55) fast = true; } }
+    if (autopilot?.left && (autopilot.left -= dt) <= 0) autopilot = null; // something is in the way
     if (autopilot && !ix && !iz) {
       const dx = autopilot.x - P.x, dz = autopilot.z - P.z, d = Math.hypot(dx, dz);
       if (d < 1.6 || (autopilot.p && Math.hypot(autopilot.p.x - P.x, autopilot.p.z - P.z) < 9.9)) autopilot = null;
       else { ix = dx / d; iz = dz / d; fast = d > 14; if (!world) for (const s of stations) { const ax = P.x - s.p.x, az = P.z - s.p.z, q = Math.hypot(ax, az); if (s.p !== autopilot.p && q < 11 && ax * ix + az * iz < 0) { const side = Math.sign(ax * -iz + az * ix) || 1; ix += -iz * side * 1.3; iz += dx / d * side * 1.3; } } }
     }
   }
-  const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; } idle = il > 0.1 ? 0 : idle + dt;
-  let rr = Math.hypot(P.x, P.z); const thick = !world && Math.abs(rr - WORLD_R) < 3.5 ? 0.62 : 1; // pushing through lipids is hard work
-  const A = 78 * C.speed * (fast ? 1.75 : 1) * thick; P.vx += ix * A * dt; P.vz += iz * A * dt;
+  const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; } idle = il > 0.1 ? 0 : idle + dt; if (il > 0.1 && !autopilot) lesson.moved(dt * Math.min(1, il), P.speed * dt);
+  const A = 78 * C.speed * (fast ? 1.75 : 1); P.vx += ix * A * dt; P.vz += iz * A * dt;
   const damp = Math.exp(-5.2 * dt); P.vx *= damp; P.vz *= damp; P.x += P.vx * dt; P.z += P.vz * dt; P.speed = Math.hypot(P.vx, P.vz);
   if (P.speed > 0.8) P.heading = angLerp(P.heading, Math.atan2(-P.vz, P.vx), ease(8, dt)); else if ((idle > 1.6 || !started) && !world?.hold) P.heading = angLerp(P.heading, -Math.PI / 2 + Math.sin(t * 0.5) * 0.35, ease(2, dt));
-  if (P.speed > 20 && fate.cur === 'ipsc' && (keys.has('shift') || steer)) { push('endothelial', 5 * dt); if ((shear += dt) > 0.4) { shear = 0; renderMe(); } }
-  P.radius = lerp(P.radius, C.r, ease(5, dt)); rr = Math.hypot(P.x, P.z);
+  if (P.speed > 20 && fate.cur === 'ipsc' && (keys.has('shift') || steer || stick)) { push('endothelial', 5 * dt); if ((shear += dt) > 0.4) { shear = 0; renderMe(); } }
+  P.radius = lerp(P.radius, C.r, ease(5, dt));
   if (world) {
-    if (rr > world.R - 3) { P.x *= (world.R - 3) / rr; P.z *= (world.R - 3) / rr; }
+    const rr = Math.hypot(P.x, P.z); if (rr > world.R - 3) { P.x *= (world.R - 3) / rr; P.z *= (world.R - 3) / rr; }
     if (!world.hold) for (const s of world.solids) { const dx = P.x - s.x, dz = P.z - s.z, d = Math.hypot(dx, dz) || 0.01, min = s.r + P.radius * 0.8; if (d < min) { P.x += (dx / d) * (min - d); P.z += (dz / d) * (min - d); if (!s.q) s.flash = 0.45; s.q = 0.4; } }
     return;
   }
-  if (rr > ESCAPE_R && started) escape();
   for (const s of stations) { const dx = P.x - s.p.x, dz = P.z - s.p.z, d = Math.hypot(dx, dz) || 0.01, min = 6.3 + P.radius * 0.8; if (d < min) { P.x += (dx / d) * (min - d); P.z += (dz / d) * (min - d); } }
-
+  atWall(dt, t, ix, iz);
 }
 function drawMe(dt, t) { // your body
   const C = CELLS[fate.cur]; if (morph < 1) { morph = Math.min(1, morph + dt * 3.2); if (morph > 0.4 && shown !== morphTo) { rig[shown].g.visible = false; shown = morphTo; rig[shown].g.visible = true; sqv = 13; flash = 0.8; } }
-  here = Math.max(0.001, lerp(here, world?.away ? 0 : 1, ease(4, dt))); sqv += (-170 * sq - 11 * sqv) * dt; sq = clamp(sq + sqv * dt, -0.5, 0.6); flash *= Math.exp(-5 * dt);
+  here = Math.max(0.001, lerp(here, world?.away ? 0 : 1, ease(4, dt))); sqv += (-170 * sq - 11 * sqv) * dt; sq = clamp(sq + sqv * dt, -0.5, 0.6); if (hug) { if (world || warp || anyDialog()) hug = null; else { sq = Math.max(sq, lerp(sq, 0.42, ease(16, dt))); sqv = Math.max(sqv, 0); pressure(26 * dt); } } flash *= Math.exp(-5 * dt);
   const me = rig[shown], beat = shown === 'cardio' ? (world ? world.beat || 0 : Math.max(0, Math.sin(t * 7)) ** 6) * 0.12 : 0, mk = (morph < 0.4 ? 1 - morph * 1.4 : 0.44 + (morph - 0.4) * 0.94) * grow * here, st = clamp(P.speed / 30, 0, 1) * 0.16, br = Math.sin(t * 2.2) * 0.015;
-  player.position.set(P.x, 0, P.z); body.rotation.y = P.heading; body.scale.set(PS * mk * (1 - sq * 0.4 + st - beat), PS * mk * (1 + sq * 0.7 - st * 0.4 + br), PS * mk * (1 - sq * 0.4 - st * 0.5 + beat));
+  player.position.set(P.x, 0, P.z); body.rotation.y = P.heading; body.scale.set(PS * mk * (1 - sq * 0.4 + st - beat) * (1 + 0.5 * squeeze), PS * mk * (1 + sq * 0.7 - st * 0.4 + br), PS * mk * (1 - sq * 0.4 - st * 0.5 + beat) * (1 - 0.5 * squeeze));
   body.position.y = -me.low * body.scale.y + 0.12 + Math.sin(t * 1.8) * 0.06; body.rotation.z = Math.sin(t * 9) * Math.min(0.05, P.speed * 0.002);
   me.skin.uniforms.uFlash.value = flash * 0.5; halo.material.uniforms.uC.value.lerp(_c.set(C.color), ease(6, dt)); halo.scale.setScalar(grow * here * (1 + flash * 0.5));
 
@@ -688,7 +690,6 @@ function tissue(dt, t) {
     if (q.state !== 'dying') return;
     for (let k = 0; k < BLEBS; k++) { const n = ((s - 1) / 2) * BLEBS + k; if (!c) { blebI.setMatrixAt(n, _m.makeScale(0, 0, 0)); continue; } const a = k * 2.4 + c.rot, u = (t * 0.22 + k * 0.37) % 1, r = c.r * (0.62 + u * 0.32) * (1 - c.into); blebI.setMatrixAt(n, place(c.hx + c.ox + Math.cos(a) * r, c.r * (0.55 + 0.45 * Math.sin(k * 1.7)), c.hz + c.oz + Math.sin(a) * r, 0, c.r * 0.34 * Math.sin(u * Math.PI) * (1 - c.into))); }
   }); blebI.instanceMatrix.needsUpdate = true;
-  updateLipids(dt);
   drift.forEach((d, i) => { d.a += (d.w / d.r) * dt * 2; bloodI.set(i, place(Math.cos(d.a) * d.r, d.y + Math.sin(t * 0.7 + d.p) * 0.4, Math.sin(d.a) * d.r, d.p + t * 0.2, d.s, Math.sin(t * 0.4 + d.p) * 0.9)); }); bloodI.dirty();
 
   updateBeads(dt); updateGate(dt, t);
@@ -708,10 +709,11 @@ function tissue(dt, t) {
   molI.dirty();
   const job = started && !g && C.prey ? closest(C.prey, 1e9)[0] : null, jd = job ? Math.hypot(job.hx - P.x, job.hz - P.z) : 99; // immune cells follow the signal of the nearest target
   if (job && jd < 13 && jd < nd + 4) { const n = job.state === 'dying' ? 'Dying cell' : 'Infected cell'; if (molLabel._n !== n) molLabel.textContent = molLabel._n = n; screen(molLabel, job.hx + job.ox, job.r * 1.5 + 0.6, job.hz + job.oz, 1); }
-  else if (near && started) { if (molLabel._n !== near.f.name) molLabel.textContent = molLabel._n = near.f.name; screen(molLabel, near.x, 3, near.z, 1.4 - nd / 7); } else screen(molLabel, 0, 0, 0, 0);
-  if (job && jd > 6) want = { x: job.hx, z: job.hz };
-  if (!want && gate.at && !gate.quiet) want = gate.at;
-  pointAt(want, CELLS[g || fate.cur].color, t, dt);
+  else if (near && started && fate.cur === stock) { if (molLabel._n !== near.f.name) molLabel.textContent = molLabel._n = near.f.name; screen(molLabel, near.x, 3, near.z, 1.4 - nd / 7); } else screen(molLabel, 0, 0, 0, 0);
+  if (gate.at && !gate.quiet && !g) want = gate.lost > 9 ? gate.at : null; else if (job && jd > 6) want = { x: job.hx, z: job.hz };
+  if (cool <= 0 && fate.cur === 'bcell' && started && !warp && closest('infected', 17)[0]) release();
+  if (lesson.step === 'take') want = mols.reduce((a, m) => (m.on && (!a || Math.hypot(m.x - P.x, m.z - P.z) < Math.hypot(a.x - P.x, a.z - P.z)) ? m : a), null); // the lesson points at the nearest molecule
+  pointAt(lesson.step === 'move' ? null : want, CELLS[g || fate.cur].color, t, dt);
 
   // antibodies diffuse outward and stick to whatever infected cell they bump into
   shots.forEach((s, i) => {
@@ -731,7 +733,7 @@ function tissue(dt, t) {
     if (s.anim && far < 60) s.anim(t); s.near = lerp(s.near, d < 11 ? 1 : 0, ease(7, dt)); s.glow.material.uniforms.uHot.value = s.near;
     screen(s.label, s.p.x, s.top, s.p.z, started ? clamp(2.2 - far / 30, 0, 1) : 0);
   }
-  if (started && !warp) { if (cd < 10.6) { if (dismissed !== close.p) openCard(close.p); } else if (cd > 13) { closeCard(); dismissed = null; } }
+  if (started && !warp && !lesson.step) { if (cd < 10.6) { if (dismissed !== close.p) openCard(close.p); } else if (cd > 13) { closeCard(); dismissed = null; } }
 
 }
 function effects(dt, t) {
@@ -761,9 +763,10 @@ function film(dt, t) { // the camera: a low title shot of the name, then above a
 }
 
 // ───────────────────────── the cells' own worlds
-const worlds = makeWorlds({ WORLDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R, V, TAU, clamp, lerp, ease, coarse, reduced, esc, $, cite: citeHTML, CITE, stain, light, disc, pool, backdrop, place, prop, bloodLook, cloneCell, burst, ring, screen, renderMe, scene: setScene, busy: () => !!warp || !!cut, cut: (fn) => { if (!cut) cut = { t: 0, fn }; }, measure: () => { room.wait = 0; },
+const worlds = makeWorlds({ WORLDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R, V, TAU, clamp, lerp, ease, coarse, reduced, esc, $, cite: citeHTML, CITE, stain, light, disc, pool, backdrop, place, prop, bloodLook, cloneCell, burst, ring, screen, point, renderMe, scene: setScene, busy: () => !!warp || !!cut, cut: (fn) => { if (!cut) cut = { t: 0, fn }; }, measure: () => { room.wait = 0; },
   kick: (v) => { sqv += v; }, flash: (v) => { flash = Math.max(flash, v); }, floor: floorAt, focus: () => canvas.focus(), leave: () => leave(),
-  visit: (id) => swimTo(PROJECTS.find((p) => p.id === id)), win: (id) => { const first = !won.has(id); won.add(id); persist(); return first; } });
+  visit: (id) => swimTo(PROJECTS.find((p) => p.id === id)), win: (id) => { const first = !won.has(id); won.add(id); played.add(id); persist(); party.finish(WORLDS[id].name, Object.keys(WORLDS).every((k) => played.has(k))); return first; },
+  beaten: (id) => { played.add(id); persist(); }, feedback: () => party.ask() });
 
 const drawFrame = () => composer.render();
 let last = 0, slowN = 0, slowT = 0;
@@ -775,13 +778,13 @@ function frame(now) {
 }
 function start() {
   if (started) return; started = true; document.body.classList.remove('title'); $('#intro').inert = true; Sound.init(); canvas.focus(); sqv = 9;
-  setTimeout(() => { if (!autopilot && !fate.goal && fate.cur === 'ipsc') note(coarse ? 'Hold and drag to swim' : 'WASD or drag to swim', 'Pick up molecules to become another cell.', 4500); }, 900);
 }
 
 neighbours.forEach((_, i) => { putNeighbour(i); tintNeighbour(i); }); nbI.dirty(true); nuI.dirty(true); targets.forEach(fallIll);
 resize(); renderMe(); ready = true;
-$('#play').textContent = 'Play'; $('#play').disabled = false; $('#play').onclick = start;
+$('#play').textContent = 'Play'; $('#play').disabled = false; $('#play').onclick = () => { start(); if (!lesson.taught) lesson.start(); };
+$('#teach').onclick = () => { $('#help').close(); const go = () => { start(); lesson.start(); }; world ? leave(go) : go(); };
 requestAnimationFrame((n) => { last = n; frame(n); });
 
 // for automated checks
-window.game = { P, fate, cam, gate, won, enter, leave, press, worlds, stations, targets, closest, neighbours, mols, shots, keys, arrow, step, visited, found, pops, lipids, beads, Sound, rig, renderer, scene, composer, escape, commit, setGoal, reset, act, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, world: () => world, state: () => ({ warp: !!warp, world: world?.id, phase: world?.phase, round: world?.round, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, done: { ...fate.done }, stock }), info: () => renderer.info.render };
+window.game = { P, fate, cam, gate, won, enter, leave, press, worlds, stations, targets, closest, neighbours, mols, shots, keys, arrow, step, visited, found, pops, beads, wall, signal, party, lesson, Sound, rig, renderer, scene, composer, commit, setGoal, reset, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, world: () => world, state: () => ({ warp: !!warp, world: world?.id, phase: world?.phase, round: world?.round, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, done: { ...fate.done }, stock }), info: () => renderer.info.render };

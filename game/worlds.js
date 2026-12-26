@@ -2,17 +2,17 @@
 // A world is a row of acts: the organ, its cells, you up close, your job step by step, the game, and what goes wrong in disease.
 //   act: name, text or items        what the caption says; items have a label in the picture
 //        groups                     [{ name, from, to }] when the items stand in groups: one group is on stage at a time
+//                                   the arrow walks every item, group after group, and only then goes on to the next act
 //        scene                      its own scene, or none for the tissue you play in
 //        shot                       what the camera frames          play     this act is the game
-//        steps                      the arrow walks the items (else they play by themselves and the arrow goes on)
 //        build, enter, leave, update(dt, t), extra(box)
 //   item: name, text, at() where its label floats, tags: [[text, color, at()]] names in the picture, shot, on(), verb and press() for a button, after: text once pressed
 // A world file sets w.acts, w.home, w.update(dt, t) for the tissue, w.begin() to start the game, and w.press, w.key, w.sub for it.
 import * as THREE from 'three';
 
-const FILES = { cardio: () => import('./worlds/heart.js?v=9'), neuron: () => import('./worlds/brain.js?v=9'), chondro: () => import('./worlds/cartilage.js?v=7'), astrocyte: () => import('./worlds/capillary.js?v=9'),
-  macrophage: () => import('./worlds/macrophage.js?v=3'), neutrophil: () => import('./worlds/neutrophil.js?v=3'), dendritic: () => import('./worlds/dendritic.js?v=3'), tcell: () => import('./worlds/tcell.js?v=3'), nk: () => import('./worlds/nk.js?v=3'), bcell: () => import('./worlds/bcell.js?v=3'),
-  endothelial: () => import('./worlds/barrier.js?v=10'), entero: () => import('./worlds/gut.js?v=8'), hsc: () => import('./worlds/marrow.js?v=8') };
+const FILES = { cardio: () => import('./worlds/heart.js?v=11'), neuron: () => import('./worlds/brain.js?v=11'), chondro: () => import('./worlds/cartilage.js?v=9'), astrocyte: () => import('./worlds/capillary.js?v=11'),
+  macrophage: () => import('./worlds/macrophage.js?v=5'), neutrophil: () => import('./worlds/neutrophil.js?v=5'), dendritic: () => import('./worlds/dendritic.js?v=5'), tcell: () => import('./worlds/tcell.js?v=5'), nk: () => import('./worlds/nk.js?v=5'), bcell: () => import('./worlds/bcell.js?v=5'),
+  endothelial: () => import('./worlds/barrier.js?v=12'), entero: () => import('./worlds/gut.js?v=9'), hsc: () => import('./worlds/marrow.js?v=10') };
 
 export function makeWorlds(K) {
   const { $, P, Sound, PENTA, CELLS, WORLDS, R, V, TAU, clamp, lerp, ease, stain, place, esc } = K;
@@ -59,7 +59,7 @@ export function makeWorlds(K) {
   const storyOf = (w) => w && !w.act.play && !w.done, groupOf = (a, i) => a.groups?.find((q) => i >= q.from && i <= q.to), deep = tale.querySelector('.deep'), dig = tale.querySelector('.dig');
   function details(open) { deep.hidden = !open; dig.setAttribute('aria-expanded', !!open); dig.textContent = open ? 'Close details' : 'Details'; deep.scrollTop = 0; K.measure(); } // the longer text under a caption
   function caption(w) {
-    const a = w.act, it = a.items?.[w.item], src = K.CITE.worlds[w.id], q = groupOf(a, w.item), then = q && a.groups[a.groups.indexOf(q) + 1], last = !a.items || w.item === a.items.length - 1, n = then ? then.name : a.steps && !last ? a.items[w.item + 1].name : w.parts[ahead(w)] || 'Finish', part = PART[w.n];
+    const a = w.act, it = a.items?.[w.item], src = K.CITE.worlds[w.id], q = groupOf(a, w.item), n = a.items?.[w.item + 1]?.name || w.parts[ahead(w)] || 'Finish', part = PART[w.n];
     tale.querySelector('h2').textContent = it?.name || a.name; tale.querySelector('p').textContent = glue((it?.used && it.after) || it?.text || a.text);
     cite(tale, !it ? src.organ : it.used && it.after ? src.after[it.key] : src[part][it.key]); const g = tale.querySelector('.grp'); g.hidden = !q; if (q) g.textContent = `${q.name}, ${w.item - q.from + 1} of ${q.to - q.from + 1}`;
     const more = it ? w.more?.[part]?.[it.key] : w.more?.organ; dig.hidden = !more; if (more) { deep.querySelector('p').textContent = glue(more); cite(deep, it ? src.more[part][it.key] : src.more.organ); }
@@ -72,51 +72,46 @@ export function makeWorlds(K) {
   }
   // the card before this one: [act, item]. From the game, or from the first card after it, that is the card where you left the story
   function behind(w) { if (!w.act || w.done) return null; if (storyOf(w) && w.item) return [w.n, w.item - 1]; if (w.act.play || w.acts[w.n - 1]?.play) return w.from; const a = w.acts[w.n - 1]; return a ? [w.n - 1, a.items ? a.items.length - 1 : 0] : null; }
-  function back(w) { const to = behind(w); if (!to || K.busy()) return; w.auto = false; Sound.tone(PENTA[1], 0.2, 'sine', 0.09); to[0] === w.n ? choose(w, to[1], true) : go(w, to[0], false, to[1]); }
+  function back(w) { const to = behind(w); if (!to || K.busy()) return; Sound.tone(PENTA[1], 0.2, 'sine', 0.09); to[0] === w.n ? choose(w, to[1], true) : go(w, to[0], false, to[1]); }
   function go(w, n, now, item = 0) {
     const a = w.acts[n]; if (!a) return finish(w); if (w.act && w.n < w.play && n >= w.play) w.from = [w.n, w.item];
     const turn = () => {
-      w.act?.leave?.(); spots.splice(0).forEach((s) => s.remove()); untag(); w.jobs = []; w.n = n; w.item = 0; w.act = a; w.age = w.read = w.beat = 0; w.done = false; w.auto = !a.steps; w.want = w.focus = null; w.phase = ''; panel.hidden = win.hidden = arrow.hidden = true; panel.innerHTML = ''; goal.querySelector('p').textContent = ''; cite(goal, '');
+      w.act?.leave?.(); spots.splice(0).forEach((s) => s.remove()); untag(); w.jobs = []; w.n = n; w.item = 0; w.act = a; w.age = w.read = w.beat = 0; w.done = false; w.want = w.focus = null; w.phase = ''; panel.hidden = win.hidden = arrow.hidden = true; panel.innerHTML = ''; goal.querySelector('p').textContent = ''; cite(goal, '');
       if (a.build) { a.build(); a.build = null; }
       const [x, z, h] = w.home; w.hold = { x, z, h }; P.x = x; P.z = z; P.heading = h; w.shot = a.shot || null; K.scene(a.scene || w.scene, !a.scene); tale.hidden = !!a.play; verb(w);
       if (a.play) { w.round = 0; a.enter?.(); w.begin(); }
       else {
         tale.classList.toggle('solo', !a.items); details(false); tale.querySelector('.extra').innerHTML = ''; a.extra?.(tale.querySelector('.extra')); tale.querySelector('.skip').innerHTML = `Skip<span> to the ${n < w.play ? 'game' : 'end'}</span>`;
         tale.querySelector('.dots').innerHTML = a.items ? a.items.map((it, i) => `<button data-i="${i}" aria-label="${esc(it.name)}"><i></i></button>`).join('') : '';
-        a.items?.forEach((it, i) => { if (!it.at) return spots.push(Object.assign(document.createElement('i'), { _o: 0 })); const b = document.createElement('button'); b.className = 'spot'; b.tabIndex = -1; b.textContent = it.label || it.name; b.style.opacity = 0; b.onclick = () => { w.auto = false; choose(w, i); K.focus(); }; $('#labels').append(b); spots.push(b); });
-        a.enter?.(); a.items ? choose(w, item, true) : caption(w); if (item) w.auto = false;
+        a.items?.forEach((it, i) => { if (!it.at) return spots.push(Object.assign(document.createElement('i'), { _o: 0 })); const b = document.createElement('button'); b.className = 'spot'; b.tabIndex = -1; b.textContent = it.label || it.name; b.style.opacity = 0; b.onclick = () => { choose(w, i); K.focus(); }; $('#labels').append(b); spots.push(b); });
+        a.enter?.(); a.items ? choose(w, item, true) : caption(w);
       }
       rear.hidden = !behind(w);
       pips(w); K.renderMe(); K.measure();
     };
     now || a.flow ? turn() : K.cut(turn);
   }
-  function next(w) { if (K.busy() || !storyOf(w)) return; w.auto = false; Sound.tone(PENTA[4], 0.2, 'sine', 0.1); const a = w.act, q = groupOf(a, w.item); if (q && q.to < a.items.length - 1) { w.auto = true; choose(w, q.to + 1); } else a.steps && w.item < a.items.length - 1 ? choose(w, w.item + 1) : go(w, ahead(w)); }
+  function next(w) { if (K.busy() || !storyOf(w)) return; Sound.tone(PENTA[4], 0.2, 'sine', 0.1); w.item < (w.act.items?.length || 1) - 1 ? choose(w, w.item + 1) : go(w, ahead(w)); }
   function story(w, dt) {
     if (w.done) return; const a = w.act; w.read += dt; if (arrow.hidden && w.age > 1.4) arrow.hidden = false;
-    if (a.items && !a.steps) { // it plays like a film until you pick something yourself
-      const need = 2.4 + a.items[w.item].text.length * 0.05, dot = tale.querySelectorAll('.dots i')[w.item]; if (dot) dot.style.setProperty('--p', w.auto ? clamp(w.read / need, 0, 1) : 1);
-      const end = groupOf(a, w.item)?.to ?? a.items.length - 1; if (w.auto && w.read > need) w.item < end ? choose(w, w.item + 1) : (w.auto = false); // a group ends with the arrow, so you decide when to go on
-      arrow.classList.toggle('hot', !w.auto && w.item === end);
-    } else arrow.classList.toggle('hot', w.age > 6 || !!a.steps);
+    arrow.classList.toggle('hot', w.read > 2.4 + (a.items?.[w.item] || a).text.length * 0.05); // it nudges once you had the time to read
     a.items?.forEach((it, i) => { if (it.at && !spots[i].hidden) K.screen(spots[i], ...it.at(), w.age > 0.5 ? 1 : 0, -100, i === w.item); });
     a.items?.[w.item].tags?.forEach((q, i) => { const p = q[2](); if (p) K.screen(tags[i], ...p, clamp((w.read - 0.5) * 3, 0, 1), -100, true); else tags[i].style.opacity = tags[i]._o = 0; }); // no place means nothing to name right now
   }
-  for (const ev of ['pointerover', 'focusin', 'click']) tale.querySelectorAll('.cites').forEach((c) => c.addEventListener(ev, () => { const w = made[P.world]; if (w) w.auto = false; })); // time to look something up
-  dig.addEventListener('click', () => { const w = made[P.world]; if (w) w.auto = false; details(deep.hidden); });
-  tale.addEventListener('click', (e) => { const w = made[P.world], b = e.target.closest('button'); if (!b || !storyOf(w) || K.busy()) return; if (b.dataset.i) { w.auto = false; choose(w, +b.dataset.i); } else if (b.className === 'do') { w.press(true); K.focus(); } else if (b.className === 'skip') w.n < w.play ? go(w, w.play) : finish(w); });
+  dig.addEventListener('click', () => details(deep.hidden));
+  tale.addEventListener('click', (e) => { const w = made[P.world], b = e.target.closest('button'); if (!b || !storyOf(w) || K.busy()) return; if (b.dataset.i) choose(w, +b.dataset.i); else if (b.className === 'do') { w.press(true); K.focus(); } else if (b.className === 'skip') w.n < w.play ? go(w, w.play) : finish(w); });
   arrow.addEventListener('click', () => { const w = made[P.world]; if (w) next(w); K.focus(); });
   rear.addEventListener('click', () => { const w = made[P.world]; if (w) back(w); K.focus(); });
 
   // one more round done: go on, or end the game
-  function scored(w, then, wait = 1.9) { w.round++; pips(w); K.renderMe(); chime(w.round); K.kick(7); K.flash(0.6); w.beaten ||= w.round >= ROUNDS; w.after(wait, () => (w.round < ROUNDS ? then() : go(w, w.n + 1))); }
+  function scored(w, then, wait = 1.9) { w.round++; pips(w); K.renderMe(); chime(w.round); K.kick(7); K.flash(0.6); if (!w.beaten && w.round >= ROUNDS) { w.beaten = true; K.beaten(w.id); } w.after(wait, () => (w.round < ROUNDS ? then() : go(w, w.n + 1))); }
   function finish(w) {
     const first = K.win(w.id), well = w.act.items?.[0]; if (!w.act.play && well) { w.item = 0; w.shot = well.shot || w.act.shot; well.on?.(); } // the last picture is the healthy one
     w.done = true; w.jobs = []; untag(); verb(w); tale.hidden = arrow.hidden = rear.hidden = panel.hidden = true; spots.forEach((s) => { s.style.opacity = 0; s._o = 0; }); K.renderMe(); chime(1); if (first) [0, 2, 4, 6].forEach((n, i) => Sound.tone(PENTA[n], 0.9, 'triangle', 0.1, 0.2 + i * 0.1));
-    win.innerHTML = `<h2 id="wonh">${esc(w.win[0])}</h2><p>${esc(glue(w.win[1]))}</p>${K.cite(K.CITE.worlds[w.id].win)}<div class="btns">${w.project ? `<button class="go" data-do="visit">${esc(w.link)}</button>` : ''}<button data-do="again">Play again</button><button data-open="sources" data-at="${w.id}">All sources</button><button data-do="leave">Leave</button></div>`;
+    win.innerHTML = `<h2 id="wonh">${esc(w.win[0])}</h2><p>${esc(glue(w.win[1]))}</p>${K.cite(K.CITE.worlds[w.id].win)}<div class="btns">${w.project ? `<button class="go" data-do="visit">${esc(w.link)}</button>` : ''}<button data-do="again">Play again</button><button data-open="sources" data-at="${w.id}">All sources</button><button data-do="feedback">Send feedback</button><button data-do="leave">Leave</button></div>`;
     win.hidden = false; win.querySelector('button').focus({ preventScroll: true });
   }
-  win.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), w = made[P.world]; if (!b || !w || K.busy()) return; if (b.dataset.do === 'visit') K.visit(w.project); else if (b.dataset.do === 'again') { win.hidden = true; go(w, w.play); K.focus(); } else K.leave(); });
+  win.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), w = made[P.world]; if (!b || !w || K.busy()) return; if (b.dataset.do === 'visit') K.visit(w.project); else if (b.dataset.do === 'feedback') K.feedback(); else if (b.dataset.do === 'again') { win.hidden = true; go(w, w.play); K.focus(); } else K.leave(); });
 
   // ───────────────────────── a scene of its own, and the row of cells every organ has
   function stage(w, { floor = true, size = 44 } = {}) {
@@ -144,7 +139,7 @@ export function makeWorlds(K) {
   }
 
   // your job, one step after the other. `more` has what a step adds: shot, tags, on()
-  const job = (w, shot, more) => ({ name: w.parts[3], steps: true, flow: true, shot, items: w.job.map(([key, name, text]) => ({ key, name, text, ...more[key] })) });
+  const job = (w, shot, more) => ({ name: w.parts[3], flow: true, shot, items: w.job.map(([key, name, text]) => ({ key, name, text, ...more[key] })) });
 
   // small things the cells in the row do: eat debris, or carry a piece of vessel with blood in it
   const eat = (o, s) => motes(s, 15, '#c9d2ff', (i, t, q) => { const u = (t * 0.21 + i / 15) % 1, a = i * 2.4, r = 5 * (1 - u); q.x = o.x + Math.cos(a) * r; q.z = o.z + Math.sin(a) * r; q.y = 1.1; q.s = Math.min(1, u * 6) * (0.65 + (i % 3) * 0.45) * Math.min(1, r / 1.2); }, 0.18);
@@ -174,10 +169,10 @@ export function makeWorlds(K) {
     w.press = (down) => { if (w.act.play) return press?.(down); const it = w.act.items?.[w.item]; if (down && storyOf(w) && it?.verb && !it.used) { if (!it.again) it.used = true; it.press(); caption(w); } };
     w.key = (k) => {
       if (w.act.play) return key?.(k); if (w.done) return false;
-      if (k === 'arrowright' || k === 'enter' || (k === ' ' && !w.verb)) { const q = groupOf(w.act, w.item); if (k === 'arrowright' && q && w.item < q.to) { w.auto = false; choose(w, w.item + 1); } else next(w); return true; }
+      if (k === 'arrowright' || k === 'enter' || (k === ' ' && !w.verb)) { next(w); return true; }
       if (k === 'arrowleft') { back(w); return true; } return false;
     };
-    w.tap = (x, y) => { if (w.act.play) return tap?.(x, y); if (!storyOf(w) || !w.act.items?.[0].at) return; const near = spots.map((s, i) => { if (s.hidden) return [1e9, i]; const b = s.getBoundingClientRect(); return [Math.hypot(b.left + b.width / 2 - x, b.bottom + 40 - y), i]; }).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 110) { w.auto = false; choose(w, near[1]); } }; // a tap on the cell itself works too
+    w.tap = (x, y) => { if (w.act.play) return tap?.(x, y); if (!storyOf(w) || !w.act.items?.[0].at) return; const near = spots.map((s, i) => { if (s.hidden) return [1e9, i]; const b = s.getBoundingClientRect(); return [Math.hypot(b.left + b.width / 2 - x, b.bottom + 40 - y), i]; }).sort((a, b) => a[0] - b[0])[0]; if (near[0] < 110) choose(w, near[1]); }; // a tap on the cell itself works too
     return w;
   }
 

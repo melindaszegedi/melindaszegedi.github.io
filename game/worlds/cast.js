@@ -80,7 +80,7 @@ export const tricks = (w, K, S) => {
     beat: (every, dur = 0.5) => (o) => (t) => { const v = (t / every + o.x * 0.02) % 1; o.sq = 0.24 * Math.max(0, sin(Math.min(1, v / dur) * PI)); }, // squeezes in a rhythm
     split: (color) => (o) => { let was = 0; return (t) => { const u = (t * 0.35) % 1; if (u < was) { o.flash = 1.1; K.ring(o.x, o.z, color, 4, 0.8); } was = u; o.sq = 0.22 * Math.max(0, sin(u * TAU)); }; }, // divides now and then
     walk: (o) => { const x = o.x, z = o.z; return (t) => { o.x = x + sin(t * 0.9 + x) * 0.55 * (1 - o.dim); o.z = z + cos(t * 0.7 + x) * 0.35 * (1 - o.dim); }; }, // never still
-    coat: (color, n = 9, r = 2.6, size = 1) => (o, s) => { const f = flock(K, s, n, color, (i, t, q) => { const a = (i / n) * TAU + t * 0.2; q.x = o.x + cos(a) * r; q.z = o.z + sin(a) * r * 0.85; q.y = 1.4; q.a = -a - PI / 2; }, size); f.m.visible = true; return f; }, // receptors around it
+    coat: (color, n = 9, r = 2.6, size = 1) => (o, s) => { const f = flock(K, s, n, color, (i, t, q) => { const a = (i / n) * TAU + t * 0.2; q.x = o.x + cos(a) * r; q.z = o.z + sin(a) * r * 0.85; q.y = 1.4; q.a = -a; }, size); f.m.visible = true; return f; }, // receptors around it
     shed: (color, n = 14, size = 0.9) => (o, s) => { const f = flock(K, s, n, color, (i, t, q) => { const v = (t * 0.2 + i / n) % 1, a = i * 2.4; q.x = o.x + cos(a) * (1.5 + v * 3); q.z = o.z + sin(a) * (1.4 + v * 2.6); q.y = 1.5; q.a = a + t; q.s = sin(v * PI); }, size); f.m.visible = true; return f; }, // antibodies that fly away
   };
 };

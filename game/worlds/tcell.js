@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { thymus, heart, grow } from '../shapes.js?v=4';
 import { crowd, hex, step, stream, bar, gifts, chase, PIN } from './arena.js?v=2';
 import { swarm } from './bits.js?v=2';
-import { bodyCast, tricks, troupe } from './cast.js?v=1';
+import { bodyCast, tricks, troupe } from './cast.js?v=2';
 
 export default function (w, K, S) {
   const { P, Sound, PENTA, R, TAU, clamp, lerp, ease, stain } = K, { tell, hint, verb, buzz, scored, motes, pick } = S, { hypot, sin, cos, PI } = Math;
@@ -35,7 +35,7 @@ export default function (w, K, S) {
 
   // ───────────────────────── you, up close
   const reach = stream(K, S, w.scene, 24, '#8fa0ff', { speed: 0.05, r0: 1.7, r1: 2, from: [0, 1.6, 0], size: 0.13 }), grains = stream(K, S, w.scene, 24, '#ff5cc8', { speed: 0.09, r0: 0.6, r1: 1.2, from: [0, 1.7, 0], size: 0.13 }), stop = stream(K, S, w.scene, 12, '#ff3a5c', { speed: 0.05, r0: 1.9, r1: 2.1, from: [0, 1.5, 0], size: 0.19 });
-  const you = { name: w.parts[2], steps: true, shot: { x: 0, y: 1, z: 0, w: 11, h: 7.8, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); }, leave() { reach.on = grains.on = stop.on = 0; } };
+  const you = { name: w.parts[2], shot: { x: 0, y: 1, z: 0, w: 11, h: 7.8, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); }, leave() { reach.on = grains.on = stop.on = 0; } };
   Object.assign(you.items[0], { at: () => [3.3, 1.5, -1.6] }); Object.assign(you.items[1], { at: () => [-3.6, 1.4, -0.9] }); Object.assign(you.items[2], { at: () => [0.6, 1.4, 3.6] });
 
   // ───────────────────────── one kill, step by step
@@ -124,7 +124,7 @@ export default function (w, K, S) {
 
   // ───────────────────────── health and disease
   let mode = '', age = 0, open = false, tick = 0; const drops = motes(w.scene, 60, '#7fe0ff', (i, t, q) => { const c = C.list[i % Math.max(1, C.list.length)], v = (t * 0.35 + i * 0.7549) % 1, a = i * 2.4; if (!c || c.look !== 'beta' || mode !== 't1d') { q.s = 0; return; } q.x = c.x + cos(a) * (1 + v * 4); q.z = c.z + sin(a) * (1 + v * 4); q.y = 1.7; q.s = sin(v * PI); }, 0.17);
-  const cases = { name: w.parts[5], steps: true, flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; tick = 1; open = false; setup(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; still(); dead.length = 0; C.clear(); mates.forEach((m) => { m.dim = m.lit = 0; m.slow = 1; m.x = m.x0; m.z = m.z0; }); } };
+  const cases = { name: w.parts[5], flow: true, shot: wide, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; tick = 1; open = false; setup(); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; still(); dead.length = 0; C.clear(); mates.forEach((m) => { m.dim = m.lit = 0; m.slow = 1; m.x = m.x0; m.z = m.z0; }); } };
   const press = (k, fn) => (cases.items.find((q) => q.key === k).press = () => { open = true; age = 0; fn(); }); press('aps1', () => { mates.forEach((m) => { m.awake = false; m.t = null; }); K.ring(0, 0, '#ffffff', 26, 0.8); }); press('exhaustion', () => { mates.forEach((m, i) => { m.awake = i < 2; if (m.awake) m.flash = 1.2; }); C.list.forEach((c) => { if (c.pins.pdl1) c.pins = { ...ILL, ab: 1 }; }); K.ring(0, 0, '#ffffff', 26, 0.8); });
   const names = { aps1: [['T cells that slipped through', '#8fa0ff', () => [mates[0].x, 3, mates[0].z - 2.6]], ['Interferon gamma', '#46d9ff', () => (open ? null : [mates[1].x, 2.6, mates[1].z + 3])]] }; cases.items.forEach((it) => (it.tags = names[it.key]));
   function setup() {

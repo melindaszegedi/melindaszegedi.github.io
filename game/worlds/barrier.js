@@ -1,8 +1,8 @@
 // The blood-brain barrier: the brain and its vessels, the cells around the wall, you in the wall, one delivery step by step, the game at the size of molecules, then what happens when the wall fails.
 import * as THREE from 'three';
 import { grow } from '../shapes.js?v=4';
-import { cortex } from './brain.js?v=9';
-import { brainCast } from './cast.js?v=1';
+import { cortex } from './brain.js?v=11';
+import { brainCast } from './cast.js?v=2';
 import { tinted } from './arena.js?v=2';
 import { swarm, flow, membrane, bars, step, tag } from './bits.js?v=2';
 
@@ -46,7 +46,7 @@ export default function (w, K, S) {
   const inYou = [[0, doorShape()], [-1.75, pumpShape()], [1.75, pumpShape()]].map(([x, o]) => { o.g.position.set(x, 1.7, -1.05); o.g.scale.setScalar(0); w.scene.add(o.g); o.s = 0; return o; });
   const sides = [[-1.5, '#46ff8f', 'amino'], [1.5, IRON, 'amino'], [0, '#ffc37a', 'fat']].map(([x, color, at]) => { const o = doorShape(color); o.g.position.set(x, 1.7, -1.05); w.scene.add(o.g); o.at = at; o.s = 0; return o; }); // LAT1, the MCTs and MFSD2A
   const NEAR = { x: 0, y: 1, z: 0, w: 11.5, h: 7.6, el: 0.86, drift: 0.02 }, MID = { x: 0, y: 1, z: 0.4, w: 18, h: 12, el: 0.88, drift: 0.02 }, WIDE = { x: 0, y: 1, z: 1.6, w: 28, h: 21, el: 0.92, drift: 0.02 };
-  const you = { name: w.parts[2], steps: true, shot: NEAR, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(true, true); }, leave() {} };
+  const you = { name: w.parts[2], shot: NEAR, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(true, true); }, leave() {} };
   Object.assign(you.items[0], { at: () => [zip[1], 1.2, 2.2] }); Object.assign(you.items[1], { at: () => [0, 2, -2.3] }); Object.assign(you.items[2], { at: () => [-2.9, 2, -1.9] }); Object.assign(you.items[3], { at: () => [3.3, 2, -2.6] });
 
   let mode = '', age = 0, open = false; const raid = Array.from({ length: 6 }, (_, i) => { const o = S.cell(w.scene, tinted(K, 'tcell', '#8fa0ff')(), 0, 0, 0, 0.9); o.seen = false; o.show = 0; o.g.visible = false; o.id = i; return o; });
@@ -145,7 +145,7 @@ export default function (w, K, S) {
   // ───────────────────────── health and disease
   const coats = swarm(K, w.scene, 'ball', 72, '#ffffff', (i, t, q) => { const o = raid[i % 6], a = Math.floor(i / 6) * (TAU / 12) + t * 0.3; q.x = o.x + cos(a) * 1.35; q.z = o.z + sin(a) * 1.35; q.y = 1.6; q.s = mode === 'ms' && open ? 0.45 * Math.min(1, age) : 0; }, { fill: 0.8 });
   const lump = [[2.2, 8.6, 1.9], [4.6, 9.8, 1.6], [0.6, 10.4, 1.45], [3.2, 11.6, 1.65], [5.2, 7.8, 1.2]].map(([x, z, r]) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 4), stain('#ff5cc8', { fill: 0.14, rim: 1.15, wob: 0.16 })); m.position.set(x, 1.6, z); m.scale.setScalar(0); m.r = r; w.scene.add(m); return m; }), gas = swarm(K, w.scene, new THREE.IcosahedronGeometry(0.42, 2), 26, '#bfe9ff', (i, t, q) => { const u = (t * 0.12 + i / 26) % 1; q.x = -17 + u * 34; q.z = -3.2 + sin(i * 2.4) * 1.1; q.y = 2; q.s = mode === 'tumour' && open ? Math.min(1, age) * (0.8 + 0.45 * sin(t * 9 + i)) : 0; }, { fill: 0.05, rim: 1.1 });
-  const cases = { name: w.parts[5], steps: true, flow: true, shot: WIDE, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; open = false; raid.forEach((o, i) => { o.seen = mode === 'ms'; o.show = 0; o.wait = i * 1.3; o.x = -16 + i * 2.4; o.z = -6 - (i % 3); o.st = 0; o.to = 3 + (i % 4); }); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; raid.forEach((o) => (o.seen = false)); nerves.forEach((o) => (o.dim = 0)); } };
+  const cases = { name: w.parts[5], flow: true, shot: WIDE, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; open = false; raid.forEach((o, i) => { o.seen = mode === 'ms'; o.show = 0; o.wait = i * 1.3; o.x = -16 + i * 2.4; o.z = -6 - (i % 3); o.st = 0; o.to = 3 + (i % 4); }); } })), enter() { w.reveal(true, true); }, leave() { mode = ''; raid.forEach((o) => (o.seen = false)); nerves.forEach((o) => (o.dim = 0)); } };
   const pressed = (k, fn) => (cases.items.find((q) => q.key === k).press = fn); pressed('ms', () => { open = true; age = 0; chime(1); raid.forEach((o) => { if (o.z < 2) o.st = 0; }); }); for (const k of ['glut1', 'tumour']) pressed(k, () => { open = true; age = 0; chime(1); });
   let beep = 0; function sick(dt, t) {
     age += dt; if (mode === 'ms') raid.forEach((o) => { if (open || o.wait > 0) { o.wait -= dt; if (o.z < 0) { o.x += dt * 6; if (o.x > 20) o.x = -20; o.z = lerp(o.z, -5 - (o.id % 3) * 1.4, ease(1.5, dt)); } else if (open) { o.z += dt * 0.4; o.dim = lerp(o.dim, 0.5, ease(1, dt)); } return; } const gx = edge(o.to); // they stop at the wall, squeeze through and reach the neurons

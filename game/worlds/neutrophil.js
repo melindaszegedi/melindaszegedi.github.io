@@ -1,7 +1,7 @@
 // The infected lung: the bone marrow, its cells, you, everything you do step by step, a battle with three weapons (stop, swallow, net), then what happens when one is missing.
 import * as THREE from 'three';
 import { femur, grow } from '../shapes.js?v=4';
-import { marrowCast } from './cast.js?v=1';
+import { marrowCast } from './cast.js?v=2';
 import { crowd, hex, step, stream, bar, flock } from './arena.js?v=2';
 
 export default function (w, K, S) {
@@ -65,7 +65,7 @@ export default function (w, K, S) {
   const burn = [['#7ad7ff', 20], ['#ffffff', 7], ['#e6ff5c', 14]].map(([color, n], j) => { const f = motes(w.scene, n, color, (i, t, q) => { const v = (clock * (j ? 0.7 : 0.32) + i * 0.7549) % 1, a = i * 2.4, r = j ? 0.35 + v * 0.75 : lerp(6, 1.2, v), on = j ? step(1.4 + j * 0.9, 2.4 + j * 0.9, clock % 9) * (1 - step(7.6, 8.4, clock % 9)) : 1 - step(7, 8, clock % 9); q.x = cos(a) * r; q.z = sin(a) * r; q.y = 2.5 + (j ? sin(i * 3) * 0.5 : 0); q.s = sin(v * PI) * on; }, j ? 0.08 : 0.13); f.m.visible = false; return f; });
   const KINDS = [['#c9d2ff', -2.5, 0], ['#2ff5d0', -0.95, 0.2], ['#ffb52e', 0.6, 0.4], ['#ff5ce1', 2.15, 0.6]], waves = KINDS.map(([color, mid, late]) => { const f = motes(w.scene, 24, color, (i, t, q) => { const v = clamp((((clock * 0.13) % 1) - late * 0.95 - (i % 8) * 0.012) / 0.3, 0, 1), a = mid + ((i * 0.618) % 1 - 0.5) * 1.2, r = 1 + v * (4 + (i % 5) * 0.8); q.x = cos(a) * r; q.z = sin(a) * r * 0.8; q.y = 1.5; q.s = v > 0 && v < 1 ? sin(v * PI) : 0; }, 0.19); f.m.visible = false; return f; }); // four kinds of granules, one after the other
   const crumbs = S.eat({ x: 0, z: 0 }, w.scene); crumbs.m.visible = false;
-  const you = { name: w.parts[2], steps: true, shot: { x: 0, y: 1, z: 0, w: 12, h: 8.5, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); flowG.visible = false; }, leave: still };
+  const you = { name: w.parts[2], shot: { x: 0, y: 1, z: 0, w: 12, h: 8.5, el: 0.8 }, items: w.you.map(([key, name, text]) => ({ key, name, text })), enter() { w.reveal(false); C.clear(); flowG.visible = false; }, leave: still };
   Object.assign(you.items[0], { at: () => [0.2, 2.4, -2.9] }); Object.assign(you.items[1], { at: () => [-3.6, 1.4, 1.4] }); Object.assign(you.items[2], { at: () => [3.8, 1.4, 1] });
 
   // ───────────────────────── everything you do, step by step
@@ -191,7 +191,7 @@ export default function (w, K, S) {
   }
 
   // ───────────────────────── health and disease
-  let mode = '', age = 0, given = false; const plug = Array.from({ length: 46 }, (_, i) => [R(-7, 7), R(-5, 4.6), R(0.8, 3), R(0, TAU), i]), cases = { name: w.parts[5], steps: true, flow: true, shot: field, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; given = false; setup(); } })), enter() {}, leave() { mode = ''; plates.on = 0; threads.length = spores.length = patches.length = 0; sweep(); C.clear(); flowG.position.z = 0; flowG.visible = false; mates.forEach((m) => { m.dim = 0; m.x = m.x0; m.z = m.z0; }); } };
+  let mode = '', age = 0, given = false; const plug = Array.from({ length: 46 }, (_, i) => [R(-7, 7), R(-5, 4.6), R(0.8, 3), R(0, TAU), i]), cases = { name: w.parts[5], flow: true, shot: field, items: w.cases.map(([key, name, text, verb, after]) => ({ key, name, text, verb, after, on() { mode = key; age = 0; given = false; setup(); } })), enter() {}, leave() { mode = ''; plates.on = 0; threads.length = spores.length = patches.length = 0; sweep(); C.clear(); flowG.position.z = 0; flowG.visible = false; mates.forEach((m) => { m.dim = 0; m.x = m.x0; m.z = m.z0; }); } };
   cases.items[1].press = () => { given = true; age = 0; w.reveal(true); K.ring(0, 0, w.color, 26, 0.7); };
   function setup() {
     threads.length = spores.length = 0; sweep(); C.clear(); lay(7); mates.forEach((m, i) => { m.x = m.x0; m.z = m.z0; m.t = null; }); flowG.position.z = 0; flowG.visible = false; w.hold = { x: 0, z: 0, h: 0 }; due = 0.2; w.reveal(mode !== 'neutropenia' && mode !== 'clots', true); cases.items.forEach((q) => (q.shot = q.key === 'clots' ? ride : field));

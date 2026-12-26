@@ -13,6 +13,7 @@ const FILE = { neuron: 'brain', cardio: 'heart', chondro: 'cartilage', astrocyte
 for (const [k, c] of Object.entries(CELLS)) { if (c.fact) need(`fact.${k}`, CITE.fact[k]); if (RECIPES[k]?.[1]) need(`recipe.${k}`, RECIPES[k][1]); }
 for (const [id, w] of Object.entries(WORLDS)) {
   const c = CITE.worlds[id], own = file(FILE[id] || id), code = own + CASTS.filter((q) => own.includes(q.split(' ')[0] + '(w')).join('');
+  if (!w.signal?.[1]) say('no signal for the gap:', id); else need(`${id}.signal`, c.signal);
   need(`${id}.organ`, c.organ); need(`${id}.win`, c.win); match(`${id}.steps`, Object.keys(w.told), c.steps);
   for (const part of ['who', 'you', 'job', 'cases']) {
     const keys = w[part].map((q) => q[0]); if (new Set(keys).size < keys.length) say('a key is used twice:', `${id}.${part}`); match(`${id}.${part}`, keys, c[part]);
