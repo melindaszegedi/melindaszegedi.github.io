@@ -5,16 +5,19 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } 
 
 // where each sentence is, in seconds, one list for every recording. A sentence has several pieces where the voice stops for a moment
 const CUTS = [{
-  'stem-0': [[2.89, 5.25]], 'stem-1': [[6.02, 10.86]], 'stem-2': [[11.93, 14.26], [14.84, 15.6], [16.07, 17.54]],
-  'me-0': [[18.81, 19.86], [20.44, 22.08]], 'me-1': [[22.63, 23.67], [24.05, 26]],
-  'how-0': [[27.05, 28.44]], 'how-1': [[29.29, 33.12]],
+  'stem-0': [[2.28, 3.96]], 'stem-1': [[4.74, 5.88], [6.2, 9.51]], 'stem-2': [[10.7, 12.51], [12.89, 14.74], [15.14, 15.83], [16.13, 17.51]], 'stem-3': [[18.7, 24.1]],
+  'me-0': [[25.29, 26.27], [27, 27.87], [28.25, 29.33]], 'me-1': [[30.33, 32.43], [33.04, 34.44], [34.98, 37.03]],
+  'how-0': [[38.38, 39.88], [40.2, 41.74], [42.13, 43.82]], 'how-1': [[44.7, 48.5]], 'how-2': [[49.38, 50.91], [51.56, 55.76], [56.39, 58.32]], 'how-6': [[59.27, 63.41]], 'how-8': [[64.59, 66.25], [66.54, 69.01]],
 }, {
-  'how-2': [[2.74, 3.73], [4.24, 8.41], [8.8, 10.75]],
-  'world-0': [[12.32, 14.65]], 'world-1': [[15.28, 16.8], [17.27, 18.73], [19.06, 19.98]], 'world-2': [[20.72, 24.08]], 'world-3': [[25.16, 29.03], [29.3, 30.14]],
-  'cases-0': [[31.35, 32.8]], 'cases-1': [[33.81, 37.35]], 'cases-2': [[38.39, 41.74]],
-  'next-0': [[43.05, 48.46]], 'end-0': [[49.69, 52.73]], 'end-1': [[53.69, 56.09]], 'end-2': [[56.98, 59.43]],
+  'world-0': [[1.76, 3.42]], 'world-1': [[4.72, 8.75], [9.32, 11.27]], 'world-2': [[12.52, 15.77], [16.06, 16.84]], 'world-4': [[17.65, 18.41], [18.86, 21.12]], 'world-6': [[22.46, 24.31]], 'world-7': [[25.43, 28.49], [28.83, 29.8]],
+  'cases-0': [[31.26, 32.28], [32.57, 35.57]], 'cases-1': [[37.2, 40.81]], 'cases-2': [[41.98, 45.29]],
+  'next-0': [[46.82, 49.12], [49.42, 51.68]], 'end-0': [[52.76, 55.54]], 'end-1': [[56.74, 59.18]], 'end-2': [[59.99, 61.7], [62.48, 63.22]],
+}, { // what the molecules are
+  'how-3': [[1.55, 5.42]], 'how-4': [[6.45, 12.05]], 'how-5': [[13.42, 17.1], [17.42, 18.62]], 'how-7': [[20.14, 23.38], [24.41, 27.32]],
+  'world-3': [[28.42, 30.17], [30.68, 31.81], [32.14, 33.42]], 'world-5': [[35.31, 37.72], [38.13, 40.7]], 'cases-3': [[42.61, 44.7], [45.05, 47.7]],
 }];
 const PAUSE = 0.32, BEFORE = 0.06, AFTER = 0.24; // the longest pause inside a sentence, and what is kept around it so that no sound is cut off
+const TONE = [[], [], [['bell', 2150, 7, 1.1], ['bell', 1200, 1.5, 1.2], ['bell', 420, -1.5, 1]]]; // what a recording needs on top to sound like the others: the last one was dull around 2 kHz
 const LOUD = -18.5; // LUFS on one channel, so about -16 on two, as usual on the web
 
 const here = new URL('.', import.meta.url).pathname, [, , work, ...from] = process.argv, R = 48000, out = `${work}/voice`, tool = `${work}/isolate`; rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
@@ -42,7 +45,7 @@ for (const [n, cuts] of CUTS.entries()) {
   // 1. the voice alone, with a little of the real room left in, or it sounds dead
   let x = new Float32Array(size); for (let i = 0; i < size; i++) x[i] = raw.readFloatLE(at + 8 + i * 8) * 0.88 + raw.readFloatLE(at + 12 + i * 8) * 0.12;
   // 2. the tone: no rumble, less boom, clearer consonants, some air
-  for (const f of [eq('high', 75, 0), eq('high', 75, 0), eq('bell', 260, -4.5, 0.7), eq('bell', 1350, -1.5, 1), eq('bell', 3200, 4, 1), eq('shelf', 4300, 6.5)]) x = run(x, f);
+  for (const f of [eq('high', 75, 0), eq('high', 75, 0), eq('bell', 260, -4.5, 0.7), eq('bell', 1350, -1.5, 1), eq('bell', 3200, 4, 1), eq('shelf', 4300, 6.5), ...(TONE[n] || []).map((t) => eq(...t))]) x = run(x, f);
   // 3. every sentence: its pieces with shorter pauses, soft at the ends, all equally loud
   for (const [key, list] of Object.entries(cuts)) {
     const bits = list.map(([a, b], i) => { const prev = list[i - 1]?.[1] ?? -9, next = list[i + 1]?.[0] ?? 1e9; return { a: a - Math.min(BEFORE, (a - prev) / 2), b: b + Math.min(AFTER, (next - b) / 2), gap: i ? Math.min(PAUSE, a - prev) : 0, s: a, e: b }; });

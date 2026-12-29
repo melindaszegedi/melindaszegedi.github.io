@@ -5,14 +5,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, INTRO } from './data.js?v=28';
-import { REFS, RECIPES, CITE } from './sources.js?v=12';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, INTRO } from './data.js?v=29';
+import { REFS, RECIPES, CITE } from './sources.js?v=13';
 import { Sound, PENTA } from './sound.js?v=4';
 import { makeWorlds } from './worlds.js?v=27';
 import { makeWall, makeSignal, turnTo } from './wall.js?v=1';
 import { makeLesson } from './lesson.js?v=1';
 import { makeParty } from './party.js?v=1';
-import { makeFilm } from './film.js?v=4';
+import { makeFilm } from './film.js?v=5';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);

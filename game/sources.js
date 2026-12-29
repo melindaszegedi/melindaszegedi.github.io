@@ -20,6 +20,13 @@ export const REFS = {
   garcia17: R('Garcia-Polite F et al.', 2017, 'Pulsatility and high shear stress deteriorate barrier phenotype in brain microvascular endothelium', 'J Cereb Blood Flow Metab 37(7):2614–2625', '10.1177/0271678X16672482'),
   deore22: R('DeOre BJ et al.', 2022, 'CD44 mediates shear stress mechanotransduction in an in vitro blood-brain barrier model through small GTPases RhoA and Rac1', 'FASEB J 36(5):e22278', '10.1096/fj.202100822RR'),
   hamad19: R('Hamad S et al.', 2019, 'Generation of human induced pluripotent stem cell-derived cardiomyocytes in 2D monolayer and scalable 3D suspension bioreactor cultures with reduced batch-to-batch variations', 'Theranostics 9(24):7222–7238', '10.7150/thno.32058'),
+  kriedemann24: R('Kriedemann N et al.', 2024, 'Standardized production of hPSC-derived cardiomyocyte aggregates in stirred spinner flasks', 'Nat Protoc 19(7):1911–1939', '10.1038/s41596-024-00976-2'),
+  liu22wnt: R('Liu J et al.', 2022, 'Wnt/β-catenin signalling: function, biological mechanisms, and therapeutic opportunities', 'Signal Transduct Target Ther 7(1):3', '10.1038/s41392-021-00762-6'),
+  torres19: R('Torres VI, Godoy JA, Inestrosa NC', 2019, 'Modulating Wnt signaling at the root: Porcupine and Wnt acylation', 'Pharmacol Ther 198:34–45', '10.1016/j.pharmthera.2019.02.009'),
+  wolf23evi: R('Wolf L, Boutros M', 2023, 'The role of Evi/Wntless in exporting Wnt proteins', 'Development 150(3):dev201352', '10.1242/dev.201352'),
+  heiden25: R('Heiden R et al.', 2025, 'Tissue origin of endothelial cells determines immune system modulation and regulation of HIF-1α-, TGF-β-, and VEGF signaling', 'iScience 28(2):111740', '10.1016/j.isci.2024.111740'),
+  garcia18iwp: R('García-Reyes B et al.', 2018, 'Discovery of inhibitor of Wnt production 2 (IWP-2) and related compounds as selective ATP-competitive inhibitors of casein kinase 1 (CK1) δ/ε', 'J Med Chem 61(9):4087–4102', '10.1021/acs.jmedchem.8b00095'),
+  wu24tgf: R('Wu M et al.', 2024, 'The roles and regulatory mechanisms of TGF-β and BMP signaling in bone and cartilage development, homeostasis and disease', 'Cell Res 34(2):101–123', '10.1038/s41422-023-00918-9'),
   wu21: R('Wu CL et al.', 2021, 'Single cell transcriptomic analysis of human pluripotent stem cell chondrogenesis', 'Nat Commun 12(1):362', '10.1038/s41467-020-20598-y'),
   pattappa19: R('Pattappa G et al.', 2019, 'Cells under pressure - the relationship between hydrostatic pressure and mesenchymal stem cell chondrogenesis', 'Eur Cell Mater 37:360–381', '10.22203/eCM.v037a22'),
   totaro18: R('Totaro A et al.', 2018, 'YAP/TAZ upstream signals and downstream responses', 'Nat Cell Biol 20(8):888–899', '10.1038/s41556-018-0142-z'),
@@ -804,7 +811,7 @@ export const RECIPES = {
 
 export const CITE = {
   // INTRO, the video at the start: one entry for each part that says something scientific
-  intro: { stem: 'lin21psc shi17 karagiannis19', how: 'hamad19', world: 'barrick21 marston22 leterrier18 dolphin20 brunger18', cases: 'vogel19 reich18 filippi18' },
+  intro: { stem: 'lin21psc shi17 karagiannis19 hamad19 wu21', how: 'hamad19 kriedemann24 liu22wnt torres19 wolf23evi garcia18iwp heiden25 wu21 wu24tgf', world: 'tallquist su21 litvinukova barrick21 marston22 leterrier18 catterall20 dolphin20 brunger18 hansen21 boada20', cases: 'vogel19 reich18 filippi18 stadelmann19' },
   // `fact` in CELLS
   fact: {
     neuron: 'strano20', astrocyte: 'diaz23', endothelial: 'garcia17 deore22', cardio: 'hamad19', chondro: 'guilak18', hsc: 'cui21 brok li18nk', entero: 'pinette19', macrophage: 'boada20',

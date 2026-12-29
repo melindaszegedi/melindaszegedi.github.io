@@ -11,5 +11,5 @@ if [ "$todo" = voice ]; then exit; elif [ "$todo" = pictures ]; then
   for p in "${parts[@]}"; do "$work/record" video $page "$work/timing.json" $p $mode "$work/$mode/$p.mov" & while [ "$(jobs -r | wc -l)" -ge 3 ]; do sleep 0.3; done; done; wait
 else
   out=$1; mkdir -p "$out"
-  for m in wide tall; do ( rate=1300; [ $m = tall ] && rate=810; "$work/record" sound $page "$work/timing.json" "$work/$m" "$work/voice" "$work/$m.wav"; "$work/join" "$out/$m.mp4" ${RATE:-$rate} "$work/$m.wav" $(for p in "${parts[@]}"; do echo "$work/$m/$p.mov"; done) ) & done; wait
+  for m in wide tall; do ( rate=1100; [ $m = tall ] && rate=720; "$work/record" sound $page "$work/timing.json" "$work/$m" "$work/voice" "$work/$m.wav"; "$work/join" "$out/$m.mp4" ${RATE:-$rate} "$work/$m.wav" $(for p in "${parts[@]}"; do echo "$work/$m/$p.mov"; done) ) & done; wait
 fi

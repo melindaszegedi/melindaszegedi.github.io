@@ -7,7 +7,7 @@ The video has Melinda's voice, text and music. The text is part of the picture. 
 | File | What it does |
 | --- | --- |
 | `../../data.js` (`INTRO`) | The text, sentence by sentence |
-| `voice.mjs` | Cuts the recordings into sentences and cleans the voice: noise, echo, tone, sharp sounds, loudness. The places of the sentences are at the top of the file |
+| `voice.mjs` | Cuts the recordings into sentences and cleans the voice: noise, echo, tone, sharp sounds, loudness. The places of the sentences are at the top of the file, and next to them a tone correction for each recording (`TONE`), so that recordings from different days sound alike |
 | `isolate.swift` | The voice isolation of the Mac, used by `voice.mjs`. Nothing leaves the computer |
 | `pace.mjs` | How long each sentence stays on the screen: as long as it is spoken, but always long enough to read it. The parts of the video follow this by themselves |
 | `film.js` | The director: what happens in each part, for both shapes of the video |
@@ -21,7 +21,7 @@ The video has Melinda's voice, text and music. The text is part of the picture. 
 
 ```bash
 node game/dev/serve.js                               # leave this running
-game/dev/film/make.sh ~/work voice one.m4a two.m4a   # leave this out for a video with only text and music
+game/dev/film/make.sh ~/work voice one.m4a two.m4a three.m4a   # leave this out for a video with only text and music
 game/dev/film/make.sh ~/work pictures wide           # then again with: tall
 game/dev/film/make.sh ~/work film game/assets/intro
 ```
