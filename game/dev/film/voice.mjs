@@ -1,24 +1,25 @@
-// usage: node game/dev/film/voice.mjs <recording> <work folder>
-// Cuts Melinda's recording into the sentences of the script and makes them sound good on top of music. Writes <work folder>/voice/stem-0.wav … and long.json with their lengths.
+// usage: node game/dev/film/voice.mjs <work folder> <recording> [<second recording> …]
+// Cuts Melinda's recordings into the sentences of the script and makes them sound good on top of music. Writes <work folder>/voice/stem-0.wav … and long.json with their lengths.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 
-// where each sentence is in the recording, in seconds. A sentence has several pieces where the voice stops for a moment.
-// Four sentences were changed after the recording (world-1, next-0, end-1, end-2): they have no voice, only text and music
-const CUTS = {
-  'stem-0': [[1.07, 3.14]], 'stem-1': [[3.99, 5.5], [5.84, 9.02]], 'stem-2': [[10.22, 12.5], [13, 13.72], [14.24, 15.64]],
-  'me-0': [[17.11, 18.06], [18.6, 20.14]], 'me-1': [[20.86, 24.06]],
-  'how-0': [[25.26, 26.64]], 'how-1': [[27.29, 28.07], [28.43, 31.1]], 'how-2': [[32.06, 33.77], [34.8, 36.41], [36.71, 37.66], [38.16, 40.4], [40.94, 43.01]],
-  'world-0': [[44.59, 47.35]], 'world-2': [[53.35, 54.09], [54.56, 57.05]], 'world-3': [[58.38, 61.3], [61.66, 63.44]],
-  'cases-0': [[64.91, 66.3]], 'cases-1': [[67.29, 68.17], [68.62, 71.17]], 'cases-2': [[72.45, 73.77], [74.32, 75.96]],
-  'end-0': [[83.88, 84.52], [85.17, 85.76], [86.07, 87.98]],
-};
+// where each sentence is, in seconds, one list for every recording. A sentence has several pieces where the voice stops for a moment
+const CUTS = [{
+  'stem-0': [[2.89, 5.25]], 'stem-1': [[6.02, 10.86]], 'stem-2': [[11.93, 14.26], [14.84, 15.6], [16.07, 17.54]],
+  'me-0': [[18.81, 19.86], [20.44, 22.08]], 'me-1': [[22.63, 23.67], [24.05, 26]],
+  'how-0': [[27.05, 28.44]], 'how-1': [[29.29, 33.12]],
+}, {
+  'how-2': [[2.74, 3.73], [4.24, 8.41], [8.8, 10.75]],
+  'world-0': [[12.32, 14.65]], 'world-1': [[15.28, 16.8], [17.27, 18.73], [19.06, 19.98]], 'world-2': [[20.72, 24.08]], 'world-3': [[25.16, 29.03], [29.3, 30.14]],
+  'cases-0': [[31.35, 32.8]], 'cases-1': [[33.81, 37.35]], 'cases-2': [[38.39, 41.74]],
+  'next-0': [[43.05, 48.46]], 'end-0': [[49.69, 52.73]], 'end-1': [[53.69, 56.09]], 'end-2': [[56.98, 59.43]],
+}];
 const PAUSE = 0.32, BEFORE = 0.06, AFTER = 0.24; // the longest pause inside a sentence, and what is kept around it so that no sound is cut off
 const LOUD = -18.5; // LUFS on one channel, so about -16 on two, as usual on the web
 
-const here = new URL('.', import.meta.url).pathname, [, , from, work] = process.argv, R = 48000, out = `${work}/voice`, tool = `${work}/isolate`; rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
+const here = new URL('.', import.meta.url).pathname, [, , work, ...from] = process.argv, R = 48000, out = `${work}/voice`, tool = `${work}/isolate`; rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 if (!existsSync(tool) || statSync(tool).mtimeMs < statSync(`${here}isolate.swift`).mtimeMs) execFileSync('swiftc', ['-suppress-warnings', '-O', `${here}isolate.swift`, '-o', tool]);
-console.log(execFileSync(tool, [from, `${work}/isolated.wav`]).toString().trim());
+if (from.length !== CUTS.length) throw new Error(`The times above are for ${CUTS.length} recordings, not ${from.length}`);
 
 // ── one filter after the other
 const db = (v) => 10 ** (v / 20), run = (x, [b0, b1, b2, a1, a2]) => { const y = new Float32Array(x.length); let p = 0, q = 0, r = 0, s = 0; for (let i = 0; i < x.length; i++) { const v = b0 * x[i] + b1 * p + b2 * q - a1 * r - a2 * s; q = p; p = x[i]; s = r; r = v; y[i] = v; } return y; };
@@ -34,18 +35,21 @@ export function lufs(x) { // loudness as broadcasters measure it (ITU-R BS.1770)
 // how loud it is right now, quick to rise and slower to fall
 function follow(x, up, down) { const y = new Float32Array(x.length), a = Math.exp(-1 / (R * up)), b = Math.exp(-1 / (R * down)); let v = 0; for (let i = 0; i < x.length; i++) { const p = x[i] * x[i]; v = p > v ? a * v + (1 - a) * p : b * v + (1 - b) * p; y[i] = 10 * Math.log10(v + 1e-10); } return y; }
 
-const raw = readFileSync(`${work}/isolated.wav`); let at = 12; while (raw.toString('latin1', at, at + 4) !== 'data') at += 8 + raw.readUInt32LE(at + 4); const size = Math.floor((raw.length - at - 8) / 8);
-// 1. the voice alone, with a little of the real room left in, or it sounds dead
-let x = new Float32Array(size); for (let i = 0; i < size; i++) x[i] = raw.readFloatLE(at + 8 + i * 8) * 0.88 + raw.readFloatLE(at + 12 + i * 8) * 0.12;
-// 2. the tone: no rumble, less boom, clearer consonants, some air
-for (const f of [eq('high', 75, 0), eq('high', 75, 0), eq('bell', 260, -4.5, 0.7), eq('bell', 1350, -1.5, 1), eq('bell', 2800, 4.5, 1.1), eq('shelf', 5500, 3.5)]) x = run(x, f);
-// 3. every sentence: its pieces with shorter pauses, soft at the ends, all equally loud
 const said = {}, long = {};
-for (const [key, list] of Object.entries(CUTS)) {
-  const bits = list.map(([a, b], i) => { const prev = list[i - 1]?.[1] ?? -9, next = list[i + 1]?.[0] ?? 1e9; return { a: a - Math.min(BEFORE, (a - prev) / 2), b: b + Math.min(AFTER, (next - b) / 2), gap: i ? Math.min(PAUSE, a - prev) : 0, s: a, e: b }; });
-  let t = BEFORE; bits.forEach((q, i) => { q.at = i ? t + q.gap : t; t = q.at + (q.e - q.s); }); const y = new Float32Array(Math.ceil((t + AFTER) * R));
-  for (const q of bits) { const a = Math.round(q.a * R), n = Math.round((q.b - q.a) * R), o = Math.round((q.at - (q.s - q.a)) * R), i1 = R * Math.min(0.03, q.s - q.a), i2 = R * Math.min(0.12, (q.b - q.e) * 0.8); for (let i = 0; i < n; i++) if (o + i >= 0 && o + i < y.length) y[o + i] += (x[a + i] || 0) * Math.min(1, i / i1, (n - i) / i2); }
-  const g = db(Math.max(-6, Math.min(9, -23 - lufs(y)))); said[key] = y.map((v) => v * g); long[key] = +(t - BEFORE).toFixed(3);
+for (const [n, cuts] of CUTS.entries()) {
+  console.log(execFileSync(tool, [from[n], `${work}/isolated.wav`]).toString().trim());
+  const raw = readFileSync(`${work}/isolated.wav`); let at = 12; while (raw.toString('latin1', at, at + 4) !== 'data') at += 8 + raw.readUInt32LE(at + 4); const size = Math.floor((raw.length - at - 8) / 8);
+  // 1. the voice alone, with a little of the real room left in, or it sounds dead
+  let x = new Float32Array(size); for (let i = 0; i < size; i++) x[i] = raw.readFloatLE(at + 8 + i * 8) * 0.88 + raw.readFloatLE(at + 12 + i * 8) * 0.12;
+  // 2. the tone: no rumble, less boom, clearer consonants, some air
+  for (const f of [eq('high', 75, 0), eq('high', 75, 0), eq('bell', 260, -4.5, 0.7), eq('bell', 1350, -1.5, 1), eq('bell', 3200, 4, 1), eq('shelf', 4300, 6.5)]) x = run(x, f);
+  // 3. every sentence: its pieces with shorter pauses, soft at the ends, all equally loud
+  for (const [key, list] of Object.entries(cuts)) {
+    const bits = list.map(([a, b], i) => { const prev = list[i - 1]?.[1] ?? -9, next = list[i + 1]?.[0] ?? 1e9; return { a: a - Math.min(BEFORE, (a - prev) / 2), b: b + Math.min(AFTER, (next - b) / 2), gap: i ? Math.min(PAUSE, a - prev) : 0, s: a, e: b }; });
+    let t = BEFORE; bits.forEach((q, i) => { q.at = i ? t + q.gap : t; t = q.at + (q.e - q.s); }); const y = new Float32Array(Math.ceil((t + AFTER) * R));
+    for (const q of bits) { const a = Math.round(q.a * R), n = Math.round((q.b - q.a) * R), o = Math.round((q.at - (q.s - q.a)) * R), i1 = R * Math.min(0.03, q.s - q.a), i2 = R * Math.min(0.12, (q.b - q.e) * 0.8); for (let i = 0; i < n; i++) if (o + i >= 0 && o + i < y.length) y[o + i] += (x[a + i] || 0) * Math.min(1, i / i1, (n - i) / i2); }
+    const g = db(Math.max(-6, Math.min(9, -23 - lufs(y)))); said[key] = y.map((v) => v * g); long[key] = +(t - BEFORE).toFixed(3);
+  }
 }
 // 4. sharp "s" sounds softer, then the difference between loud and quiet words smaller
 for (const key in said) {

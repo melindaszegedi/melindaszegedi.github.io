@@ -12,7 +12,7 @@ import { makeWorlds } from './worlds.js?v=26';
 import { makeWall, makeSignal, turnTo } from './wall.js?v=1';
 import { makeLesson } from './lesson.js?v=1';
 import { makeParty } from './party.js?v=1';
-import { makeFilm } from './film.js?v=3';
+import { makeFilm } from './film.js?v=4';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);

@@ -134,7 +134,7 @@ const PARTS = {
     const o = cut(), [, heart, brain, near] = T.world.marks.map((m) => m - o), games = [['neuron', 'Brain'], ['macrophage', 'Lung'], ['entero', 'Gut']], each = (heart - 0.15) / games.length;
     document.body.classList.add('playing'); for (const [i, [id]] of games.entries()) { await world(id, 4, '', 3); yield* until((i + 1) * each); }
     document.body.classList.remove('playing'); document.body.classList.add('bare'); big('Heart', now + 0.1, brain - 0.12, '#ff3d5a');
-    await world('cardio', 0, '', 2); yield* until(heart + (brain - heart) * 0.3); await world('cardio', 3, 'calcium', 1.2); yield* until(heart + (brain - heart) * 0.62); turn('pull'); skip(0.6); yield* until(brain - 0.12);
+    await world('cardio', 0, '', 2); yield* until(heart + (brain - heart) * 0.35); await world('cardio', 3, 'calcium', 1.2); yield* until(heart + (brain - heart) * 0.7); turn('pull'); skip(0.6); yield* until(brain - 0.12);
     big('Brain', now + 0.1, near - 0.12, '#ff5ce1');
     await world('neuron', 3, 'fire', 1); yield* until(brain + (near - brain) * 0.52); turn('pass'); skip(1); yield* until(near - 0.12);
     big('Neighbouring cells', now + 0.1, T.world.dur - o + 1, '#2ff5d0'); await world('cardio', 1, '', 0.5); const end = T.world.dur - o, len = T.world.ends[3] - T.world.marks[3];

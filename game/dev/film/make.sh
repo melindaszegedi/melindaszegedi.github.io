@@ -1,9 +1,9 @@
 #!/bin/bash
 # Makes the intro video. The local server has to run: node game/dev/serve.js
-#   make.sh <work folder> voice <recording>                cuts and cleans the voice. Without this step there is only text and music
+#   make.sh <work folder> voice <recording> [<second>]     cuts and cleans the voice. Without this step there is only text and music
 #   make.sh <work folder> pictures <wide|tall> [part...]   records the parts, three at a time
 #   make.sh <work folder> film <out folder>                 sound, stills, and the two finished files
-set -e; here=$(cd "$(dirname "$0")" && pwd); work=$1; todo=$2; shift 2; page=${PAGE:-http://localhost:8098/game/}; mkdir -p "$work/wide" "$work/tall"; [ "$todo" != voice ] || node "$here/voice.mjs" "$1" "$work"; node "$here/pace.mjs" "$work"
+set -e; here=$(cd "$(dirname "$0")" && pwd); work=$1; todo=$2; shift 2; page=${PAGE:-http://localhost:8098/game/}; mkdir -p "$work/wide" "$work/tall"; [ "$todo" != voice ] || node "$here/voice.mjs" "$work" "$@"; node "$here/pace.mjs" "$work"
 for t in record join; do [ "$work/$t" -nt "$here/$t.swift" ] || swiftc -suppress-warnings -O "$here/$t.swift" -o "$work/$t"; done
 parts=(stem tour cells cases next end)
 if [ "$todo" = voice ]; then exit; elif [ "$todo" = pictures ]; then
