@@ -1,7 +1,7 @@
 // Records the intro video. See README.md in this folder.
 //   record sheet <page> <timing.json> <part> <wide|tall> <out.png> [seconds between pictures]
 //   record video <page> <timing.json> <part> <wide|tall> <out.mov>
-//   record sound <page> <timing.json> <folder with the effects of all parts> - <out.wav>
+//   record sound <page> <timing.json> <folder with the effects of all parts> <folder of voice.mjs> <out.wav>
 import AppKit
 import AVFoundation
 import WebKit
@@ -31,15 +31,16 @@ func canvas(_ w: Int, _ h: Int, _ data: UnsafeMutableRawPointer? = nil, _ row: I
   c.interpolationQuality = .high; return c
 }
 
-// music and effects in one file
+// music, effects and voice in one file
 @MainActor func sound() async throws {
-  let files = FileManager.default, folder = part; var effects: [Any] = []
+  let files = FileManager.default, folder = part, voices = A[5]; var effects: [Any] = [], voice: [String: String] = [:]
+  for f in (try? files.contentsOfDirectory(atPath: voices)) ?? [] where f.hasSuffix(".wav") { voice[String(f.dropLast(4))] = try Data(contentsOf: URL(fileURLWithPath: voices + "/" + f)).base64EncodedString() }
   for f in try files.contentsOfDirectory(atPath: folder).sorted() where f.hasSuffix(".json") { effects += try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: folder + "/" + f))) as! [Any] }
-  let q = try await web.callAsyncJavaScript("const { mix } = await import('/game/dev/film/mix.js'); return await mix(timing, effects)", arguments: ["timing": try JSONSerialization.jsonObject(with: timing.data(using: .utf8)!), "effects": effects], in: nil, contentWorld: .page) as! [String: Any]
+  let q = try await web.callAsyncJavaScript("const { mix } = await import('/game/dev/film/mix.js'); return await mix(timing, effects, voice)", arguments: ["timing": try JSONSerialization.jsonObject(with: timing.data(using: .utf8)!), "effects": effects, "voice": voice], in: nil, contentWorld: .page) as! [String: Any]
   let pcm = Data(base64Encoded: q["pcm"] as! String)!; var wav = Data()
   func put(_ s: String) { wav.append(s.data(using: .ascii)!) }; func put(_ n: UInt32) { withUnsafeBytes(of: n.littleEndian) { wav.append(contentsOf: $0) } }; func put(_ n: UInt16) { withUnsafeBytes(of: n.littleEndian) { wav.append(contentsOf: $0) } }
   put("RIFF"); put(UInt32(36 + pcm.count)); put("WAVEfmt "); put(UInt32(16)); put(UInt16(1)); put(UInt16(2)); put(UInt32(48000)); put(UInt32(192000)); put(UInt16(4)); put(UInt16(16)); put("data"); put(UInt32(pcm.count)); wav.append(pcm)
-  try wav.write(to: out); print("sound", effects.count, "effects", String(format: "%.1f s, peak %.2f", Double(pcm.count) / 192000, q["peak"] as! Double))
+  try wav.write(to: out); print("sound", effects.count, "effects", voice.count, "sentences", String(format: "%.1f s, peak %.2f", Double(pcm.count) / 192000, q["peak"] as! Double))
 }
 
 @MainActor func work() async throws {

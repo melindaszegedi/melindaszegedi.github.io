@@ -1,5 +1,5 @@
 // The intro video. It plays at the first Play, and again from "Watch the intro". It is loaded only when it opens. How it is made: dev/film/README.md
-const FILES = 'assets/intro/', V = '?v=2'; // raise the number when the video changes
+const FILES = 'assets/intro/', V = '?v=3'; // raise the number when the video changes
 
 export function makeFilm({ $, reduced, seen, done, sound, words }) {
   const box = $('#film'), video = box.querySelector('video'), F = { seen: !!seen, open: false }; box.querySelector('p').textContent = words; // the text is part of the picture, so screen readers get it here

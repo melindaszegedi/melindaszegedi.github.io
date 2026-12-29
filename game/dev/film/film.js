@@ -85,7 +85,7 @@ const PARTS = {
     const s = stage(), [, two, use] = T.stem.marks, off = use + 1.2, split = two + 0.15, turn = two + 1.9, fly = sparks(s), a = cell(s, 'ipsc', 0, 0, 2.6), b = cell(s, 'ipsc', 0, 0, 2.6); b.show = 0;
     const KIN = [['neuron', '#ff5ce1'], ['cardio', '#ff3d5a'], ['entero', '#ab8cff']], spot = tall ? [[2, 2.4], [1.2, 9], [2.6, 17]] : [[-7.2, 1.6], [5, 5], [15.2, 1.8]], drop = [3.4, 2.7, 3.9];
     const kin = KIN.map(([id, color], i) => ({ id, color, from: cell(s, 'ipsc', 0, 0, 1.7), to: cell(s, id, ...spot[i], id === 'neuron' ? 1.7 : 1.9), at: turn + 0.75 + i * 0.42, x: spot[i][0], z: spot[i][1], d: drop[i] })); kin.forEach((q) => { q.from.show = q.to.show = 0; });
-    const TOOLS = [['organoid', 'Disease models'], ['plate', 'Drug tests'], ['marrow', 'Cell therapies']], len = T.stem.ends[2] - use, tools = TOOLS.map(([model, label], i) => { const q = g.stations.find((x) => x.p.model === model); q.at = use + len * [0.27, 0.5, 0.72][i]; q.words = label; q.spot = tall ? [[-6, -3], [6, -3], [0, 13]][i] : [(i - 1) * 13, 0]; return q; });
+    const TOOLS = [['organoid', 'Disease models'], ['plate', 'Drug tests'], ['marrow', 'Cell therapies']], len = T.stem.ends[2] - use, tools = TOOLS.map(([model, label], i) => { const q = g.stations.find((x) => x.p.model === model); q.at = use + len * [0.3, 0.52, 0.74][i]; q.words = label; q.spot = tall ? [[-6, -3], [6, -3], [0, 13]][i] : [(i - 1) * 13, 0]; return q; });
     big('Pluripotent stem cell', 0.35, split - 0.05, '#46ff8f'); big('Self-renewal', split, turn - 0.05, '#46ff8f'); big('Differentiation', turn + 0.1, off, '#ff5ce1');
     kin.forEach((q, i) => name(NAME[q.id], q.at + 0.3, off, () => (tall ? V([-4.6, -3.7, -2.4][i], 0, q.z + [2.6, 3.4, 0.4][i]) : V(q.x, 0, q.z + q.d)))); tools.forEach((q) => name(q.words, q.at + 0.15, T.stem.dur + 1, () => V(q.spot[0], 0, q.spot[1] + (tall ? 6.4 : 7))));
     let rang = 0; const ring = (n) => { if (rang < n) { rang = n; chord(n); } };
@@ -114,7 +114,7 @@ const PARTS = {
     move($('[data-cell=cardio]'), open + 0.3, pick - 0.1); press = pick; yield* until(pick, pointer);
     $('[data-cell=cardio]').click(); raise(); const gone = (t) => pointer(t);
     // the molecules, each at the moment its name is said
-    document.body.classList.remove('hushed'); const m2 = how.marks[2], len = how.ends[2] - T.how.marks[2], when = [m2 + len * 0.24, m2 + len * 0.44, m2 + len * 0.76], KEY = ['CHIR99021', 'CHIR99021', 'IWP2'], P = g.P; let n = 0;
+    document.body.classList.remove('hushed'); const m2 = how.marks[2], len = how.ends[2] - T.how.marks[2], when = [m2 + len * 0.24, m2 + len * 0.55, m2 + len * 0.83], KEY = ['CHIR99021', 'CHIR99021', 'IWP2'], P = g.P; let n = 0;
     const clear = (x, z, d) => { for (const q of g.mols) if (Math.hypot(q.x - x, q.z - z) < d) { q.x = -q.x; q.z = 60; } }; // nothing else in the way
     const SPOT = [[51, -49.5], [57, -41], [62, -32.5]], place = (i) => { const m = g.mols.filter((q) => q.f.name === KEY[i])[i]; m.on = true; m.s = 0.4; m.vx = m.vz = 0; [m.x, m.z] = SPOT[i]; return m; };
     big('Wnt signalling on', when[0], when[2] - 0.15, '#46ff8f'); big('Wnt signalling off', when[2], when[2] + 1.5, '#ff3d5a');
@@ -138,7 +138,7 @@ const PARTS = {
     big('Brain', now + 0.1, near - 0.12, '#ff5ce1');
     await world('neuron', 3, 'fire', 1); yield* until(brain + (near - brain) * 0.52); turn('pass'); skip(1); yield* until(near - 0.12);
     big('Neighbouring cells', now + 0.1, T.world.dur - o + 1, '#2ff5d0'); await world('cardio', 1, '', 0.5); const end = T.world.dur - o, len = T.world.ends[3] - T.world.marks[3];
-    for (const [key, to] of [['pacemaker', 0.37], ['fibroblast', 0.55], ['pericyte', 0.72], ['macrophage', 9]]) { turn(key); skip(key === 'pacemaker' ? 1.2 : tall ? 1 : 0.4); yield* until(Math.min(end, near + len * to)); }
+    for (const [key, to] of [['pacemaker', 0.38], ['fibroblast', 0.62], ['pericyte', 0.8], ['macrophage', 9]]) { turn(key); skip(key === 'pacemaker' ? 1.2 : tall ? 1 : 0.4); yield* until(Math.min(end, near + len * to)); }
   } },
 
   cases: { of: () => T.cases.dur, async *run() {
@@ -160,7 +160,7 @@ const PARTS = {
   } },
 
   next: { of: () => T.next.dur, async *run() {
-    const end = T.next.dur, flip = T.next.marks[0] + (T.next.ends[0] - T.next.marks[0]) * 0.55; document.body.classList.add('bare');
+    const end = T.next.dur, flip = T.next.marks[0] + (T.next.ends[0] - T.next.marks[0]) * 0.55; document.body.classList.add('bare'); if (tall) floor.style.height = '56%'; // four lines of text
     big('Next: a game about diseases', 0.3, end + 1, '#ff4fb8'); say('big sub', 'Healthy lung', 0.6, flip); say('big sub', 'Lung fibrosis', flip + 0.05, end + 1); await world('macrophage', 5, '', 2); yield* until(flip); turn('ipf'); yield* until(end);
   } },
 
@@ -180,9 +180,9 @@ const PARTS = {
 const cut = () => T.world.marks[1] - 2.35; // when the picture goes from the gap in the wall to the first minigame
 const START = { stem: () => 0, tour: () => T.me.at, cells: () => T.world.at + cut(), cases: () => T.cases.at, next: () => T.next.at, end: () => T.end.at };
 
-// the script: every sentence stands at the bottom until the next one comes. The last screen says "Enjoy the game!" in big letters already
+// the script: every sentence stands at the bottom until the next one comes
 function text(long) {
-  for (const p of INTRO) p.lines.forEach((l, i) => { const q = T[p.id], a = q.at + q.marks[i] - base, b = Math.min((q.marks[i + 1] ?? q.dur + 1) - q.marks[i], q.ends[i] - q.marks[i] + 0.4) + a; if (b > 0 && a < long && !(p.id === 'end' && i === 1)) say('line', l, a - 0.12, b - 0.02); });
+  for (const p of INTRO) p.lines.forEach((l, i) => { const q = T[p.id], a = q.at + q.marks[i] - base, b = Math.min((q.marks[i + 1] ?? q.dur + 1) - q.marks[i], q.ends[i] - q.marks[i] + 0.4) + a; if (b > 0 && a < long) say('line', l, a - 0.12, b - 0.02); });
 }
 
 film.start = async (part, timing, upright) => {

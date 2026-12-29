@@ -165,10 +165,10 @@ export const INTRO = [
   { id: 'stem', lines: ['This is a pluripotent stem cell.', 'It can renew itself, and it can differentiate into every cell type of the adult body.', 'Scientists use these cells to model diseases, test drugs and develop cell therapies.'] },
   { id: 'me', lines: ["I'm Melinda Szegedi, and this game has two purposes:", 'to show my projects, and to explain how cells differentiate.'] },
   { id: 'how', lines: ['Each landmark is a project.', 'Under Cells, choose a cell type and collect its signalling molecules.', 'For heart muscle, CHIR99021 activates Wnt signalling, then IWP2 inhibits it.'] },
-  { id: 'world', lines: ['Every cell type has its own world and minigame.', 'In the heart, calcium binds to troponin and you contract.', 'In the brain, an action potential triggers glutamate release.', 'You also meet neighbouring cells, such as fibroblasts, pericytes and immune cells.'] },
+  { id: 'world', lines: ['Every cell type has its own world and minigame.', 'For example, in the heart, calcium binds to troponin and you contract.', 'In the brain, an action potential triggers glutamate release.', 'You also meet neighbouring cells, such as fibroblasts, pericytes and immune cells.'] },
   { id: 'cases', lines: ['Then comes the pathology.', "In a heart attack, a clot cuts off the muscle's oxygen supply.", 'In multiple sclerosis, the immune system attacks myelin.'] },
-  { id: 'next', lines: ["I'm now developing a second game, where you play through diseases and their mechanisms."] },
-  { id: 'end', lines: ['By playing, you connect each process to its function.', 'Enjoy the game!', "I'd be happy to hear your feedback."] },
+  { id: 'next', lines: ["I'm currently working on a full independent game, where you play through diseases and their mechanisms."] },
+  { id: 'end', lines: ['By playing, you connect each process to its function.', 'I hope you enjoy the game and learn something new!', 'Send your feedback if you would like the game to be improved.'] },
 ];
 
 // ── cells ────────────────────────────────────────────────────
