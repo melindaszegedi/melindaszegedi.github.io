@@ -121,14 +121,14 @@ export default function (w, K, S) {
   }
   function snip(i) {
     if (stage !== 'play' || lock > 0 || K.busy() || (i === 2 && !w.round)) return; const p = target(); if (!p) return say(w.hints.none); enz[i].pop = 1;
-    if (p.type !== i) { lock = 0.7; combo = 0; buzz(); return say(w.hints.wrong); } split(p); say(w.hints.cut, true);
+    if (p.type !== i) { lock = 0.7; combo = 0; S.slip(w); buzz(); return say(w.hints.wrong); } split(p); say(w.hints.cut, true);
   }
   function eat(dt, t) {
     const r = Math.min(w.round, 2), live = stage === 'play'; talk -= dt; lock -= dt; sip -= dt;
     if (live) {
       if ((due -= dt) < 0) { due = EVERY[r] * R(0.85, 1.15); send(r ? Math.floor(R(0, 2.99)) : Math.floor(R(0, 1.99)), SPEED[r] * R(0.92, 1.08)); }
-      for (const p of pairs) if (p.st === 'drift' && p.x > ZONE) { p.st = 'past'; missed++; buzz(); say(w.hints.lost); }
-      if (sodium >= 0.99 && !full) { full = true; buzz(); } if (full && sodium < 0.4) full = false; if (held && !full && sip < 0) { sip = 0.26; if (drink()) say(w.hints.in, true, 1); }
+      for (const p of pairs) if (p.st === 'drift' && p.x > ZONE) { p.st = 'past'; missed++; S.slip(w); buzz(); say(w.hints.lost); }
+      if (sodium >= 0.99 && !full) { full = true; S.slip(w); buzz(); } if (full && sodium < 0.4) full = false; if (held && !full && sip < 0) { sip = 0.26; if (drink()) say(w.hints.in, true, 1); }
     }
     sodium = Math.max(0, sodium - dt * (held && !full ? 0.05 : 0.2)); if (full && talk < 0.2) say(w.hints.full); else if (live && talk < 0) hint(bits.some((b) => b.st === 'wait') ? w.hints.cut : '');
     B?.set(0, count / NEED[r], `${Math.min(count, NEED[r])}/${NEED[r]}`); B?.set(1, sodium, full ? 'full' : ''); B?.set(2, missed / LOSE[r], `${Math.floor(missed)}/${LOSE[r]}`);

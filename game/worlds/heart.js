@@ -176,7 +176,7 @@ export default function (w, K, S) {
   w.press = (down) => {
     if (!down || stage !== 'beat') return; const f = part(them), s = (f < 0.5 ? f : f - 1) / target, n = Math.round(them), ok = clamp(0.16 / target, 0.072, 0.115) * (bad > 6 ? 1.35 : 1) * (K.coarse ? 1.35 : 1), fooled = n === skip; if (n === last) return; last = n; tapped = clock; idle = 0;
     if (Math.abs(s) <= ok && !fooled) { open++; dots(); hint(w.hints.good, true); K.flash(0.8); K.kick(-5); K.ring(0, 0, '#6ff0ff', 7, 2.2); Sound.tone([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568][open - 1], 0.3, 'triangle', 0.14); if (open === need()) { stage = 'linked'; verb(w); hint(w.hints.hit, true); scored(w, next, 3.2); } }
-    else { bad++; open = Math.max(0, open - 1); dots(); hint(fooled ? w.hints.fooled : s < 0 ? w.hints.early : w.hints.late); buzz(); }
+    else { bad++; S.slip(w); open = Math.max(0, open - 1); dots(); hint(fooled ? w.hints.fooled : s < 0 ? w.hints.early : w.hints.late); buzz(); }
   };
   function trace() { // the last four seconds: the tissue above, you below
     const W = cv.width, H = cv.height, from = H * 0.62; cx.clearRect(0, 0, W, H); cx.lineJoin = 'round'; cx.font = `600 ${H * 0.135}px -apple-system,Arial,sans-serif`;
@@ -225,7 +225,7 @@ export default function (w, K, S) {
       if ((idle += dt * target) > 5) { idle = 0; hint(w.hints.tap); }
       if (goalHz) { target = Math.min(goalHz, target + dt * 0.09); show(target); } // you run, and the heart speeds up
       if (them > extraAt) { skip = Math.floor(them) + 1; odd = 0; extraAt = 1e9; hint(w.hints.extra); Sound.tone(98, 0.22, 'triangle', 0.3, 0, 0.6); w.cells.reduce((a, o) => (Math.hypot(o.x - FOCUS[0], o.z - FOCUS[1]) < Math.hypot(a.x - FOCUS[0], a.z - FOCUS[1]) ? o : a)).flash = 1.6; }
-      const n = Math.round(them); if (n > seen) { if (seen !== last && seen !== skip && open && w.round) { open--; dots(); hint(w.hints.missed); } if (seen === skip) soon(); seen = n; }
+      const n = Math.round(them); if (n > seen) { if (seen !== last && seen !== skip && open && w.round) { open--; S.slip(w); dots(); hint(w.hints.missed); } if (seen === skip) soon(); seen = n; }
     }
     odd += dt; const gone = Math.floor(them) === skip; // the beat that would come next is left out: the heart pauses
     if (Math.floor(them) > was && !gone) { Sound.tone(66, 0.2, 'sine', 0.32, 0, 0.7); if (stage === 'linked') K.ring(0, 0, w.color, 24, 1.1); }

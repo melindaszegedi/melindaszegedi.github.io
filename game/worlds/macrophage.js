@@ -105,7 +105,7 @@ export default function (w, K, S) {
   w.begin = () => { w.hold = null; w.reveal(false, true); mates.forEach((m) => (m.g.visible = false)); round(); };
   w.press = (down) => { held = down && stage === 'go'; if (!down) prog = 0; };
   w.sub = () => `Round ${Math.min(w.round + 1, 3)} of 3: ${Math.min(ate, need())} of ${need()} eaten`;
-  const hurt = (v, text) => { heat += v; buzz(); say(text, false, 2); if (heat >= 1 && stage === 'go') { stage = 'lost'; held = false; C.list.forEach((c) => (c.hot = 1)); say(w.hints.over, false, 9); K.kick(-7); w.after(2.6, round); } };
+  const hurt = (v, text) => { heat += v; S.slip(w); buzz(); say(text, false, 2); if (heat >= 1 && stage === 'go') { stage = 'lost'; held = false; C.list.forEach((c) => (c.hot = 1)); say(w.hints.over, false, 9); K.kick(-7); w.after(2.6, round); } };
   function play(dt) {
     meter.set(heat); meter.text(`Eaten ${ate} of ${need()}`); said -= dt; if (stage !== 'go') return; heat = Math.max(0, heat - dt * 0.006);
     if (due > 0 && (wait -= dt) < 0) { const c = pick(C.list.filter((q) => q.look === 'well' && !q.ghost && hypot(q.x - P.x, q.z - P.z) > 8)); if (c) { due--; wait = SET[lv].gap; Object.assign(c, { look: 'dying', pins: { ps: 1 }, die: SET[lv].fuse }); Sound.tone(300, 0.3, 'sine', 0.05); } }

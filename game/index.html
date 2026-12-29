@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=28">
+<link rel="stylesheet" href="game.css?v=29">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
@@ -35,13 +35,14 @@
   <button id="act" hidden><kbd>Space</kbd><span></span></button>
   <canvas id="map" aria-label="Map. Click to swim there."></canvas>
   <div id="note" role="status"></div>
-  <div id="goal" hidden><strong></strong><span class="pips" aria-hidden="true"></span><p role="status"></p><div class="cites"></div></div>
+  <div id="goal" hidden><strong></strong><span class="pips" aria-hidden="true"></span><span class="pts"></span><p role="status"></p><div class="cites"></div></div>
   <div id="panel" hidden></div>
   <section id="tale" hidden><div class="extra"></div><div aria-live="polite"><b class="grp" hidden></b><h2></h2><p></p></div><div class="refrow"><div class="cites"></div><button class="dig" aria-expanded="false" hidden>Details</button></div><div class="deep" tabindex="0" role="region" aria-label="Details" hidden><p></p><div class="cites"></div></div><div class="foot"><button class="do" hidden></button><div class="dots"></div><button class="skip"></button></div></section>
   <button id="next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/></svg><span></span></button>
   <button id="prev" aria-label="Back to the card before" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg><span>Back</span></button>
   <section id="lesson" aria-live="polite" hidden><div class="art"></div><div class="words"><h2></h2><p></p><i class="bar2"><u></u></i></div><button>Skip</button></section>
   <section id="win" aria-labelledby="wonh" hidden></section>
+  <section id="rank" aria-labelledby="rankh" hidden></section>
   <aside id="card" aria-live="polite" inert></aside>
 </div>
 
@@ -71,6 +72,7 @@
     <div><dt>The wall</dt><dd>It is made of cells like you, and it changes with you. Your cell has its own signal. Follow it to the gap in the wall and squeeze through, and you are in the world of your cell</dd></div>
     <div><dt>The signals</dt><dd>They are real, and each one matters to its cell. In the body only some of them attract cells. In the game they all lead to the gap</dd></div>
     <div><dt>Immune cells</dt><dd>Swim into infected or dying cells. B cells send antibodies when they are close</dd></div>
+    <div><dt>Score</dt><dd>A minigame has three rounds, each worth up to 1,000 points. Half of them are for being quick, half for making few mistakes. At the end you can put your name on the leaderboard</dd></div>
     <div><dt>Sources</dt><dd>The small links under a text open the study it comes from</dd></div>
   </dl>
   <footer><button id="teach">Show me how to move</button><button data-film>Watch the intro</button><button data-open="sources">All sources</button><button id="say">Send feedback</button></footer>
@@ -94,6 +96,6 @@
 <canvas id="confetti" popover="manual" aria-hidden="true"></canvas>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=53"></script>
+<script type="module" src="game.js?v=54"></script>
 </body>
 </html>

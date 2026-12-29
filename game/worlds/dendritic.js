@@ -112,19 +112,19 @@ export default function (w, K, S) {
     pick(order.filter((o) => hypot(o.x - P.x, o.z - P.z) > 14)).lock = [...mine]; board(); draw(); tell(w, 'search'); verb(w); hint(w.hints.swim); said = 0; T.forEach((o) => (o.seen = o.on)); K.renderMe();
   }
   w.begin = () => { w.hold = null; w.reveal(true); C.clear(); carryTo = loadedTo = 1; round(); };
-  w.press = (down) => { held = down && !!cur && stage === 'seek'; if (!down && hold > 0.12 && stage === 'seek') { hold = 0; say(w.hints.early); } if (!down) hold = 0; };
+  w.press = (down) => { held = down && !!cur && stage === 'seek'; if (!down && hold > 0.12 && stage === 'seek') { hold = 0; if (cur && fits(cur)) S.slip(w); say(w.hints.early); } if (!down) hold = 0; };
   const tried = () => T.filter((o) => o.on && o.tested).length;
   w.sub = () => `Round ${Math.min(w.round + 1, 3)} of 3: ${tried()} T cell${tried() === 1 ? '' : 's'} tested`;
   function play(dt, t) {
     const bar = panel.querySelector('.held i'); bar.style.width = clamp(virus, 0, 1) * 100 + '%'; bar.classList.toggle('bad', virus > 0.66); said -= dt; shut -= dt;
     w.solids = T.filter((o) => o.on && o.show > 0.3); T.forEach((o, i) => { if (!o.on || o === cur) return; o.x = lerp(o.x, o.x0 + sin(t * 0.33 + i * 2) * 1.3, ease(1, dt)); o.z = lerp(o.z, o.z0 + cos(t * 0.29 + i * 1.3) * 1.3, ease(1, dt)); });
     if (stage === 'won') { virus = lerp(virus, 0, ease(1.4, dt)); return; } if (stage !== 'seek') return; virus += (dt / SET[w.round].time) * 0.88;
-    if (virus >= 1) { stage = 'lost'; held = false; buzz(); say(w.hints.over, false, 9); K.flash(1); w.after(2.8, round); return; }
+    if (virus >= 1) { stage = 'lost'; held = false; S.slip(w, 2); buzz(); say(w.hints.over, false, 9); K.flash(1); w.after(2.8, round); return; }
     const near = T.filter((o) => o.on).map((o) => [hypot(o.x - P.x, o.z - P.z) - o.r - P.radius * 0.8, o]).sort((a, b) => a[0] - b[0])[0], now = near[0] < 1.7 ? near[1] : null;
     if (now !== cur) { if (cur) cur.lit = 0; cur = now; hold = 0; held = false; draw(); panel.querySelector('.who').textContent = cur ? 'Its receptor' : ''; verb(w, cur ? 'Hold on' : ''); if (cur) { if (!cur.tested) { cur.tested = true; K.renderMe(); } Sound.tone(440, 0.1, 'sine', 0.07); } }
     T.forEach((o) => { if (o.on && o !== cur) o.dim = lerp(o.dim, o.tested ? 0.62 : 0, ease(3, dt)); }); panel.querySelector('.fit').classList.toggle('yes', !!cur && fits(cur) && (hold > 0.45 || stage === 'won'));
     if (!cur) { if (said < 0) hint(w.hints.swim); talk.on = 0; sig(-1); return; } cur.dim = 0; cur.lit = 0.18; const ok = fits(cur); if (said < 0) hint(w.hints.look); if (!held || shut > 0) { talk.on = 0; sig(-1); return; }
-    hold += dt; if (ok && hold > 0.45 && said < 0) hint(w.hints.yes, true); if (!ok) { cur.ox = sin(t * 34) * 0.08; if (hold > 0.45) { hold = 0; held = false; shut = 0.8; cur.ox = 0; virus += 0.09; buzz(); K.kick(-5); say(w.hints.wrong); } return; }
+    hold += dt; if (ok && hold > 0.45 && said < 0) hint(w.hints.yes, true); if (!ok) { cur.ox = sin(t * 34) * 0.08; if (hold > 0.45) { hold = 0; held = false; shut = 0.8; cur.ox = 0; virus += 0.09; S.slip(w); buzz(); K.kick(-5); say(w.hints.wrong); } return; }
     if (phase !== 'signals') { phase = 'signals'; tell(w, 'signals'); } const n = Math.floor(hold / 0.85); talk.on = 1; talk.from = [P.x, 1.9, P.z]; talk.to = [cur.x, 1.7, cur.z]; if (sig(n)) { Sound.tone(PENTA[n * 2] / 2, 0.35, 'triangle', 0.14); K.kick(5); cur.flash = 0.8; } K.flash(0.25 + n * 0.2);
     if (n >= 3) { stage = 'won'; held = false; hold = 0; talk.on = 0; sig(3); say(w.hints.hit, true, 9); verb(w); const o = cur; o.flash = 1.4; clone(o, 28); K.ring(o.x, o.z, '#8fa0ff', 18, 0.8); scored(w, round, 4.2); }
   }

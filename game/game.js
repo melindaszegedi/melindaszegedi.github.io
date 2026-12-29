@@ -8,7 +8,7 @@ import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, po
 import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, INTRO } from './data.js?v=28';
 import { REFS, RECIPES, CITE } from './sources.js?v=12';
 import { Sound, PENTA } from './sound.js?v=4';
-import { makeWorlds } from './worlds.js?v=25';
+import { makeWorlds } from './worlds.js?v=26';
 import { makeWall, makeSignal, turnTo } from './wall.js?v=1';
 import { makeLesson } from './lesson.js?v=1';
 import { makeParty } from './party.js?v=1';

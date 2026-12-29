@@ -9,10 +9,11 @@
 //   item: name, text, at() where its label floats, tags: [[text, color, at()]] names in the picture, shot, on(), verb and press() for a button, after: text once pressed
 // A world file sets w.acts, w.home, w.update(dt, t) for the tissue, w.begin() to start the game, and w.press, w.key, w.sub for it.
 import * as THREE from 'three';
+import { makeScores } from './score.js?v=1';
 
-const FILES = { cardio: () => import('./worlds/heart.js?v=11'), neuron: () => import('./worlds/brain.js?v=11'), chondro: () => import('./worlds/cartilage.js?v=9'), astrocyte: () => import('./worlds/capillary.js?v=11'),
-  macrophage: () => import('./worlds/macrophage.js?v=5'), neutrophil: () => import('./worlds/neutrophil.js?v=5'), dendritic: () => import('./worlds/dendritic.js?v=5'), tcell: () => import('./worlds/tcell.js?v=5'), nk: () => import('./worlds/nk.js?v=5'), bcell: () => import('./worlds/bcell.js?v=5'),
-  endothelial: () => import('./worlds/barrier.js?v=12'), entero: () => import('./worlds/gut.js?v=9'), hsc: () => import('./worlds/marrow.js?v=10') };
+const FILES = { cardio: () => import('./worlds/heart.js?v=12'), neuron: () => import('./worlds/brain.js?v=12'), chondro: () => import('./worlds/cartilage.js?v=10'), astrocyte: () => import('./worlds/capillary.js?v=12'),
+  macrophage: () => import('./worlds/macrophage.js?v=6'), neutrophil: () => import('./worlds/neutrophil.js?v=6'), dendritic: () => import('./worlds/dendritic.js?v=6'), tcell: () => import('./worlds/tcell.js?v=6'), nk: () => import('./worlds/nk.js?v=6'), bcell: () => import('./worlds/bcell.js?v=6'),
+  endothelial: () => import('./worlds/barrier.js?v=13'), entero: () => import('./worlds/gut.js?v=10'), hsc: () => import('./worlds/marrow.js?v=11') };
 
 export function makeWorlds(K) {
   const { $, P, Sound, PENTA, CELLS, WORLDS, R, V, TAU, clamp, lerp, ease, stain, place, esc } = K;
@@ -24,7 +25,8 @@ export function makeWorlds(K) {
   // the links under a text to where it comes from. `keys` are from sources.js
   const cite = (box, keys) => { const c = box.querySelector('.cites'); if (c._k !== keys) { c._k = keys; c.innerHTML = K.cite(keys); } };
   const tell = (w, step) => { w.phase = step; goal.querySelector('p').textContent = w.steps[step] || ''; cite(goal, K.CITE.worlds[w.id].steps[step] || ''); K.renderMe(); };
-  const pips = (w) => { goal.querySelector('.pips').innerHTML = w.act?.play ? Array.from({ length: ROUNDS }, (_, i) => `<i class="${i < w.round ? 'on' : ''}"></i>`).join('') : ''; };
+  const score = makeScores({ $, esc, coarse: K.coarse, focus: K.focus, tone: () => chime(2) }), slip = score.slip;
+  const pips = (w) => { score.show(w); goal.querySelector('.pips').innerHTML = w.act?.play ? Array.from({ length: ROUNDS }, (_, i) => `<i class="${i < w.round ? 'on' : ''}"></i>`).join('') : ''; };
   const hint = (text, ok) => { const h = panel.querySelector('.hint'); if (h && h.textContent !== text) { h.textContent = text; h.classList.toggle('ok', !!ok); } };
   const verb = (w, v = '') => { if (w.verb !== v) { w.verb = v; K.renderMe(); } };
   const chime = (from = 0) => [0, 2, 4].forEach((n, i) => Sound.tone(PENTA[(from + n) % PENTA.length] / 2, 0.5, 'triangle', 0.12, i * 0.08));
@@ -76,10 +78,10 @@ export function makeWorlds(K) {
   function go(w, n, now, item = 0) {
     const a = w.acts[n]; if (!a) return finish(w); if (w.act && w.n < w.play && n >= w.play) w.from = [w.n, w.item];
     const turn = () => {
-      w.act?.leave?.(); spots.splice(0).forEach((s) => s.remove()); untag(); w.jobs = []; w.n = n; w.item = 0; w.act = a; w.age = w.read = w.beat = 0; w.done = false; w.want = w.focus = null; w.phase = ''; panel.hidden = win.hidden = arrow.hidden = true; panel.innerHTML = ''; goal.querySelector('p').textContent = ''; cite(goal, '');
+      w.act?.leave?.(); spots.splice(0).forEach((s) => s.remove()); untag(); w.jobs = []; w.n = n; w.item = 0; w.act = a; w.age = w.read = w.beat = 0; w.done = false; w.want = w.focus = null; w.phase = ''; panel.hidden = win.hidden = arrow.hidden = true; score.close(); panel.innerHTML = ''; goal.querySelector('p').textContent = ''; cite(goal, '');
       if (a.build) { a.build(); a.build = null; }
       const [x, z, h] = w.home; w.hold = { x, z, h }; P.x = x; P.z = z; P.heading = h; w.shot = a.shot || null; K.scene(a.scene || w.scene, !a.scene); tale.hidden = !!a.play; verb(w);
-      if (a.play) { w.round = 0; a.enter?.(); w.begin(); }
+      if (a.play) { w.round = 0; score.begin(w); a.enter?.(); w.begin(); }
       else {
         tale.classList.toggle('solo', !a.items); details(false); tale.querySelector('.extra').innerHTML = ''; a.extra?.(tale.querySelector('.extra')); tale.querySelector('.skip').innerHTML = `Skip<span> to the ${n < w.play ? 'game' : 'end'}</span>`;
         tale.querySelector('.dots').innerHTML = a.items ? a.items.map((it, i) => `<button data-i="${i}" aria-label="${esc(it.name)}"><i></i></button>`).join('') : '';
@@ -87,7 +89,7 @@ export function makeWorlds(K) {
         a.enter?.(); a.items ? choose(w, item, true) : caption(w);
       }
       rear.hidden = !behind(w);
-      pips(w); K.renderMe(); K.measure();
+      goal.hidden = false; pips(w); K.renderMe(); K.measure();
     };
     now || a.flow ? turn() : K.cut(turn);
   }
@@ -103,8 +105,12 @@ export function makeWorlds(K) {
   arrow.addEventListener('click', () => { const w = made[P.world]; if (w) next(w); K.focus(); });
   rear.addEventListener('click', () => { const w = made[P.world]; if (w) back(w); K.focus(); });
 
-  // one more round done: go on, or end the game
-  function scored(w, then, wait = 1.9) { w.round++; pips(w); K.renderMe(); chime(w.round); K.kick(7); K.flash(0.6); if (!w.beaten && w.round >= ROUNDS) { w.beaten = true; K.beaten(w.id); } w.after(wait, () => (w.round < ROUNDS ? then() : go(w, w.n + 1))); }
+  // one more round done: go on, or end the game with the leaderboard. `more` is for a round of a fixed length, see score.js
+  function scored(w, then, wait = 1.9, more) { score.round(w, more); w.round++; pips(w); score.show(w, true); K.renderMe(); chime(w.round); K.kick(7); K.flash(0.6); if (!w.beaten && w.round >= ROUNDS) { w.beaten = true; K.beaten(w.id); } w.after(wait, () => { if (w.round >= ROUNDS) return ranking(w); score.next(w); then(); }); }
+  function ranking(w) {
+    verb(w); goal.hidden = panel.hidden = rear.hidden = true; w.want = null; const to = (n) => () => { if (K.busy()) return; Sound.tone(PENTA[4], 0.2, 'sine', 0.1); go(w, n); K.focus(); };
+    score.open(w, { next: w.parts[w.n + 1], onward: to(w.n + 1), again: to(w.n) });
+  }
   function finish(w) {
     const first = K.win(w.id), well = w.act.items?.[0]; if (!w.act.play && well) { w.item = 0; w.shot = well.shot || w.act.shot; well.on?.(); } // the last picture is the healthy one
     w.done = true; w.jobs = []; untag(); verb(w); tale.hidden = arrow.hidden = rear.hidden = panel.hidden = true; spots.forEach((s) => { s.style.opacity = 0; s._o = 0; }); K.renderMe(); chime(1); if (first) [0, 2, 4, 6].forEach((n, i) => Sound.tone(PENTA[n], 0.9, 'triangle', 0.1, 0.2 + i * 0.1));
@@ -149,7 +155,7 @@ export function makeWorlds(K) {
     return (t, dt) => { q = lerp(q, breathes && o.dim < 0.1 ? Math.max(0, Math.sin(t * 1.4)) : 0, ease(3, dt || 0)); tube.scale.set(1, 1 - q * 0.22, 1 - q * 0.22); for (let i = 0; i < n; i++) { const u = (i / n + t * 0.11) % 1; red.setMatrixAt(i, place(o.x - 3.9 + u * 7.8, 1.3 + Math.sin(i * 2.4) * 0.25, o.z + Math.cos(i * 3.1) * 0.25, i, Math.min(1, u * 9, (1 - u) * 9) * 0.62, t + i, i)); } red.instanceMatrix.needsUpdate = true; };
   };
 
-  const S = { job, eat, vessel, cite, ROUNDS, goal, panel, tale, pick, tell, pips, hint, verb, chime, buzz, gauge, motes, cell, paint, caption, scored, stage, lineup };
+  const S = { job, eat, vessel, cite, ROUNDS, goal, panel, tale, pick, tell, pips, hint, verb, chime, buzz, slip, gauge, motes, cell, paint, caption, scored, stage, lineup };
   function make(id) {
     const c = CELLS[id].color, w = { id, ...WORLDS[id], color: c, scene: new THREE.Scene(), R: 36, solids: [], cells: [], home: [0, 0, 0], hold: null, focus: null, shot: null, want: null, verb: '', beat: 0, round: 0, phase: '', jobs: [], acts: [], act: null, n: 0, item: 0, play: 4, done: false };
     w.scene.background = new THREE.Color(K.INK);
@@ -162,8 +168,8 @@ export function makeWorlds(K) {
     const step = w.update, { press, key, sub, tap } = w;
     w.update = (dt, t) => {
       for (const j of [...w.jobs]) if ((j.s -= dt) <= 0) { const i = w.jobs.indexOf(j); if (i < 0) continue; w.jobs.splice(i, 1); j.fn(); }
-      const a = w.act; w.age += dt; a.update?.(dt, t); if (!a.scene) { step(dt, t); w.cells.forEach((o) => paint(o, dt, t)); } if (!a.play) story(w, dt);
-      K.screen(you, ...(w.meAt || [P.x, 3.4, P.z - 1.2]), a.play && w.hold && w.age > 0.8 ? 1 : 0);
+      const a = w.act; w.age += dt; if (a.play) score.tick(w, dt); a.update?.(dt, t); if (!a.scene) { step(dt, t); w.cells.forEach((o) => paint(o, dt, t)); } if (!a.play) story(w, dt);
+      K.screen(you, ...(w.meAt || [P.x, 3.4, P.z - 1.2]), a.play && w.hold && w.age > 0.8 && !goal.hidden ? 1 : 0);
     };
     w.sub = () => (w.done ? 'World finished' : w.act.play ? sub?.() || `Round ${Math.min(w.round + 1, ROUNDS)} of ${ROUNDS}` : w.parts[w.n]);
     w.press = (down) => { if (w.act.play) return press?.(down); const it = w.act.items?.[w.item]; if (down && storyOf(w) && it?.verb && !it.used) { if (!it.again) it.used = true; it.press(); caption(w); } };
@@ -180,7 +186,7 @@ export function makeWorlds(K) {
   return {
     ready: (id) => !!code[id], load: (id) => (waits[id] ??= FILES[id]().then((m) => { code[id] = m.default; }).catch((e) => { delete waits[id]; throw e; })),
     open(id) { const w = (made[id] ??= make(id)); P.world = id; w.act = w.from = null; w.beaten = false; goal.querySelector('strong').textContent = w.name; goal.hidden = false; go(w, 0, true); return w; },
-    close(w) { w.act?.leave?.(); w.quiet?.(); K.screen(you, 0, 0, 0, 0); w.jobs = []; w.act = w.acts[0]; spots.splice(0).forEach((s) => s.remove()); untag(); P.world = null; goal.hidden = panel.hidden = win.hidden = tale.hidden = arrow.hidden = rear.hidden = true; panel.innerHTML = ''; },
+    close(w) { w.act?.leave?.(); w.quiet?.(); K.screen(you, 0, 0, 0, 0); w.jobs = []; w.act = w.acts[0]; spots.splice(0).forEach((s) => s.remove()); untag(); P.world = null; goal.hidden = panel.hidden = win.hidden = tale.hidden = arrow.hidden = rear.hidden = true; score.close(); panel.innerHTML = ''; },
     list: made, go: (n) => go(made[P.world], n), next: () => next(made[P.world]), back: () => back(made[P.world]),
   };
 }

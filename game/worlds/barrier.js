@@ -126,12 +126,12 @@ export default function (w, K, S) {
       } else if (b.st === 'pass') { b.z += dt * 7; b.x = lerp(b.x, at, ease(b.z < B + 1 ? 14 : 0.01, dt)); if (!b.fed && b.z > B + 1.4) { b.fed = true; if (live) { fuel += GAIN[r]; const o = brainy[b.x < -5 ? 0 : b.x > 5 ? 2 : 1]; o.flash = 1; if (moves < 0) say(w.hints.fuel, true, 1.2); } } if (b.z > 14) b.st = 'gone'; }
       else if (b.st === 'sink' || b.st === 'slip') {
         b.z += b.v * dt; if (b.st === 'sink' && near && tool === 'pump' && b.z < B && live) { b.st = 'out'; cycle = 1; b.x = at; b.vx = R(-4, 4); say(w.hints.out, true, 1.2); Sound.tone(210, 0.2, 'triangle', 0.13, 0, 1.6); K.ring(b.x, A, PUMP, 4); }
-        if (b.z > B + 1.6 && !b.in) { b.in = true; if (live) { leaks++; const o = brainy[b.x < -5 ? 0 : b.x > 5 ? 2 : 1]; o.dim = 0.7; say(w.hints.leak); buzz(); K.kick(-5); } } if (b.z > 14) b.st = 'gone';
+        if (b.z > B + 1.6 && !b.in) { b.in = true; if (live) { leaks++; const o = brainy[b.x < -5 ? 0 : b.x > 5 ? 2 : 1]; o.dim = 0.7; say(w.hints.leak); S.slip(w); buzz(); K.kick(-5); } } if (b.z > 14) b.st = 'gone';
       } else if (b.st === 'back' || b.st === 'out') { b.z -= dt * (b.st === 'out' ? 13 : 3.2); b.x += b.vx * dt; if (b.z < -17 || b.life < 0) b.st = 'gone'; }
       if (b.st === 'gone' && b.s < 0.05) bits.splice(bits.indexOf(b), 1);
     }
     fuel = clamp(fuel, 0, 1); B_?.set(0, fuel, `${Math.round(fuel * 100)}%`); if (r) B_?.set(1, leaks / MAX, `${leaks} of ${MAX}`); if (live && moves < 0) { const g = gaps.find((q) => q.open); hint(g ? w.hints.gap : ''); }
-    if (live && (fuel <= 0 || leaks >= MAX)) { stage = 'lost'; hint(fuel <= 0 ? w.hints.empty : w.hints.over); buzz(); verb(w); w.after(2.6, () => K.cut(round)); }
+    if (live && (fuel <= 0 || leaks >= MAX)) { stage = 'lost'; if (fuel <= 0) S.slip(w, 2); hint(fuel <= 0 ? w.hints.empty : w.hints.over); buzz(); verb(w); w.after(2.6, () => K.cut(round)); }
     else if (live && fuel >= 1) { stage = 'won'; verb(w); hint(w.hints.done, true); gaps.forEach((g) => (g.open = false)); brainy.forEach((o) => { o.flash = 1.3; o.dim = 0; }); scored(w, () => K.cut(round), 2.4); }
     // you: the door and the pump slide in your membrane
     const d = tool === 'door' ? 1 : 0; doors.forEach((o, i) => { o.s = lerp(o.s || 0, d, ease(10, dt)); o.g.visible = o.s > 0.02; o.g.scale.setScalar(o.s * 1.25); o.g.position.x = at; o.g.position.y = 1.9; o.rock(i ? 1 - cycle * 2 : cycle * 2 - 1); o.look.uniforms.uFlash.value = cycle * 0.5; }); thrower.s = lerp(thrower.s || 0, 1 - d, ease(10, dt)); thrower.g.visible = thrower.s > 0.02; thrower.g.scale.setScalar(thrower.s * 1.25); thrower.g.position.x = at; thrower.g.position.y = 1.9; thrower.squeeze(cycle); thrower.look.uniforms.uFlash.value = cycle * 0.5;

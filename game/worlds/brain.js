@@ -137,7 +137,7 @@ export default function (w, K, S) {
   }
   function result() {
     last = pz.pass(took); thick = strength(); board();
-    if (last.fit) { nxt.flash = 2.4; nxt.lit = 0.2; K.burst(LAST, 2, 0, '#ffffff', 30, 11); K.ring(LAST, 0, w.color, 11); K.kick(5); glow = 0.001; [0, 2, 4].forEach((n, k) => Sound.tone(PENTA[clamp(pz.streak - 1 + n, 0, PENTA.length - 1)], 0.26, 'triangle', 0.12, k * 0.06)); if (!w.round) fact('reward'); } else { nxt.dim = 0.6; buzz(); }
+    if (last.fit) { nxt.flash = 2.4; nxt.lit = 0.2; K.burst(LAST, 2, 0, '#ffffff', 30, 11); K.ring(LAST, 0, w.color, 11); K.kick(5); glow = 0.001; [0, 2, 4].forEach((n, k) => Sound.tone(PENTA[clamp(pz.streak - 1 + n, 0, PENTA.length - 1)], 0.26, 'triangle', 0.12, k * 0.06)); if (!w.round) fact('reward'); } else { nxt.dim = 0.6; S.slip(w, 0.5); buzz(); }
     if (last.over === 'won') { st = 'end'; hint(`${w.hints.won} ${ruleName(pz.rule)}.`, true); scored(w, round, 3); }
     else if (last.over === 'lost') { st = 'end'; hint(`${w.hints.lost} ${ruleName(pz.rule)}.`); w.after(3.4, () => start(true)); }
     else { if (last.shift) { from = pz.tries.length; w.after(0.9, board); } hint(last.shift ? w.hints.shift : last.fit ? w.hints.fit : w.hints.miss, last.fit); w.after(last.shift ? 1.8 : last.fit ? 0.9 : 1.1, () => { pz.deal(); offer(); }); st = 'end'; }

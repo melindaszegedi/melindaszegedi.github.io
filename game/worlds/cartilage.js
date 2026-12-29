@@ -154,9 +154,9 @@ export default function (w, K, S) {
     if (p >= lo && p <= hi) {
       hits++; total = Math.min(ALL, total + 1); dots(); wait = 0.6; send(0, 8 + total * 2.2); K.flash(1); K.kick(-4); K.ring(0, 0, w.color, 9 + total * 2, 0.8); K.burst(0, 2, 0, '#8fe3ff', 18, 8);
       if (hits === need()) { wait = 99; hint(w.hints.hit, true); scored(w, round, 2.1); } else hint(`${w.hints.hit} ${need() - hits} ${w.hints.more}`, true);
-    } else if (p < lo) { hits = Math.max(0, hits - 1); total = Math.max(0, total - 1); dots(); wait = 1; hint(w.hints.low); buzz(); }
+    } else if (p < lo) { hits = Math.max(0, hits - 1); total = Math.max(0, total - 1); dots(); wait = 1; S.slip(w); hint(w.hints.low); buzz(); }
     else { // the cells nearest to you die, and they do not come back
-      hits = Math.max(0, hits - 2); total = Math.max(0, total - 2); dots(); wait = 1.3; hint(w.hints.high); buzz(); K.kick(12); w.cells.filter((o) => !o.dead).sort((a, b) => a.d - b.d).slice(0, 2).forEach((o) => { o.dead = true; o.flash = 1.5; dead++; });
+      hits = Math.max(0, hits - 2); total = Math.max(0, total - 2); dots(); wait = 1.3; S.slip(w); hint(w.hints.high); buzz(); K.kick(12); w.cells.filter((o) => !o.dead).sort((a, b) => a.d - b.d).slice(0, 2).forEach((o) => { o.dead = true; o.flash = 1.5; dead++; });
       if (dead >= 6) { wait = 99; hint(w.hints.dead); w.after(2.4, () => { w.cells.forEach((o) => (o.dead = false)); round(); }); }
     }
   };
@@ -193,7 +193,7 @@ export default function (w, K, S) {
     if (play) {
       if (wait) { wait = Math.max(0, wait - dt); if (!wait && hits < need()) { hint(''); fresh(); } } // the marker stays where you let go, so you can see it
       else if (held) { p += v * (0.6 + p * 0.06) * dt; if (p >= MAX) { p = MAX; w.press(false); } }
-      else if (hits && (still += dt) > 5) { still = 2; hits--; total = Math.max(0, total - 1); dots(); hint(w.hints.still); buzz(); }
+      else if (hits && (still += dt) > 5) { still = 2; hits--; total = Math.max(0, total - 1); dots(); S.slip(w); hint(w.hints.still); buzz(); }
       g.at(p); k = held ? (p / MAX) * 1.3 : 0;
     }
     if (mode) { if (auto && (auto -= dt) <= 0) { auto = 0; if (mode === 'impact') blow(); else if (!PRESS[mode]) squash(); } hit += dt; const long = hard ? 0.45 : 1.3; k = hit < long ? Math.sin((hit / long) * Math.PI) ** 2 * (hard ? 2.4 : 1) : 0; }

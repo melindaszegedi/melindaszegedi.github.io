@@ -107,7 +107,7 @@ export default function (w, K, S) {
     if (stage !== 'look' || K.busy()) return; if (what === 'look') { if (seen || w.round < 2) return; seen = true; left = Math.max(left, 5); K.kick(4); Sound.tone(500, 0.25, 'sine', 0.1); hint(w.hints.look); w.after(0.7, () => { if (stage !== 'look' || !cur) return; if (!kind.after) return hint(w.hints.lookClean, true); if (cur.pins.platelet) K.burst(cur.x, 2.6, cur.z, PIN.platelet, 18, 7); cur.pins = { ...kind.after }; cur.flash = 0.8; hint(w.hints.slip); }); return; }
     stage = 'done'; const right = (what === 'kill') === !!kind.kill, c = cur; if (kind.look && what === 'kill') c.look = kind.look;
     if (what === 'kill') { fast = 0.5; K.kick(8); K.flash(1); w.after(0.4, () => { kill(c); if (kind.kill) K.ring(c.x, c.z, w.color, 9); }); } else { c.leave = true; if (kind.kill) w.after(0.5, () => { c.look = 'tumour'; c.hot = 1; }); }
-    if (right) { Sound.tone(PENTA[n % PENTA.length] / 2, 0.35, 'triangle', 0.14); hint(w.hints[kind.good || 'healthy'], true); } else { wrong++; buzz(); hint(what === 'kill' ? w.hints.hurt : w.hints[kind.bad]); }
+    if (right) { Sound.tone(PENTA[n % PENTA.length] / 2, 0.35, 'triangle', 0.14); hint(w.hints[kind.good || 'healthy'], true); } else { wrong++; S.slip(w); buzz(); hint(what === 'kill' ? w.hints.hurt : w.hints[kind.bad]); }
     n++; K.renderMe(); if (wrong >= 3) { stage = 'lost'; w.after(2.4, () => { hint(w.hints.over); K.flash(1); }); w.after(4.6, round); } else if (n >= deck.length) { stage = 'won'; w.after(2, () => { hint(w.hints.hit, true); scored(w, round, 2); }); } else w.after(right ? 1.7 : 2.8, come);
   }
   w.begin = () => { w.home[0] = 0; w.hold = { x: -3.4, z: -0.6, h: 0 }; w.focus = { x: 1.4, z: -0.6, w: 22, h: 13 }; w.reveal(false, true); round(); };

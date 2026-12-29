@@ -106,8 +106,8 @@ export default function (w, K, S) {
   w.sub = () => `Round ${Math.min(w.round + 1, 3)} of 3: ${stage === 'go' ? bad().length : 0} ${w.round === 2 ? 'tumour' : 'infected'} cell${stage === 'go' && bad().length === 1 ? '' : 's'} left`;
   w.press = (down) => { if (!down || stage !== 'go' || dock > 0 || rest > 0) return; const c = C.near(1.7); if (!c) return; target = c; dock = 0.55; K.kick(5); Sound.tone(260, 0.3, 'sine', 0.08, 0, 1.3); };
   function strike(c) {
-    if (c.look === 'well') { rest = 0.9; c.flash = 0.8; K.kick(-5); buzz(); return say(w.hints.miss); }
-    if (c.look === 'tumour') { if (free <= 0) { rest = 0.5; c.hot = 0; K.kick(-6); buzz(); return say(w.hints.brake, false, 2.2); } c.hits++; c.heal = 6; c.hot = 1; c.flash = 1; K.burst(c.x, 2, c.z, '#ff5cc8', 14, 7); Sound.tone(PENTA[c.hits] / 2, 0.3, 'triangle', 0.13); if (c.hits < 3) return say(w.hints.one, true); }
+    if (c.look === 'well') { rest = 0.9; c.flash = 0.8; K.kick(-5); S.slip(w); buzz(); return say(w.hints.miss); }
+    if (c.look === 'tumour') { if (free <= 0) { rest = 0.5; c.hot = 0; K.kick(-6); S.slip(w); buzz(); return say(w.hints.brake, false, 2.2); } c.hits++; c.heal = 6; c.hot = 1; c.flash = 1; K.burst(c.x, 2, c.z, '#ff5cc8', 14, 7); Sound.tone(PENTA[c.hits] / 2, 0.3, 'triangle', 0.13); if (c.hits < 3) return say(w.hints.one, true); }
     killed++; kill(c); K.burst(c.x, 2, c.z, '#ff5cc8', 20, 9); K.ring(c.x, c.z, '#8fa0ff', 7); Sound.tone(PENTA[killed % PENTA.length] / 2, 0.4, 'triangle', 0.14); say(w.hints.hit, true); K.renderMe();
     if (!bad().length) { stage = 'won'; say(w.hints.done, true, 9); C.list.forEach((q) => (q.flash = 0.6)); K.ring(P.x, P.z, '#5dffa0', 26, 0.6); bag.clear(); scored(w, round, 2.6); }
   }
@@ -116,7 +116,7 @@ export default function (w, K, S) {
     if (free > 0 && (free -= dt) <= 0) say(w.hints.slow, false, 2.4);
     if (lv < 2) for (const c of sick_) { c.load += dt / q.every; c.hide = lv === 1 && c.load < 0.6; c.lit = c.hide ? 0 : 0.05 + 0.3 * clamp(c.load, 0, 1) * (0.6 + 0.4 * sin(t * (3 + c.load * 5))); if (c.load >= 1) { c.load = 0; const n = pick(next(c, (z) => z.look === 'well')); if (n) { spread(c, n); infect(n); K.renderMe(); } } }
     else { for (const c of sick_) if (c.hits && (c.heal -= dt) <= 0) { c.hits--; c.heal = 6; c.flash = 0.7; if (said < 0) say(w.hints.heal, false, 1.6); } if ((grew -= dt) < 0) { grew = q.every; const c = pick(sick_), n = c && pick(next(c, (z) => z.look === 'well')); if (n) { turn(n); K.renderMe(); } } if (bag.take()) { free = 12; K.flash(1); say(w.hints.free, true, 2); w.after(4, drop); } if (free > 0) K.flash(0.3 + 0.1 * sin(t * 6)); w.want = free <= 0 ? bag.nearest() : null; }
-    if (sick_.length >= q.max) { stage = 'lost'; buzz(); say(w.hints.over, false, 9); C.list.forEach((c) => (c.hot = 1)); w.after(2.6, round); return; }
+    if (sick_.length >= q.max) { stage = 'lost'; S.slip(w, 2); buzz(); say(w.hints.over, false, 9); C.list.forEach((c) => (c.hot = 1)); w.after(2.6, round); return; }
     if (dock > 0 && target) { dock -= dt; const c = target, d = hypot(c.x - P.x, c.z - P.z), k = (c.r + P.radius * 0.7) / d; P.vx = P.vz = 0; P.x = lerp(P.x, c.x + (P.x - c.x) * k, ease(8, dt)); P.z = lerp(P.z, c.z + (P.z - c.z) * k, ease(8, dt)); shots.on = 1; shots.from = [P.x, 1.5, P.z]; shots.to = [c.x, 1.5, c.z]; shots.amp = 1; if (dock <= 0) { strike(c); target = null; } return; }
     const c = C.near(1.7); if (said < 0) hint(!c ? w.hints.swim : c.look === 'well' ? w.hints.self : c.look === 'sick' ? w.hints.virus : free > 0 ? w.hints.go : w.hints.brake, !!c && (c.look === 'sick' || (c.look === 'tumour' && free > 0)));
   }

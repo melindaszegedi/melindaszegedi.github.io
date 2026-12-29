@@ -103,9 +103,9 @@ export default function (w, K, S) {
   }
 
   // ───────────────────────── the game: keep the potassium in the zone while the neurons fire
-  const MAX = 14, CEIL = 12, ZONES = [[2.3, 3.9], [2.3, 3.8], [2.3, 3.8]], FIRE = [1.1, 1.5, 1.9], TAKE = [3.6, 4.6, 5.6], VOLLEY = [0, 1.3, 1.7], DRAIN = [0.1, 0.2, 0.25], MOVE = 0.8; let g, stage = '', held = false, pump = 0, kept = 0, burst = 0, lift = 0, moving = false, swap = 0, volley = 0, calm = 0;
+  const MAX = 14, CEIL = 12, ZONES = [[2.3, 3.9], [2.3, 3.8], [2.3, 3.8]], FIRE = [1.1, 1.5, 1.9], TAKE = [3.6, 4.6, 5.6], VOLLEY = [0, 1.3, 1.7], DRAIN = [0.1, 0.2, 0.25], MOVE = 0.8; let g, stage = '', held = false, pump = 0, kept = 0, burst = 0, lift = 0, moving = false, swap = 0, volley = 0, calm = 0, out = 0;
   const need = () => w.rounds[Math.min(w.round, 2)].time; w.sub = () => `${w.rounds[Math.min(w.round, 2)].name}, round ${Math.min(w.round + 1, 3)} of 3`;
-  const fire = () => { stage = 'fire'; held = false; k = REST; pump = kept = burst = lift = 0; moving = false; swap = 6; volley = 5; calm = 3; g.zone(...ZONES[w.round]); state(); tell(w, w.round ? 'move' : 'play'); hint(w.hints.ready); };
+  const fire = () => { stage = 'fire'; held = false; k = REST; pump = kept = burst = lift = out = 0; moving = false; swap = 6; volley = 5; calm = 3; g.zone(...ZONES[w.round]); state(); tell(w, w.round ? 'move' : 'play'); hint(w.hints.ready); };
   const state = () => { const s = panel.querySelector('.key'); s.hidden = !w.round; s.textContent = moving ? 'You move: the zone is higher' : 'You sit still'; }, area = () => ZONES[Math.min(w.round, 2)].map((q) => q + lift);
   w.begin = () => { w.focus = { x: 0, z: -4.6, w: 38, h: 27 }; w.reveal(true); wideTo = speedTo = 1; k = REST; stage = ''; verb(w, 'Hold'); tell(w, 'play'); g = gauge('Potassium', 'mM', MAX, 0, '<p class="key" hidden></p><div class="held" aria-hidden="true"><i></i></div>'); g.zone(...ZONES[0]); w.after(1, fire); };
   w.press = (down) => { held = down && stage === 'fire'; };
@@ -118,8 +118,8 @@ export default function (w, K, S) {
         if (shock > 0) { shock -= dt; rate += VOLLEY[w.round] / 0.35; }
       }
       const [lo, hi] = area(); pump = lerp(pump, held ? TAKE[w.round] : 0, ease(4, dt)); k = Math.max(0.8, k + (rate - pump) * dt); // your pumps need a moment to start and to stop
-      const ok = k >= lo && k <= hi; g.in(ok); kept = ok ? kept + dt : Math.max(0, kept - DRAIN[w.round] * dt); panel.querySelector('.held i').style.width = Math.min(100, (kept / need()) * 100) + '%'; hint(ok ? w.hints.good : k > hi ? w.hints.high : w.hints.low, ok); if (held) K.flash(0.2);
-      if (k > CEIL) { stage = 'wave'; held = false; hint(w.hints.wave); buzz(); K.kick(-8); front = -26; w.after(3.4, fire); }
+      const ok = k >= lo && k <= hi; g.in(ok); if (ok) out = 0; else if ((out += dt) >= 1 && out - dt < 1) S.slip(w); /* a second outside the zone is a mistake */ kept = ok ? kept + dt : Math.max(0, kept - DRAIN[w.round] * dt); panel.querySelector('.held i').style.width = Math.min(100, (kept / need()) * 100) + '%'; hint(ok ? w.hints.good : k > hi ? w.hints.high : w.hints.low, ok); if (held) K.flash(0.2);
+      if (k > CEIL) { stage = 'wave'; S.slip(w); held = false; hint(w.hints.wave); buzz(); K.kick(-8); front = -26; w.after(3.4, fire); }
       else if (kept >= need()) { stage = 'calm'; held = false; g.in(false); wideTo = 1.08 + w.round * 0.05; speedTo = 1.6 + w.round * 0.5; hint(w.hints.hit, true); K.ring(0, VZ, '#2ff5d0', 16, 0.8); nerves.forEach((o) => { o.flash = 0.7; }); scored(w, () => { wideTo = 1.03; speedTo = 1.2; fire(); }, 2.8); }
     } else if (stage === 'calm') { k = lerp(k, REST, ease(1.5, dt)); rate = 0.8; } else if (stage === 'wave') { k = front > -5 ? lerp(k, REST, ease(0.9, dt)) : Math.min(MAX, k + dt * 4); rate = 0; }
     g.at(k, 1);

@@ -154,7 +154,7 @@ export default function (w, K, S) {
   w.sub = () => `Round ${Math.min(w.round + 1, 3)} of 3: ${['leave the blood', 'eat the spores', 'stop the threads'][Math.min(w.round, 2)]}`;
   w.press = (down) => {
     held = down && stage === 'net'; if (!down || stage === '') return;
-    if (stage === 'roll') { const p = patches.find((q) => !q.got && Math.abs(q.x) < 2.1); if (p) { p.got = true; got++; speed = Math.max(0.1, speed - 0.23); K.kick(-7); Sound.tone(PENTA[got % PENTA.length] / 2, 0.25, 'triangle', 0.14); K.burst(p.x, 1.6, WALL - 1.2, '#ffe14f', 10, 5); say(w.hints.grab, true, 1.1); if (got >= NEED) stop(); } else { speed = Math.min(1, speed + 0.12); buzz(); say(w.hints.miss, false, 1.1); } }
+    if (stage === 'roll') { const p = patches.find((q) => !q.got && Math.abs(q.x) < 2.1); if (p) { p.got = true; got++; speed = Math.max(0.1, speed - 0.23); K.kick(-7); Sound.tone(PENTA[got % PENTA.length] / 2, 0.25, 'triangle', 0.14); K.burst(p.x, 1.6, WALL - 1.2, '#ffe14f', 10, 5); say(w.hints.grab, true, 1.1); if (got >= NEED) stop(); } else { speed = Math.min(1, speed + 0.12); S.slip(w); buzz(); say(w.hints.miss, false, 1.1); } }
     else if (stage === 'gap') { stage = 'out'; verb(w); Sound.tone(220, 0.5, 'sine', 0.12, 0, 1.4); lane = 0; }
   };
   function stop() { stage = 'brake'; verb(w); }
@@ -162,7 +162,7 @@ export default function (w, K, S) {
     said -= dt;
     if (stage === 'roll' || stage === 'brake' || stage === 'gap' || stage === 'out') {
       const to = stage === 'roll' ? speed : 0; shown = lerp(shown, to, ease(stage === 'roll' ? 5 : 2.2, dt)); vessel(dt, t, shown); g.at(shown * 100); if (stage !== 'out') { P.heading -= shown * dt * 7; w.hold.h = P.heading; }
-      if (stage === 'roll') { lane -= shown * 16 * dt; if (lane < 0) { lane = R(13, 19); patches.push({ x: 26, s: 1 }); } for (const p of [...patches]) { if (!p.got && !p.lost && p.x < -2.2) { p.lost = true; speed = Math.min(1, speed + 0.1); say(w.hints.miss, false, 1); } if (p.x < -30) patches.splice(patches.indexOf(p), 1); } if (said < 0) hint(w.hints.ready); }
+      if (stage === 'roll') { lane -= shown * 16 * dt; if (lane < 0) { lane = R(13, 19); patches.push({ x: 26, s: 1 }); } for (const p of [...patches]) { if (!p.got && !p.lost && p.x < -2.2) { p.lost = true; S.slip(w); speed = Math.min(1, speed + 0.1); say(w.hints.miss, false, 1); } if (p.x < -30) patches.splice(patches.indexOf(p), 1); } if (said < 0) hint(w.hints.ready); }
       if (stage === 'brake' && shown < 0.02) { stage = 'gap'; gapAt = seam(); w.hold.x = gapAt; hint(w.hints.stop, true); verb(w, 'Squeeze'); K.ring(gapAt, WALL, '#2ff5d0', 7); }
       if (stage === 'gap') open = lerp(open, 0.35, ease(3, dt));
       if (stage === 'out') { lane += dt; open = lerp(open, 1, ease(4, dt)); w.hold = { x: gapAt, z: lerp(WALL - 2.9, WALL + 6, step(0.2, 1.5, lane)), h: -PI / 2 }; K.kick(lane < 1.2 ? dt * 24 : 0); if (lane > 1.7) { stage = 'free'; scored(w, hunt, 1.6); } }
@@ -173,20 +173,20 @@ export default function (w, K, S) {
       if ((due -= dt) < 0 && spores.filter((s) => !s.gone).length < 6) { due = R(1.1, 2); for (let i = 0; i < 9; i++) { const a = R(0, TAU), r = Math.sqrt(R(0, 1)) * 29, x = cos(a) * r, z = sin(a) * r; if (hypot(x - P.x, z - P.z) > 7 && C.list.every((c) => hypot(c.x - x, c.z - z) > 3.3)) { spores.push({ x, z, show: 0, ph: R(0, 6), life: 15 }); break; } } }
       for (const s of spores) { if (s.gone) continue; s.life -= dt; s.swell = clamp(1 - s.life / 8, 0, 1) + (s.life < 4 ? 0.25 * sin(t * 10) : 0);
         if (hypot(s.x - P.x, s.z - P.z) < P.radius + 1.1) { s.gone = true; ate++; K.kick(6); K.flash(0.6); K.burst(P.x, 1.8, P.z, '#ffb3f0', 10, 5); Sound.tone(PENTA[ate % PENTA.length] / 2, 0.22, 'triangle', 0.13); say(w.hints.eat, true, 1); K.renderMe(); if (ate >= EAT) { stage = 'won'; spores.forEach((q) => (q.gone = true)); say(w.hints.eat, true, 9); scored(w, () => K.cut(war), 1.8); return; } }
-        else if (s.life <= 0) { s.gone = true; grown++; const a = R(0, TAU); thread(s.x, s.z, a, { speed: 2, onGrow: (h) => { if (h.born > 3) h.live = false; } }); buzz(); say(w.hints.grow, false, 2.2); if (grown >= 4) { stage = 'lost'; say(w.hints.lost, false, 9); w.after(2.4, () => { stage = 'eat'; ate = grown = 0; due = 0.4; spores.length = threads.length = 0; hint(''); }); } } }
+        else if (s.life <= 0) { s.gone = true; grown++; const a = R(0, TAU); thread(s.x, s.z, a, { speed: 2, onGrow: (h) => { if (h.born > 3) h.live = false; } }); S.slip(w); buzz(); say(w.hints.grow, false, 2.2); if (grown >= 4) { stage = 'lost'; say(w.hints.lost, false, 9); w.after(2.4, () => { stage = 'eat'; ate = grown = 0; due = 0.4; spores.length = threads.length = 0; hint(''); }); } } }
       meter.set(grown / 4); meter.text(`Eaten ${Math.min(ate, EAT)} of ${EAT}`); if (said < 0) hint(''); return;
     }
     if (stage === 'net' || stage === 'won' || stage === 'lost') {
       if (w.round < 2) return; vessel(dt, t, 0.12); if (stage !== 'net') return;
       const live = threads.filter((h) => h.live), top = Math.min(26, ...live.map((h) => tip(h)[1])); meter.set((26 - top) / 43); meter.text(`Growing tips: ${live.length}`); live.forEach((h) => { h.speed = 1.45; });
-      if (top < -16.6) { stage = 'lost'; threads.forEach((h) => (h.live = false)); buzz(); K.burst(P.x, 2, -17, '#ff3a5c', 24, 12); say(w.hints.vessel, false, 9); w.after(2.8, () => K.cut(war)); return; }
+      if (top < -16.6) { stage = 'lost'; threads.forEach((h) => (h.live = false)); S.slip(w, 2); buzz(); K.burst(P.x, 2, -17, '#ff3a5c', 24, 12); say(w.hints.vessel, false, 9); w.after(2.8, () => K.cut(war)); return; }
       const reach = live.filter((h) => hypot(tip(h)[0] - P.x, tip(h)[1] - P.z) < 6); if (held) { swell += dt / 0.95; K.flash(swell * 1.2); K.kick(dt * 9); say(w.hints.swell, true, 0.2); if (swell >= 1) throwNet(reach); } else { swell = Math.max(0, swell - dt * 2); if (said < 0) hint(reach.length ? w.hints.near : w.hints.far, reach.length > 0); }
       C.list.forEach((c) => { if (threads.some((h) => h.live && hypot(tip(h)[0] - c.x, tip(h)[1] - c.z) < 3.2)) c.dim = Math.min(0.8, c.dim + dt * 1.5); });
     }
   }
   let shown = 1;
   function throwNet(hit) { // it costs you your life; the next one of the swarm comes out of the vessel
-    held = false; swell = 0; cast(P.x, P.z, 5.8); Sound.tone(520, 0.6, 'triangle', 0.12, 0, 0.5); hit.forEach((h) => (h.live = false)); const [x, z] = [clamp(P.x, -14, 14), -15.5]; P.x = x; P.z = z; P.vx = P.vz = 0; K.ring(x, z, w.color, 5); say(hit.length ? w.hints.net : w.hints.blank, hit.length > 0, 2.4);
+    held = false; swell = 0; if (!hit.length) S.slip(w); cast(P.x, P.z, 5.8); Sound.tone(520, 0.6, 'triangle', 0.12, 0, 0.5); hit.forEach((h) => (h.live = false)); const [x, z] = [clamp(P.x, -14, 14), -15.5]; P.x = x; P.z = z; P.vx = P.vz = 0; K.ring(x, z, w.color, 5); say(hit.length ? w.hints.net : w.hints.blank, hit.length > 0, 2.4);
     if (!threads.some((h) => h.live)) { stage = 'won'; say(w.hints.hit, true, 9); scored(w, () => {}, 2.6); }
   }
 
