@@ -1,8 +1,9 @@
 // usage: node game/dev/check.mjs
 // Checks the texts in data.js against sources.js: every statement has a source, every source exists, is recent and is used, and no cell is left out.
 import { readFileSync } from 'node:fs';
-import { WORLDS, CELLS, PROJECTS, INTRO } from '../data.js';
+import { WORLDS, CELLS, PROJECTS, INTRO, FACTORS } from '../data.js';
 import { REFS, RECIPES, CITE } from '../sources.js';
+import { MOLECULES, NAMES, finder, wordsOf } from '../molecules.js';
 
 const OLDEST = 2017, bad = [], used = new Set(), say = (...a) => bad.push(a.join(' '));
 const need = (where, keys) => { if (!keys) return say('no source:', where); for (const k of keys.split(' ')) { used.add(k); if (!REFS[k]) say('unknown source', k, 'at', where); } };
@@ -27,8 +28,12 @@ for (const [id, w] of Object.entries(WORLDS)) {
 for (const [id, keys] of Object.entries(CITE.intro)) { need(`intro.${id}`, keys); if (!INTRO.some((q) => q.id === id)) say('source without a text:', `intro.${id}`); }
 for (const q of INTRO) if (!CITE.intro[q.id] && !['me', 'next', 'end'].includes(q.id)) say('no source:', `intro.${q.id}`); // these three say nothing scientific
 for (const [id, keys] of Object.entries(CITE.projects)) { need(`projects.${id}`, keys); if (!PROJECTS.some((p) => p.id === id)) say('unknown project', id); }
+const mols = MOLECULES.flatMap((g) => g.list), factors = Object.values(FACTORS).flat().map((f) => f.name), text = [...Object.values(WORLDS).map(wordsOf), ...INTRO.flatMap((q) => q.lines), ...Object.values(CELLS).map((c) => `${c.recipe}\n${c.fact || ''}`), ...Object.values(RECIPES).map((r) => r[0]), ...factors].join('\n');
+for (const [name, , keys] of NAMES) need(`names.${name}`, keys);
+for (const m of mols) { need(`molecules.${m[0]}`, m[3]); if (!m[2]) say('no explanation:', m[0]); if (!finder(m).test(text)) say('not in the game:', m[0]); if (mols.filter((q) => q[0] === m[0]).length > 1) say('molecule is there twice:', m[0]); }
+for (const f of factors) if (!mols.some((m) => m[0] === f)) say('no explanation for the molecule', f);
 for (const [k, r] of Object.entries(REFS)) { if (r.year < OLDEST) say('older than', OLDEST + ':', k); if (!used.has(k)) say('source is not used:', k); if (!/^https:\/\/doi\.org\/10\.\d{4,}\//.test(r.url)) say('no DOI:', k); }
 const dois = Object.entries(REFS).map(([k, r]) => [r.url.toLowerCase(), k]); dois.forEach(([u, k], i) => { const j = dois.findIndex((d) => d[0] === u); if (j < i) say('same paper twice:', dois[j][1], k); });
 
-const n = Object.values(WORLDS); console.log(`${n.length} worlds, ${n.reduce((a, w) => a + w.who.length, 0)} cells, ${Object.keys(REFS).length} papers`);
+const n = Object.values(WORLDS); console.log(`${n.length} worlds, ${n.reduce((a, w) => a + w.who.length, 0)} cells, ${mols.length} molecules, ${Object.keys(REFS).length} papers`);
 if (bad.length) { console.log(bad.join('\n')); process.exit(1); } console.log('all good');

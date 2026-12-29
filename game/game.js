@@ -6,7 +6,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
 import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, INTRO } from './data.js?v=29';
-import { REFS, RECIPES, CITE } from './sources.js?v=13';
+import { REFS, RECIPES, CITE } from './sources.js?v=14';
+import { MOLECULES, NAMES, finder, wordsOf } from './molecules.js?v=1';
 import { Sound, PENTA } from './sound.js?v=4';
 import { makeWorlds } from './worlds.js?v=27';
 import { makeWall, makeSignal, turnTo } from './wall.js?v=1';
@@ -136,13 +137,34 @@ function renderSources() {
   });
   const work = PROJECTS.filter((p) => CITE.projects[p.id]).map((p) => [p.title, p.when || '', CITE.projects[p.id]]);
   const film = INTRO.filter((q) => CITE.intro[q.id]).map((q) => ['', q.lines.join(' '), CITE.intro[q.id]]);
-  box.innerHTML = cells.join('') + part('intro', '#fff', 'The intro video', film) + part('projects', '#fff', 'Background to my projects', work);
+  const mols = [...NAMES, ...MOLECULES.flatMap((g) => g.list.map(([name, , text, keys]) => [name, text, keys]))];
+  box.innerHTML = cells.join('') + part('intro', '#fff', 'The intro video', film) + part('molecules', '#fff', 'The Molecules menu', mols) + part('projects', '#fff', 'Background to my projects', work);
+}
+
+// every molecule in plain words, and where in the game it turns up
+function renderMolecules() {
+  const box = $('#molecules .body'); if (box.firstChild) { const f = $('#molecules input'); f.value = ''; return f.oninput(); }
+  const places = [...Object.values(WORLDS).map((w) => [w.name, wordsOf(w)]), ['recipes', Object.entries(CELLS).map(([k, c]) => `${RECIPES[k]?.[0]}\n${c.fact || ''}`).join('\n')], ['intro video', INTRO.flatMap((q) => q.lines).join('\n')]], makes = Object.fromEntries(Object.values(FACTORS).flat().map((f) => [f.name, Object.keys(f.fx).map((k) => CELLS[k].name)]));
+  const line = (label, l) => (l.length ? `<p class="at"><b>${label}</b> ${esc(l.join(', '))}</p>` : '');
+  const entry = (m) => { const re = finder(m); return `<li><h4>${esc(m[0])}</h4>${m[1] ? `<p class="full">${esc(m[1])}</p>` : ''}<p>${esc(m[2])}</p>${line('Helps to make:', makes[m[0]] || [])}${line('Named in:', places.filter((w) => re.test(w[1])).map((w) => w[0]))}${citeHTML(m[3])}</li>`; };
+  const part = (color, name, list, word) => `<details class="paper" style="--c:${color}"><summary>${esc(name)}<span>${list.length}<i> ${word}</i></span></summary><ul class="mols">${list.map(entry).join('')}</ul></details>`;
+  box.innerHTML = part('#fff', 'How to read the names', NAMES.map(([name, text, keys]) => [name, '', text, keys, '(?!)']), 'hints') + MOLECULES.map((g) => part(g.color, g.name, g.list, 'molecules')).join('');
+  const field = $('#molecules input'), hits = $('#molecules .hits'), plain = (t) => t.normalize('NFKC').toLowerCase().replace(/[αβγδ]/g, (c) => ({ α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta' }[c])).replace(/[ao]e/g, 'e').replace(/tumour/g, 'tumor').replace(/sulph/g, 'sulf').replace(/[^a-z0-9+]/g, ''); // "tgf beta" finds TGF-β, "hemoglobin" haemoglobin and "Na+" sodium
+  const groups = [...box.children].map((g) => [g, [...g.querySelectorAll('li')].map((li) => [li, plain([...li.querySelectorAll('h4,.full')].map((n) => n.textContent).join(' ')), plain(li.querySelector('p:not(.full):not(.at)').textContent)])]);
+  const first = () => groups.forEach(([g, l]) => { g.hidden = g.open = false; l.forEach(([li]) => { li.hidden = false; }); });
+  field.oninput = () => {
+    const q = plain(field.value); box.classList.toggle('found', !!q); if (!q) { hits.textContent = ''; return first(); }
+    const named = groups.some(([, l]) => l.some((x) => x[1].includes(q))); let n = 0; // the names first, the explanations only if no name fits
+    for (const [g, l] of groups) { let any = 0; for (const x of l) { const ok = x[named ? 1 : 2].includes(q); x[0].hidden = !ok; any += ok; } g.hidden = !any; g.open = !!any; n += any; }
+    hits.textContent = n ? `${n} found` : 'Nothing found. Try a shorter piece of the name.';
+  };
+  first();
 }
 
 const anyDialog = () => !!document.querySelector('dialog[open]');
 const outside = (e) => { const r = e.target.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
 function openDialog(id, at) {
-  document.querySelectorAll('dialog[open]').forEach((d) => d.close()); if (id === 'cells') renderCells(); if (id === 'sources') renderSources(); keys.clear(); $('#' + id).showModal(); $('#' + id).scrollTop = 0;
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close()); if (id === 'cells') renderCells(); if (id === 'sources') renderSources(); if (id === 'molecules') renderMolecules(); keys.clear(); $('#' + id).showModal(); $('#' + id).scrollTop = 0;
   const el = at && $('#src-' + at); if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', (e) => {

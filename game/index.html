@@ -11,17 +11,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=30">
+<link rel="stylesheet" href="game.css?v=31">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
 <div id="labels" aria-hidden="true"></div>
 
 <div id="hud">
-  <a id="home" href="/">Melinda Szegedi</a>
+  <a id="home" href="/" aria-label="Melinda Szegedi">M<span>elinda </span>S<span>zegedi</span></a>
   <nav id="menu" aria-label="Game menu">
     <button data-open="projects">Projects</button>
     <button data-open="cells">Cells</button>
+    <button data-open="molecules">Molecules</button>
     <button data-open="help" class="ico" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M9 9.2a3 3 0 1 1 4.3 2.7c-.8.4-1.3 1-1.3 1.9v.4M12 17.6v.01"/></svg></button>
     <button id="sound" class="ico" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M5 10v4h3l4 3.5v-11L8 10H5z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 7a7 7 0 0 1 0 10"/><path class="off" d="m16 10 4 4m0-4-4 4"/></svg></button>
   </nav>
@@ -58,7 +59,10 @@
 <div id="iris"></div>
 
 <dialog id="projects"><header><h2>Projects</h2><button data-close aria-label="Close"></button></header><div class="body"></div></dialog>
-<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="sources">Sources</button><button data-open="help">How to play</button></footer></dialog>
+<dialog id="cells"><header><h2>Cells</h2><button data-close aria-label="Close"></button></header><p class="lead">Pick one and follow the arrow.</p><div class="body"></div><footer><button data-open="molecules">What do the molecules do?</button><button data-open="sources">Sources</button><button data-open="help">How to play</button></footer></dialog>
+<dialog id="molecules"><header><h2>Molecules</h2><button data-close aria-label="Close"></button></header><p class="lead">What the names in the game mean, and what each molecule does. You do not have to know them to play.</p>
+  <label class="seek">Search for a molecule<input type="search" placeholder="For example TNF" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><p class="hits" role="status"></p>
+  <div class="body"></div><footer><button data-open="cells">Cells</button><button data-open="sources">Sources</button></footer></dialog>
 <dialog id="help"><header><h2>How to play</h2><button data-close aria-label="Close"></button></header>
   <dl>
     <div class="keys"><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Swim. The arrow keys work too, or hold the mouse button and point</dd></div>
@@ -67,7 +71,7 @@
     <div class="touch"><dt>Drag</dt><dd>Swim. Put your thumb anywhere, and drag further to swim faster</dd></div>
     <div><dt><span class="keys">Click</span><span class="touch">Tap</span></dt><dd>Swim to that place. This works on the map too</dd></div>
     <div><dt><span class="keys">Scroll</span><span class="touch">Two fingers</span></dt><dd>Zoom in and out</dd></div>
-    <div><dt>Molecules</dt><dd>Swim into them to become another cell. The bars show which one</dd></div>
+    <div><dt>Molecules</dt><dd>Swim into them to become another cell. The bars show which one. The Molecules menu explains their names</dd></div>
     <div><dt>Pressure</dt><dd><span class="keys">Click on your stem cell and hold, or hold the space bar.</span><span class="touch">Press on your stem cell and hold.</span> It is squeezed and turns into a cartilage cell. Leaning against the wall does the same</dd></div>
     <div><dt>The wall</dt><dd>It is made of cells like you, and it changes with you. Your cell has its own signal. Follow it to the gap in the wall and squeeze through, and you are in the world of your cell</dd></div>
     <div><dt>The signals</dt><dd>They are real, and each one matters to its cell. In the body only some of them attract cells. In the game they all lead to the gap</dd></div>
@@ -75,7 +79,7 @@
     <div><dt>Score</dt><dd>A minigame has three rounds, each worth up to 1,000 points. Half of them are for being quick, half for making few mistakes. At the end you can put your name on the leaderboard</dd></div>
     <div><dt>Sources</dt><dd>The small links under a text open the study it comes from</dd></div>
   </dl>
-  <footer><button id="teach">Show me how to move</button><button data-film>Watch the intro</button><button data-open="sources">All sources</button><button id="say">Send feedback</button></footer>
+  <footer><button id="teach">Show me how to move</button><button data-film>Watch the intro</button><button data-open="molecules">All molecules</button><button data-open="sources">All sources</button><button id="say">Send feedback</button></footer>
 </dialog>
 <dialog id="sources"><header><h2>Sources</h2><button data-close aria-label="Close"></button></header><p class="lead">Where every scientific statement in the game comes from. The recipes are real too, but in the lab they take weeks.</p><div class="body"></div></dialog>
 
@@ -96,6 +100,6 @@
 <canvas id="confetti" popover="manual" aria-hidden="true"></canvas>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=57"></script>
+<script type="module" src="game.js?v=58"></script>
 </body>
 </html>

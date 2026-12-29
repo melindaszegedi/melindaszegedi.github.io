@@ -789,6 +789,28 @@ export const REFS = {
   georges18: R('Georges GE et al.', 2018, 'Severe aplastic anemia: allogeneic bone marrow transplantation as first-line treatment', 'Blood Adv 2(15):2020–2028', '10.1182/bloodadvances.2018021162'),
   frangoul24: R('Frangoul H et al.', 2024, 'Exagamglogene Autotemcel for Severe Sickle Cell Disease', 'N Engl J Med 390(18):1649–1662', '10.1056/NEJMoa2309676'),
   frangoul21: R('Frangoul H et al.', 2021, 'CRISPR-Cas9 Gene Editing for Sickle Cell Disease and β-Thalassemia', 'N Engl J Med 384(3):252–260', '10.1056/NEJMoa2031054'),
+  // ── the Molecules menu: what the names mean ──
+  broda19: R('Broda TR, McCracken KW, Wells JM', 2019, 'Generation of human antral and fundic gastric organoids from pluripotent stem cells', 'Nat Protoc 14(1):28–50', '10.1038/s41596-018-0080-z'),
+  xu20neu: R('Xu Z et al.', 2020, 'How to reprogram human fibroblasts to neurons', 'Cell Biosci 10:116', '10.1186/s13578-020-00476-2'),
+  ghyselinck19: R('Ghyselinck NB, Duester G', 2019, 'Retinoic acid signaling pathways', 'Development 146(13):dev167502', '10.1242/dev.167502'),
+  zhangpx19: R('Zhang PX et al.', 2019, 'Tissue engineering for the repair of peripheral nerve injury', 'Neural Regen Res 14(1):51–58', '10.4103/1673-5374.243701'),
+  akiyama24: R('Akiyama T, Raftery LA, Wharton KA', 2024, 'Bone morphogenetic protein signaling: the pathway and its regulation', 'Genetics 226(2):iyad200', '10.1093/genetics/iyad200'),
+  bloise19: R('Bloise E et al.', 2019, 'Activin A in Mammalian Physiology', 'Physiol Rev 99(1):739–780', '10.1152/physrev.00002.2018'),
+  song24wnt: R('Song P et al.', 2024, 'Wnt/β-catenin signaling pathway in carcinogenesis and cancer therapy', 'J Hematol Oncol 17(1):46', '10.1186/s13045-024-01563-4'),
+  tsapogas17: R('Tsapogas P et al.', 2017, 'The Cytokine Flt3-Ligand in Normal and Malignant Hematopoiesis', 'Int J Mol Sci 18(6):1115', '10.3390/ijms18061115'),
+  boyer18: R('Boyer NP, Gupton SL', 2018, 'Revisiting Netrin-1: One Who Guides (Axons)', 'Front Cell Neurosci 12:221', '10.3389/fncel.2018.00221'),
+  fara20: R('Fara A et al.', 2020, 'Cytokine storm and COVID-19: a chronicle of pro-inflammatory cytokines', 'Open Biol 10(9):200160', '10.1098/rsob.200160'),
+  hughes18: R('Hughes CE, Nibbs RJB', 2018, 'A guide to chemokines and their receptors', 'FEBS J 285(16):2944–2971', '10.1111/febs.14466'),
+  biddle24: R('Biddle M et al.', 2024, 'Improving the integrity and reproducibility of research that uses antibodies: a technical, data sharing, behavioral and policy challenge', 'MAbs 16(1):2323706', '10.1080/19420862.2024.2323706'),
+  ladwig17: R('Ladwig PM, Barnidge DR, Willrich MAV', 2017, 'Mass Spectrometry Approaches for Identification and Quantitation of Therapeutic Monoclonal Antibodies in the Clinical Laboratory', 'Clin Vaccine Immunol 24(5):e00545-16', '10.1128/CVI.00545-16'),
+  suarez17: R('Suarez-Carmona M et al.', 2017, 'EMT and inflammation: inseparable actors of cancer progression', 'Mol Oncol 11(7):805–823', '10.1002/1878-0261.12095'),
+  yur22: R('Yu R, Zhu B, Chen D', 2022, 'Type I interferon-mediated tumor immunity and its role in immunotherapy', 'Cell Mol Life Sci 79(3):191', '10.1007/s00018-022-04219-z'),
+  cavodeassi19: R('Cavodeassi F, Creuzet S, Etchevers HC', 2019, 'The hedgehog pathway and ocular developmental anomalies', 'Hum Genet 138(8–9):917–936', '10.1007/s00439-018-1918-8'),
+  suresh19: R('Suresh S, Rajvanshi PK, Noguchi CT', 2019, 'The Many Facets of Erythropoietin Physiologic and Metabolic Response', 'Front Physiol 10:1534', '10.3389/fphys.2019.01534'),
+  kimble22: R('Kimble J, Nüsslein-Volhard C', 2022, 'The great small organisms of developmental genetics: Caenorhabditis elegans and Drosophila melanogaster', 'Dev Biol 485:93–122', '10.1016/j.ydbio.2022.02.013'),
+  beech19: R('Beech DJ, Kalli AC', 2019, 'Force Sensing by Piezo Channels in Cardiovascular Health and Disease', 'Arterioscler Thromb Vasc Biol 39(11):2228–2239', '10.1161/ATVBAHA.119.313348'),
+  tharp19: R('Tharp CA et al.', 2019, "The Giant Protein Titin's Role in Cardiomyopathy: Genetic, Transcriptional, and Post-translational Modifications of TTN and Their Contribution to Cardiac Disease", 'Front Physiol 10:1436', '10.3389/fphys.2019.01436'),
+  chengevin22: R('Chen G et al.', 2022, 'Hevin/Sparcl1 drives pathological pain through spinal cord astrocyte and NMDA receptor signaling', 'JCI Insight 7(23):e161028', '10.1172/jci.insight.161028'),
 };
 
 // The recipe behind the molecules of each cell, in one or two sentences.
