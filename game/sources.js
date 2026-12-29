@@ -11,6 +11,7 @@ export const REFS = {
   // ── how the cells are made, and what they do ──
   shi17: R('Shi Y et al.', 2017, 'Induced pluripotent stem cell technology: a decade of progress', 'Nat Rev Drug Discov 16(2):115–130', '10.1038/nrd.2016.245'),
   karagiannis19: R('Karagiannis P et al.', 2019, 'Induced Pluripotent Stem Cells and Their Use in Human Models of Disease and Development', 'Physiol Rev 99(1):79–114', '10.1152/physrev.00039.2017'),
+  lin21psc: R('Lin X et al.', 2021, 'Human Pluripotent Stem-Cell-Derived Models as a Missing Link in Drug Discovery and Development', 'Pharmaceuticals 14(6):525', '10.3390/ph14060525'),
   strano20: R('Strano A et al.', 2020, 'Variable Outcomes in Neural Differentiation of Human PSCs Arise from Intrinsic Differences in Developmental Signaling Pathways', 'Cell Rep 31(10):107732', '10.1016/j.celrep.2020.107732'),
   markey23: R('Markey KM et al.', 2023, 'Astrocyte development-More questions than answers', 'Front Cell Dev Biol 11:1063843', '10.3389/fcell.2023.1063843'),
   tchieu19: R('Tchieu J et al.', 2019, 'NFIA is a gliogenic switch enabling rapid derivation of functional human astrocytes from pluripotent stem cells', 'Nat Biotechnol 37(3):267–275', '10.1038/s41587-019-0035-0'),
@@ -802,6 +803,8 @@ export const RECIPES = {
 };
 
 export const CITE = {
+  // INTRO, the video at the start: one entry for each part that says something scientific
+  intro: { stem: 'lin21psc shi17 karagiannis19', how: 'hamad19', world: 'barrick21 marston22 leterrier18 dolphin20 brunger18', cases: 'vogel19 reich18 filippi18' },
   // `fact` in CELLS
   fact: {
     neuron: 'strano20', astrocyte: 'diaz23', endothelial: 'garcia17 deore22', cardio: 'hamad19', chondro: 'guilak18', hsc: 'cui21 brok li18nk', entero: 'pinette19', macrophage: 'boada20',

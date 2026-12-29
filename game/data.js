@@ -158,6 +158,19 @@ export const PROJECTS = [
     summary: 'Write to me about research, startups or this game.', profile: true },
 ];
 
+// ── the video at the start ───────────────────────────────────
+// The text in it, part by part and sentence by sentence. It is part of the picture: after a change here, the video has to be made again.
+// The parts that state science have their sources under CITE.intro in sources.js. How the video is made is in dev/film/.
+export const INTRO = [
+  { id: 'stem', lines: ['This is a pluripotent stem cell.', 'It can renew itself, and it can differentiate into every cell type of the adult body.', 'Scientists use these cells to model diseases, test drugs and develop cell therapies.'] },
+  { id: 'me', lines: ["I'm Melinda Szegedi, and this game has two purposes:", 'to show my projects, and to explain how cells differentiate.'] },
+  { id: 'how', lines: ['Each landmark is a project.', 'Under Cells, choose a cell type and collect its signalling molecules.', 'For heart muscle, CHIR99021 activates Wnt signalling, then IWP2 inhibits it.'] },
+  { id: 'world', lines: ['Every cell type has its own world and minigame.', 'In the heart, calcium binds to troponin and you contract.', 'In the brain, an action potential triggers glutamate release.', 'You also meet neighbouring cells, such as fibroblasts, pericytes and immune cells.'] },
+  { id: 'cases', lines: ['Then comes the pathology.', "In a heart attack, a clot cuts off the muscle's oxygen supply.", 'In multiple sclerosis, the immune system attacks myelin.'] },
+  { id: 'next', lines: ["I'm now developing a second game, where you play through diseases and their mechanisms."] },
+  { id: 'end', lines: ['By playing, you connect each process to its function.', 'Enjoy the game!', "I'd be happy to hear your feedback."] },
+];
+
 // ── cells ────────────────────────────────────────────────────
 // `from: 'hsc'` marks the immune cells: first become a blood stem cell, then pick up cytokines.
 // `r` collision radius, `speed` relative speed, `act` what Space does,

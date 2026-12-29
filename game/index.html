@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=26">
+<link rel="stylesheet" href="game.css?v=28">
 </head>
 <body class="title">
 <canvas id="scene" tabindex="0" aria-label="The tissue. Move with the arrow keys or WASD."></canvas>
@@ -48,7 +48,7 @@
 <main id="intro">
   <p>Swim through my projects as a stem cell.</p>
   <button id="play" disabled>Loading</button>
-  <nav><button data-open="projects">Skip to the projects</button><button data-open="help">How to play</button></nav>
+  <nav><button data-open="projects">Skip to the projects</button><button data-open="help">How to play</button><button id="again" data-film hidden>Watch the intro</button></nav>
 </main>
 
 <div id="stick" hidden aria-hidden="true"><i></i></div>
@@ -73,7 +73,7 @@
     <div><dt>Immune cells</dt><dd>Swim into infected or dying cells. B cells send antibodies when they are close</dd></div>
     <div><dt>Sources</dt><dd>The small links under a text open the study it comes from</dd></div>
   </dl>
-  <footer><button id="teach">Show me how to move</button><button data-open="sources">All sources</button></footer>
+  <footer><button id="teach">Show me how to move</button><button data-film>Watch the intro</button><button data-open="sources">All sources</button><button id="say">Send feedback</button></footer>
 </dialog>
 <dialog id="sources"><header><h2>Sources</h2><button data-close aria-label="Close"></button></header><p class="lead">Where every scientific statement in the game comes from. The recipes are real too, but in the lab they take weeks.</p><div class="body"></div></dialog>
 
@@ -90,9 +90,10 @@
     <p class="fine">Sent through Formspree. I only use your email address to reply.</p>
   </form>
 </dialog>
+<dialog id="film" aria-label="Intro video" aria-describedby="script"><p id="script"></p><video controls playsinline preload="none"></video><button>Skip</button></dialog>
 <canvas id="confetti" popover="manual" aria-hidden="true"></canvas>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="game.js?v=50"></script>
+<script type="module" src="game.js?v=52"></script>
 </body>
 </html>

@@ -5,13 +5,14 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, pool, Bloom } from './neon.js?v=3';
-import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS } from './data.js?v=26';
-import { REFS, RECIPES, CITE } from './sources.js?v=11';
-import { Sound, PENTA } from './sound.js?v=3';
+import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, INTRO } from './data.js?v=27';
+import { REFS, RECIPES, CITE } from './sources.js?v=12';
+import { Sound, PENTA } from './sound.js?v=4';
 import { makeWorlds } from './worlds.js?v=25';
 import { makeWall, makeSignal, turnTo } from './wall.js?v=1';
 import { makeLesson } from './lesson.js?v=1';
 import { makeParty } from './party.js?v=1';
+import { makeFilm } from './film.js?v=2';
 
 // ───────────────────────── helpers
 const $ = (s) => document.querySelector(s);
@@ -38,11 +39,11 @@ const IDS = Object.keys(CELLS), IMMUNE = IDS.filter((k) => CELLS[k].from);
   }
 }
 
-const KEY = 'ms-organoid-v1'; let lesson, party; // made further down
+const KEY = 'ms-organoid-v1'; let lesson, party, movie; // made further down
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const visited = new Set((saved.visited || []).filter((id) => PROJECTS.some((p) => p.id === id))), found = new Set((saved.found || []).filter((k) => CELLS[k])), won = new Set((saved.worlds || []).filter((k) => WORLDS[k])), played = new Set([...won, ...(saved.played || []).filter((k) => WORLDS[k])]); // won: the whole story, played: the game in it
 found.add('ipsc');
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ visited: [...visited], found: [...found], worlds: [...won], played: [...played], taught: lesson?.taught, invited: party?.invited, cheered: party?.cheered })); } catch {} };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ visited: [...visited], found: [...found], worlds: [...won], played: [...played], taught: lesson?.taught, invited: party?.invited, cheered: party?.cheered, film: movie?.seen })); } catch {} };
 
 // ───────────────────────── interface
 let started = false, cardFor = null, dismissed = null, noteT = 0, world = null; // world: the one you are in, or null in the tissue
@@ -134,7 +135,8 @@ function renderSources() {
     return part(k, CELLS[k].color, w ? `${CELLS[k].name} and its world` : CELLS[k].name, rows);
   });
   const work = PROJECTS.filter((p) => CITE.projects[p.id]).map((p) => [p.title, p.when || '', CITE.projects[p.id]]);
-  box.innerHTML = cells.join('') + part('projects', '#fff', 'Background to my projects', work);
+  const film = INTRO.filter((q) => CITE.intro[q.id]).map((q) => ['', q.lines.join(' '), CITE.intro[q.id]]);
+  box.innerHTML = cells.join('') + part('intro', '#fff', 'The intro video', film) + part('projects', '#fff', 'Background to my projects', work);
 }
 
 const anyDialog = () => !!document.querySelector('dialog[open]');
@@ -601,6 +603,7 @@ addEventListener('resize', resize);
 // ───────────────────────── the first steps, and what happens when you win
 lesson = makeLesson({ $, coarse, reduced, keys, taught: saved.taught, done: () => persist(), tone: (n) => Sound.tone(PENTA[n], 0.22, 'sine', 0.12) });
 party = makeParty({ $, reduced, saved, persist, tone: (n, at = 0) => Sound.tone(PENTA[n % PENTA.length] * (n >= PENTA.length ? 2 : 1), 0.5, 'triangle', 0.1, at), open: openDialog, leaving: () => !!warp });
+movie = makeFilm({ $, reduced, seen: saved.film, sound: Sound, words: INTRO.flatMap((q) => q.lines).join(' '), done: () => { persist(); $('#again').hidden = false; } }); $('#again').hidden = !movie.seen;
 
 // ───────────────────────── every frame
 const molLabel = document.createElement('div'); molLabel.className = 'pick'; $('#labels').append(molLabel);
@@ -771,6 +774,7 @@ const worlds = makeWorlds({ WORLDS, CELLS, PROJECTS, PENTA, Sound, P, PS, INK, R
 const drawFrame = () => composer.render();
 let last = 0, slowN = 0, slowT = 0;
 function frame(now) {
+  if (movie.open) { last = now; return requestAnimationFrame(frame); } // the intro video covers everything
   const raw = (now - last) / 1000; last = now; frameN++;
   if (started && slowN >= 0 && raw < 0.5) { slowN++; slowT += raw; if (slowN === 120) { if (slowT / slowN > 0.021 && sharp) { sharp = false; resize(); } slowN = -1; } }
   if (sized !== innerWidth + ' ' + innerHeight) resize(); // some browsers skip the event
@@ -782,9 +786,12 @@ function start() {
 
 neighbours.forEach((_, i) => { putNeighbour(i); tintNeighbour(i); }); nbI.dirty(true); nuI.dirty(true); targets.forEach(fallIll);
 resize(); renderMe(); ready = true;
-$('#play').textContent = 'Play'; $('#play').disabled = false; $('#play').onclick = () => { start(); if (!lesson.taught) lesson.start(); };
+$('#play').textContent = 'Play'; $('#play').disabled = false; $('#play').onclick = () => { const go = () => { start(); if (!lesson.taught) lesson.start(); }; movie.seen ? go() : movie.play(go); };
+document.querySelectorAll('[data-film]').forEach((b) => { b.onclick = () => movie.play(); }); $('#say').onclick = () => party.ask();
 $('#teach').onclick = () => { $('#help').close(); const go = () => { start(); lesson.start(); }; world ? leave(go) : go(); };
 requestAnimationFrame((n) => { last = n; frame(n); });
 
 // for automated checks
-window.game = { P, fate, cam, gate, won, enter, leave, press, worlds, stations, targets, closest, neighbours, mols, shots, keys, arrow, step, visited, found, pops, beads, wall, signal, party, lesson, Sound, rig, renderer, scene, composer, commit, setGoal, reset, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, world: () => world, state: () => ({ warp: !!warp, world: world?.id, phase: world?.phase, round: world?.round, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, done: { ...fate.done }, stock }), info: () => renderer.info.render };
+window.game = { P, fate, cam, gate, won, enter, leave, press, worlds, stations, targets, closest, neighbours, mols, shots, keys, arrow, step, visited, found, pops, beads, wall, signal, party, lesson, movie, Sound, rig, renderer, scene, composer, commit, setGoal, reset, start, swimTo: (id) => swimTo(PROJECTS.find((p) => p.id === id)), tick: (s) => { for (let i = 0; i < Math.round(s * 30); i++) update(1 / 30); if (s > 0.1) drawFrame(); }, world: () => world,
+  studio: { view, cloneCell, setScene, neighbours, pilot: (x, z) => { autopilot = { x, z }; }, sharp: (k) => { slowN = -1; renderer.setPixelRatio(k); composer.setPixelRatio(k); composer.setSize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight); } }, // for the intro video, see dev/film/
+  state: () => ({ warp: !!warp, world: world?.id, phase: world?.phase, round: world?.round, card: cardFor?.id, shown, goal: fate.goal, cur: fate.cur, done: { ...fate.done }, stock }), info: () => renderer.info.render };

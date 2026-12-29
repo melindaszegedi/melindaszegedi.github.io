@@ -1,7 +1,7 @@
 // usage: node game/dev/check.mjs
 // Checks the texts in data.js against sources.js: every statement has a source, every source exists, is recent and is used, and no cell is left out.
 import { readFileSync } from 'node:fs';
-import { WORLDS, CELLS, PROJECTS } from '../data.js';
+import { WORLDS, CELLS, PROJECTS, INTRO } from '../data.js';
 import { REFS, RECIPES, CITE } from '../sources.js';
 
 const OLDEST = 2017, bad = [], used = new Set(), say = (...a) => bad.push(a.join(' '));
@@ -24,6 +24,8 @@ for (const [id, w] of Object.entries(WORLDS)) {
   const who = w.who.map((q) => q[0]); for (const k of who) if (!new RegExp(`\\b${k}\\b`).test(code)) say('no figure for the cell', `${id}.${k}`);
   if (w.groups) { const all = w.groups.flatMap((q) => q[1]); for (const k of who) if (all.filter((q) => q === k).length !== 1) say('not in exactly one group:', `${id}.${k}`); for (const k of all) if (!who.includes(k)) say('group has an unknown cell:', `${id}.${k}`); }
 }
+for (const [id, keys] of Object.entries(CITE.intro)) { need(`intro.${id}`, keys); if (!INTRO.some((q) => q.id === id)) say('source without a text:', `intro.${id}`); }
+for (const q of INTRO) if (!CITE.intro[q.id] && !['me', 'next', 'end'].includes(q.id)) say('no source:', `intro.${q.id}`); // these three say nothing scientific
 for (const [id, keys] of Object.entries(CITE.projects)) { need(`projects.${id}`, keys); if (!PROJECTS.some((p) => p.id === id)) say('unknown project', id); }
 for (const [k, r] of Object.entries(REFS)) { if (r.year < OLDEST) say('older than', OLDEST + ':', k); if (!used.has(k)) say('source is not used:', k); if (!/^https:\/\/doi\.org\/10\.\d{4,}\//.test(r.url)) say('no DOI:', k); }
 const dois = Object.entries(REFS).map(([k, r]) => [r.url.toLowerCase(), k]); dois.forEach(([u, k], i) => { const j = dois.findIndex((d) => d[0] === u); if (j < i) say('same paper twice:', dois[j][1], k); });

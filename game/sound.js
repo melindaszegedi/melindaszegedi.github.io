@@ -2,7 +2,7 @@
 // Procedural sci-fi soundtrack: arpeggiated synth through a filter sweep and echo, sub bass,
 // soft kick and ticks, a slow pad, and random "instrument" blips. A minor, 104 BPM.
 export const Sound = {
-  ctx: null, out: null, sfx: null, music: null, on: true, step: 0, next: 0, bar: 0,
+  ctx: null, out: null, sfx: null, music: null, on: true, held: false, step: 0, next: 0, bar: 0,
   BPM: 104,
   CHORDS: [
     { root: 33, arp: [57, 60, 64, 67, 71] }, // Am9
@@ -12,7 +12,7 @@ export const Sound = {
   ],
   PATTERN: [0, 2, 1, 3, 2, 4, 3, 1, 0, 2, 4, 3, 1, 3, 2, 4],
   init() {
-    if (this.ctx) { if (this.on && this.ctx.state !== 'running') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.on && !this.held && this.ctx.state !== 'running') this.ctx.resume(); return; }
     try {
       const C = window.AudioContext || window.webkitAudioContext, c = (this.ctx = new C());
       const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3.5; comp.connect(c.destination);
@@ -37,7 +37,7 @@ export const Sound = {
       this.noise = nb;
       this.next = c.currentTime + 0.25;
       setInterval(() => this.schedule(), 25);
-      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) this.ctx.suspend(); else if (this.on) this.ctx.resume(); });
+      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) this.ctx.suspend(); else if (this.on && !this.held) this.ctx.resume(); });
     } catch { this.ctx = null; }
   },
   hz: (m) => 440 * 2 ** ((m - 69) / 12),
@@ -83,11 +83,12 @@ export const Sound = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + d + 0.05);
   },
+  hold(v) { this.held = v; if (!this.ctx) return; if (v) this.ctx.suspend(); else if (this.on && !document.hidden) this.ctx.resume(); }, // silence while the intro video plays
   duck(v = 0.8) { if (this.ctx) this.music.gain.setTargetAtTime(v, this.ctx.currentTime, 0.5); },
   set(on) {
     this.on = on; if (!this.ctx) return;
     this.out.gain.setTargetAtTime(on ? 0.75 : 0, this.ctx.currentTime, 0.08);
-    if (on) this.ctx.resume(); else setTimeout(() => { if (!this.on) this.ctx.suspend(); }, 400);
+    if (on && !this.held) this.ctx.resume(); else setTimeout(() => { if (!this.on) this.ctx.suspend(); }, 400);
   },
 };
 export const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7];
