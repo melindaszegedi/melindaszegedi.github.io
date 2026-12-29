@@ -13,7 +13,7 @@ import { makeScores } from './score.js?v=1';
 
 const FILES = { cardio: () => import('./worlds/heart.js?v=12'), neuron: () => import('./worlds/brain.js?v=12'), chondro: () => import('./worlds/cartilage.js?v=10'), astrocyte: () => import('./worlds/capillary.js?v=12'),
   macrophage: () => import('./worlds/macrophage.js?v=6'), neutrophil: () => import('./worlds/neutrophil.js?v=6'), dendritic: () => import('./worlds/dendritic.js?v=6'), tcell: () => import('./worlds/tcell.js?v=6'), nk: () => import('./worlds/nk.js?v=6'), bcell: () => import('./worlds/bcell.js?v=6'),
-  endothelial: () => import('./worlds/barrier.js?v=13'), entero: () => import('./worlds/gut.js?v=10'), hsc: () => import('./worlds/marrow.js?v=11') };
+  endothelial: () => import('./worlds/barrier.js?v=14'), entero: () => import('./worlds/gut.js?v=10'), hsc: () => import('./worlds/marrow.js?v=11') };
 
 export function makeWorlds(K) {
   const { $, P, Sound, PENTA, CELLS, WORLDS, R, V, TAU, clamp, lerp, ease, stain, place, esc } = K;

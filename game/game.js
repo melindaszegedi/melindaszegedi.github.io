@@ -8,7 +8,7 @@ import { TIME, INK, stain, light, neon, dressCell, backdrop, floorText, disc, po
 import { PROFILE, ZONES, PROJECTS, CELLS, FACTORS, WORLDS, INTRO } from './data.js?v=28';
 import { REFS, RECIPES, CITE } from './sources.js?v=12';
 import { Sound, PENTA } from './sound.js?v=4';
-import { makeWorlds } from './worlds.js?v=26';
+import { makeWorlds } from './worlds.js?v=27';
 import { makeWall, makeSignal, turnTo } from './wall.js?v=1';
 import { makeLesson } from './lesson.js?v=1';
 import { makeParty } from './party.js?v=1';
@@ -92,7 +92,7 @@ function renderMe() {
   $('#sub').textContent = world ? world.sub() : goal ? `Next: ${goal}` : pct ? `${Math.round(pct)}% ${inLine(top)}` : C.prey && gate.quiet ? `${fate.done[fate.cur] || 0} ${C.did}` : gate.at && !gate.quiet ? `${WORLDS[fate.cur].signal[0]} signal ${strength()}%` : fate.cur === 'hsc' ? 'Find cytokines' : open ? 'Find molecules' : `${visited.size} of ${PROJECTS.length} found`;
   $('#reset').hidden = fate.cur === 'ipsc' && !pct;
   $('#reset').textContent = world ? 'Stem cell' : 'Reset'; $('#leave').hidden = !world;
-  const does = world?.verb; $('#act').hidden = !does; $('#act span').textContent = does || '';
+  const does = world?.verb; $('#act').hidden = !does; $('#act span').textContent = does || ''; $('#act').style.setProperty('--c', world?.tint || ''); $('#act').classList.toggle('tint', !!world?.tint);
   renderFates(open, top);
 }
 const linksHTML = (l) => (l?.length ? `<div class="links">${l.map((x) => `<a href="${esc(x.url)}"${x.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(x.label)}</a>`).join('')}</div>` : '');
@@ -552,7 +552,7 @@ const floorAt = (x, y) => { ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight)
 canvas.addEventListener('pointerdown', (e) => {
   if (!started) return; canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); Sound.init();
   if (world?.shot) { cam.grab = [e.clientX, e.clientY, 0]; return; } // in the story you turn the model
-  if (world?.hold) { world.tap?.(e.clientX, e.clientY); return press(true); } // anywhere on the picture works, and some games look at what you hit
+  if (world?.hold) { world.tap?.(e.clientX, e.clientY); return world.slides && e.pointerType !== 'mouse' ? undefined : press(true); } // anywhere on the picture works, and some games look at what you hit. Where a finger slides, only the button presses
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.zoom }; steer = tapped = hug = null; dropStick(); return; }
   if (!world && !warp && onMe(e.clientX, e.clientY)) return hugMe(e.clientX, e.clientY);
   tapped = { x: e.clientX, y: e.clientY, at: performance.now() }; autopilot = null;

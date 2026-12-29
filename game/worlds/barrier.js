@@ -1,7 +1,7 @@
 // The blood-brain barrier: the brain and its vessels, the cells around the wall, you in the wall, one delivery step by step, the game at the size of molecules, then what happens when the wall fails.
 import * as THREE from 'three';
 import { grow } from '../shapes.js?v=4';
-import { cortex } from './brain.js?v=11';
+import { cortex } from './brain.js?v=12';
 import { brainCast } from './cast.js?v=2';
 import { tinted } from './arena.js?v=2';
 import { swarm, flow, membrane, bars, step, tag } from './bits.js?v=2';
@@ -96,16 +96,16 @@ export default function (w, K, S) {
   const doors = [A, B].map((z) => { const o = doorShape(); o.g.position.z = z; zoom.add(o.g); return o; }), thrower = pumpShape(); thrower.g.position.z = A + 0.1; zoom.add(thrower.g);
   const bits = [], look = (kind) => (i, t, q) => { const b = bits.filter((c) => c.kind === kind)[i]; if (!b) { q.s = 0; return; } q.x = b.x; q.z = b.z; q.y = 1.9; q.a = b.a + t * 0.6; q.s = b.s * 1.35; }, glu = swarm(K, zoom, 'glucose', 26, GOLD, look('glu')), tox = swarm(K, zoom, 'toxin', 26, RED, look('tox')), air = flow(K, zoom, 'pair', 34, O2, (v, i, q) => { q.x = top(i, 24) + sin(v * 8 + i); q.z = lerp(-17, 17, v); q.y = 0.7; }, { size: 0.7, speed: 0.12, look: { fill: 0.2, rim: 0.5 } }); air.on = 1;
   const brainy = [-12, 0, 12].map((x, i) => S.cell(zoom, K.cloneCell('neuron'), x, 15.5, PI / 2 + (i - 1) * 0.25, 1.5)), name = tag(K, 'GLUT1', GOLD), warn = tag(K, 'Gap', '#ffb52e');
-  let stage = '', aim = 0, at = 0, tool = 'door', fuel = 0, leaks = 0, due = 0, left = 0, cycle = 0, wait = 0, B_ = null, moves = 0; const DRAIN = [0.03, 0.022, 0.016], GAIN = [0.12, 0.12, 0.13], PACE = [4.2, 4.7, 4.7], EVERY = [1.3, 1.05, 1], MAX = 5;
+  let phone = false, stage = '', aim = 0, at = 0, tool = 'door', fuel = 0, leaks = 0, due = 0, left = 0, cycle = 0, wait = 0, B_ = null, moves = 0; const DRAIN = [0.03, 0.022, 0.016], GAIN = [0.12, 0.12, 0.13], PACE = [4.2, 4.7, 4.7], EVERY = [1.3, 1.05, 1], MAX = 5;
   const point = (e) => { if (P.world === w.id && stage === 'play' && e.target.tagName === 'CANVAS') aim = clamp(K.floor(e.clientX, e.clientY)?.x ?? aim, -EDGE, EDGE); }; addEventListener('pointermove', point); addEventListener('pointerdown', point, true);
-  const label = () => (tool === 'door' ? 'Use the pump' : 'Use the door');
+  const label = () => { w.tint = tool === 'door' ? PUMP : GOLD; return tool === 'door' ? 'Change to the pump' : 'Change to the door'; }; // the button has the colour of what you get
   function swap() { if (stage !== 'play' || !w.round) return; tool = tool === 'door' ? 'pump' : 'door'; verb(w, label()); Sound.tone(tool === 'door' ? 520 : 300, 0.12, 'triangle', 0.1); }
   function round() {
-    if (!w.act.play) return; K.scene(zoom, false); w.focus = { x: 0, z: 0.6, w: 30, h: 30 }; w.hold = { x: -5.6, z: 3.3, h: 0 }; const r = w.round; stage = 'play'; bits.length = 0; aim = at = 0; tool = 'door'; fuel = 0.4; leaks = 0; due = 0.4; cycle = 0; wait = 5; left = 0; gaps.forEach((g) => { g.open = false; g.held = 0; });
-    B_ = bars(K, S, r ? [['Fuel for the brain', GOLD], ['Toxins inside', RED]] : [['Fuel for the brain', GOLD]], `<div class="key"><span style="--k:${GOLD}"><i></i>Glucose</span>${r ? `<span style="--k:${RED}"><i></i>Toxin</span>` : ''}<span style="--k:${O2}"><i></i>Oxygen</span></div>`); tell(w, ['sugar', 'sort', 'leak'][r]); verb(w, r ? label() : ''); hint(w.told[['sugar', 'sort', 'leak'][r]], true); moves = 3.4;
+    if (!w.act.play) return; K.scene(zoom, false); w.slides = true; phone = innerWidth <= 640; w.focus = phone ? { x: 0, z: -1.6, w: 26, h: 20 } : { x: 0, z: 0.6, w: 30, h: 30 }; brainy.forEach((o) => (o.z = phone ? 11.5 : 15.5)); w.hold = { x: -5.6, z: 3.3, h: 0 }; const r = w.round; stage = 'play'; bits.length = 0; aim = at = 0; tool = 'door'; fuel = 0.4; leaks = 0; due = 0.4; cycle = 0; wait = 5; left = 0; gaps.forEach((g) => { g.open = false; g.held = 0; });
+    B_ = bars(K, S, r ? [['Fuel for the brain', GOLD], ['Toxins inside', RED]] : [['Fuel for the brain', GOLD]], `<div class="key thru"><span style="--k:${GOLD}"><i></i>Glucose</span>${r ? `<span style="--k:${RED}"><i></i>Toxin</span>` : ''}<span style="--k:${O2}"><i></i>Oxygen</span></div>`); tell(w, ['sugar', 'sort', 'leak'][r]); verb(w, r ? label() : ''); hint(w.told[['sugar', 'sort', 'leak'][r]], true); moves = 3.4;
   }
   const say = (text, ok, s = 1.7) => { hint(text, ok); moves = s; };
-  function spawn() { const r = w.round, sick = r && Math.random() < 0.44 + r * 0.03 && bits.filter((b) => b.kind === 'tox' && b.st === 'fall').length < 3; bits.push({ kind: sick ? 'tox' : 'glu', x: R(-8, 8), z: -16.5, a: R(0, TAU), s: 0, st: 'fall', v: PACE[r] * R(0.88, 1.12), ph: R(0, 9), life: 9 }); }
+  function spawn() { const r = w.round, sick = r && Math.random() < 0.44 + r * 0.03 && bits.filter((b) => b.kind === 'tox' && b.st === 'fall').length < 3; bits.push({ kind: sick ? 'tox' : 'glu', x: R(-8, 8), z: -16.5, a: R(0, TAU), s: 0, st: 'fall', v: PACE[r] * R(0.88, 1.12) * (phone ? 0.72 : 1), ph: R(0, 9), life: 9 }); }
   function battle(dt, t) {
     const r = Math.min(w.round, 2), live = stage === 'play'; at = lerp(at, aim, ease(14, dt)); moves -= dt; cycle = Math.max(0, cycle - dt * 2.2);
     if (live) {
@@ -136,7 +136,7 @@ export default function (w, K, S) {
     // you: the door and the pump slide in your membrane
     const d = tool === 'door' ? 1 : 0; doors.forEach((o, i) => { o.s = lerp(o.s || 0, d, ease(10, dt)); o.g.visible = o.s > 0.02; o.g.scale.setScalar(o.s * 1.25); o.g.position.x = at; o.g.position.y = 1.9; o.rock(i ? 1 - cycle * 2 : cycle * 2 - 1); o.look.uniforms.uFlash.value = cycle * 0.5; }); thrower.s = lerp(thrower.s || 0, 1 - d, ease(10, dt)); thrower.g.visible = thrower.s > 0.02; thrower.g.scale.setScalar(thrower.s * 1.25); thrower.g.position.x = at; thrower.g.position.y = 1.9; thrower.squeeze(cycle); thrower.look.uniforms.uFlash.value = cycle * 0.5;
     skins.forEach((m) => m.run(t)); strands(t); glu(t); tox(t); air.run(dt, t); brainy.forEach((o) => { o.dim = lerp(o.dim, 0, ease(0.7, dt)); S.paint(o, dt, t); });
-    const show = live ? 1 : 0; name.text(tool === 'door' ? 'GLUT1' : 'P-glycoprotein'); name.at(at + (at > 5 ? -3.6 : 3.6), 2, B - 2.2, show); const g = gaps.find((q) => q.open); warn.at(g ? g.x : 0, 2, B + 2.6, g ? show : 0);
+    const show = live ? 1 : 0; name.text(tool === 'door' ? 'GLUT1' : 'P-glycoprotein'); phone ? name.at(at, 2, B + 2.4, show) : name.at(at + (at > 5 ? -3.6 : 3.6), 2, B - 2.2, show); const g = gaps.find((q) => q.open); warn.at(g ? g.x : 0, 2, B + (phone ? 4.6 : 2.6), g ? show : 0);
   }
   w.begin = () => { w.reveal(true, true); round(); }; w.press = (down) => { if (down) swap(); };
   w.key = (k) => { if (stage === 'play' && ['arrowleft', 'arrowright', 'a', 'd'].includes(k)) { aim = clamp(aim + (k === 'arrowleft' || k === 'a' ? -1.6 : 1.6), -EDGE, EDGE); return true; } return false; };
@@ -168,5 +168,5 @@ export default function (w, K, S) {
     run += dt * 0.035 * pace; flowing.forEach(([u, y, z, a], i) => { const s = (u + run) % 1; red.setMatrixAt(i, place(-38 + s * 76, y, z, a, 1.05 * WALL[0].show, t * 0.7 + a, a)); }); red.instanceMatrix.needsUpdate = true;
   };
   w.peek = () => ({ stage, tool, at, aim, fuel, leaks, bits: bits.map((b) => ({ kind: b.kind, x: b.x, z: b.z, st: b.st })), gaps: gaps.map((g) => ({ x: g.x, open: g.open })), A, B }); // for automated checks
-  w.acts = [first, cells, you, job, { name: w.parts[4], play: true, flow: true, leave() { stage = ''; w.quiet(); bits.length = 0; w.reveal(true, true); } }, cases];
+  w.acts = [first, cells, you, job, { name: w.parts[4], play: true, flow: true, leave() { stage = w.tint = ''; w.slides = false; w.quiet(); bits.length = 0; w.reveal(true, true); } }, cases];
 }
